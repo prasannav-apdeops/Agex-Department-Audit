@@ -1,0 +1,121 @@
+<div [formGroup]="mapForm" class="main-wrapper">
+    <div class="floating-btn" *ngIf="viewPage && hasWriteAccess">
+        <button class="add-risk-btn" kendoButton [primary]="true" (click)="editMapbusiness()">
+            Edit
+        </button>
+    </div>
+
+
+
+    <div class="main-divider">
+
+        <div class="divider">
+            <div *ngIf="viewPage" style="margin-top: 20px;">
+                <div class="erm-field-label">Risk Category </div>
+                <div class="erm-field-value">{{mapCategory?.riskCategory}}</div>
+            </div>
+
+            <kendo-label *ngIf="!viewPage" text="Risk Category* " class="field-label"></kendo-label>
+            <kendo-dropdownlist *ngIf="!viewPage" [data]="riskCategoryValues" (valueChange)="categoryList($event, true)"
+                [valuePrimitive]="true" [textField]="'riskCategory'" [valueField]="'riskCategory'"
+                formControlName="riskCategory">
+            </kendo-dropdownlist>
+            <kendo-formerror>
+                <div *ngIf="mapForm.controls.riskCategory.touched && mapForm.controls.riskCategory.errors?.required">
+                    Risk Category is required
+                </div>
+            </kendo-formerror>
+
+        </div>
+
+        <div class="divider">
+            <div *ngIf="viewPage" style="margin-top: 20px;">
+                <div class="erm-field-label">Risk Sub-Category</div>
+                <div class="erm-field-value">{{mapCategory?.riskSubCategory}}</div>
+            </div>
+
+            <kendo-label *ngIf="!viewPage" text="Risk Sub-Category*" class="field-label"></kendo-label>
+            <kendo-dropdownlist *ngIf="!viewPage" [data]="riskSubCategoryList" [textField]="'riskSubCategory'"
+                formControlName="riskSubCategory" [valueField]="'riskSubCategory'"
+                [valuePrimitive]="true"></kendo-dropdownlist>
+            <kendo-formerror>
+                <div
+                    *ngIf="mapForm.controls.riskSubCategory.touched && mapForm.controls.riskSubCategory.errors?.required">
+                    Risk Sub-Category is required
+                </div>
+            </kendo-formerror>
+
+        </div>
+
+        <div class="divider">
+            <div *ngIf="viewPage" style="margin-top: 20px;">
+                <div class="erm-field-label">Organization</div>
+                <div class="erm-field-value">{{mapCategory?.organization}}</div>
+            </div>
+
+            <kendo-label *ngIf="!viewPage" text="Organization*" class="field-label"></kendo-label>
+            <kendo-dropdownlist *ngIf="!viewPage" [data]="organizationList" [valuePrimitive]="true"
+                [textField]="'organizationName'" [valueField]="'organizationName'" formControlName="organization">
+            </kendo-dropdownlist>
+            <kendo-formerror>
+                <div *ngIf="mapForm.controls.organization.touched && mapForm.controls.organization.errors?.required">
+                    Organization is required
+                </div>
+            </kendo-formerror>
+
+        </div>
+
+        <div class="divider">
+            <div *ngIf="viewPage" style="margin-top: 20px;">
+                <div class="erm-field-label">Department</div>
+                <div class="erm-field-value">{{mapCategory?.department}}</div>
+            </div>
+
+            <kendo-label *ngIf="!viewPage" text="Department*" class="field-label"></kendo-label>
+            <kendo-dropdownlist *ngIf="!viewPage" [data]="DepartMentValues" [valuePrimitive]="true"
+                [textField]="'departmentName'" [valueField]="'departmentName'" formControlName="department">
+            </kendo-dropdownlist>
+            <kendo-formerror>
+                <div *ngIf="mapForm.controls.department.touched && mapForm.controls.department.errors?.required">
+                    Department is required
+                </div>
+            </kendo-formerror>
+
+        </div>
+
+        <div class="divider">
+            <div *ngIf="viewPage" style="margin-top: 20px;">
+                <div class="erm-field-label">Risk Owner</div>
+                <div class="erm-field-value">{{mapCategory?.owner}}</div>
+            </div>
+
+            <kendo-label *ngIf="!viewPage" text="Risk Owner*" class="field-label"></kendo-label>
+            <kendo-dropdownlist *ngIf="!viewPage" [data]="riskOwner" [valuePrimitive]="true" [textField]="'riskOwner'"
+                [valueField]="'riskOwner'" formControlName="owner">
+            </kendo-dropdownlist>
+            <kendo-formerror>
+                <div *ngIf="mapForm.controls.owner.touched && mapForm.controls.owner.errors?.required">
+                    Risk Owner is required
+                </div>
+            </kendo-formerror>
+        </div>
+
+    </div>
+
+    <div *ngIf="!viewPage">
+        <div class="floating-btn">
+            <button class="cancel-btn" kendoButton [primary]="false" (click)="onCanceBtnClick()">
+                Cancel
+            </button>
+            <button *ngIf="!showBtn && hasWriteAccess" class="cancel-btn" kendoButton [primary]="true"
+                [disabled]="btnDisable" (click)="saveMapCategory('save')">
+                Save
+            </button>
+            <button *ngIf="showBtn && hasWriteAccess" class="cancel-btn" kendoButton [primary]="true"
+                [disabled]="btnDisable" (click)="saveMapCategory('update')">
+                Update
+            </button>
+        </div>
+    </div>
+
+</div>

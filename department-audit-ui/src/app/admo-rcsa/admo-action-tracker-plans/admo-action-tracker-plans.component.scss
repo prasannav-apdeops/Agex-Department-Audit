@@ -1,0 +1,36 @@
+::ng-deep.k-tooltip {
+  width: 190px !important;
+  padding: 5px 10px !important;
+}
+
+.placeholder-active {
+  background-color: #0000;
+  border: none;
+  box-shadow: none;
+  outline: none !important;
+}
+
+.border-none {
+  border: none !important;
+  outline: none !important;
+  background: transparent;
+  box-shadow: none !important;
+}
+
+.border-none:hover {
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: transparent;
+}
+
+
+.k-dropdown,
+.k-dropdowntree {
+  width: 16.4em;
+}
+
+.table-content {
+  margin-top: 20px;
+  margin-bottom: 10px;
+}

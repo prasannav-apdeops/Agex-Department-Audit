@@ -1,0 +1,16 @@
+.user-details {
+    font-size: 15px;
+    color: rgba(0, 0, 0, 0.87);
+    //float: left;
+  }
+
+  .ct-btn {
+    float: right;
+    margin-bottom: 10px;
+  }
+  
+  .kendo-grid-table .k-grid .k-grid-content td {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }

@@ -1,0 +1,123 @@
+<kendo-card class="create-user-card" style="margin-top: 5px;">
+    <div>
+        <span class="user-details">{{ 'admo.risk.report.findings' | translate}} - {{ this.dataFrmFindings.riskId
+            }}</span>
+        <span class="ct-btn">
+            <button kendoButton [primary]="true" [icon]="'arrow-left'" style="margin-left: 10px;"
+                (click)="backToReports()">{{
+                'Back' |
+                translate }}</button>
+        </span>
+        <span class="ct-btn">
+            <button kendoButton [primary]="false" [icon]="'close'" class="ft-right custom-icon-btn" (click)="onCancel()"
+                *ngIf="roleMaker && isEditable">
+                Cancel
+            </button>
+            <button kendoButton [primary]="true" [icon]="'save'" style="margin-left: 10px;" *ngIf="isEditable"
+                (click)="onSaveComment()">
+                {{ 'policy.management.common.save' | translate }}
+            </button>
+            <button kendoButton [primary]="true" [icon]="'edit'" class="ft-right" (click)="onEdit()"
+                *ngIf="!isEditable && roleMaker && (mgmntTabStatus != 'APPROVED')">
+                Edit
+            </button>
+        </span>
+    </div>
+    <!-- <hr> -->
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+
+            <kendo-grid [kendoGridBinding]="gridData" class="kendo-grid-table" [resizable]="true" [loading]="loading"
+                [pageable]="true" [pageSize]="pageSize" [skip]="skip"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+                [reorderable]="true" [resizable]="true" [sort]="sort" (filterChange)="onFilterChange($event)"
+                (sortChange)="onSortChange($event)" #grid="kendoGrid" [selectable]="selectableSettings"
+                (selectedKeysChange)="onSelectedKeysChange($event)" [kendoGridSelectBy]="'obsUniqueId'"
+                [selectedKeys]="rowSelection">
+
+                <!-- <kendo-grid-checkbox-column [showSelectAll]="true" [width]="40" [columnMenu]="false">
+                </kendo-grid-checkbox-column> -->
+
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="80"
+                    [includeInChooser]="false" width="70">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="findingId" title="{{ 'admo.risk.observation.finding.id' | translate }}"
+                    width="160"></kendo-grid-column>
+                <kendo-grid-column field="findingTitle" title="{{ 'admo.risk.observation.finding.title' | translate }}"
+                    width="120"></kendo-grid-column>
+                <!-- <kendo-grid-column field="findingDescription"
+                    title="{{ 'admo.risk.observation.finding.description' | translate }}" width="180"
+                    *ngIf="!isFromViewAll"></kendo-grid-column> -->
+                <kendo-grid-column field="findingRating"
+                    title="{{ 'admo.risk.observation.finding.rating' | translate }}" width="140"></kendo-grid-column>
+                <!-- <kendo-grid-column field="rootCause" title="{{ 'admo.risk.observation.finding.rootcause' | translate }}"
+                    width="140" *ngIf="!isFromViewAll"></kendo-grid-column> -->
+                <kendo-grid-column field="controlClassification"
+                    title="{{ 'admo.risk.observation.finding.control.classification' | translate }}"
+                    width="140"></kendo-grid-column>
+                <!-- <kendo-grid-column field="recommendation"
+                    title="{{ 'admo.risk.observation.finding.recommendation' | translate }}" width="140"
+                    *ngIf="!isFromViewAll"></kendo-grid-column> -->
+                <!-- <kendo-grid-column field="deadline" title="{{ 'admo.risk.observation.finding.deadline' | translate }}"
+                    width="120" *ngIf="!isFromViewAll">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+                        {{ dataItem.deadline | date: 'dd/MM/yyyy'}}
+                    </ng-template>
+                </kendo-grid-column> -->
+                <kendo-grid-column field="agreedActionPlan"
+                    title="{{ 'admo.risk.observation.finding.agreedActionPlan' | translate }}"
+                    width="100"></kendo-grid-column>
+                <!-- <kendo-grid-column field="sharePointLink"
+                    title="{{ 'admo.risk.observation.finding.sharePointLink' | translate }}" width="100"
+                    *ngIf="isFromViewAll"></kendo-grid-column> -->
+                <!-- Management Comments -->
+                <kendo-grid-column field="agreedActionPlan" title="Management Comments" width="350">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <div>
+                            <ng-container *ngIf="isEditable; else viewModePlan">
+                                <textarea kendoTextArea [(ngModel)]="dataItem.comment" rows="3"
+                                    style="width:100%;"></textarea>
+                            </ng-container>
+                            <ng-template #viewModePlan>
+                                {{ dataItem.comment }}
+                            </ng-template>
+                        </div>
+                    </ng-template>
+                </kendo-grid-column>
+                <!-- <kendo-grid-command-column title="{{ 'itrisk.management.common.takeactions' | translate }}" width="120"
+                    [includeInChooser]="false" *ngIf="!isFromViewAll">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+                        <i class="k-icon k-font-icon k-i-plus plus-icon mr-5"
+                            *ngIf="!dataItem.sharePointLink || !dataItem.agreedActionPlan || !dataItem.deadline"
+                            (click)="addInfo('add-fin',dataItem)">
+                        </i>
+                        <i class="k-icon k-font-icon k-i-preview eye-icon"
+                            *ngIf="dataItem.sharePointLink && dataItem.agreedActionPlan && dataItem.deadline"
+                            (click)="addInfo('add-fin', dataItem)"></i>
+                    </ng-template>
+                </kendo-grid-command-column>
+
+                <kendo-grid-command-column title="{{ 'itrisk.management.common.takeactions' | translate }}" width="120"
+                    *ngIf="isFromViewAll">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+                        <kendo-switch (click)="removeHandler(dataItem)"
+                            offLabel="{{ 'remainder.notification.switch.off' | translate }}"
+                            onLabel="{{ 'remainder.notification.switch.on' | translate }}" [checked]="dataItem.isActive"
+                            style="width: 85px;">
+                        </kendo-switch>
+                    </ng-template>
+                </kendo-grid-command-column> -->
+            </kendo-grid>
+        </div>
+    </div>
+
+
+</kendo-card>
+<div kendoDialogContainer></div>

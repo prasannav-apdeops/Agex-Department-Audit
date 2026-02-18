@@ -1,0 +1,187 @@
+<div class="main-divider" [formGroup]="riskForm">
+    <div *ngIf="!roleAuditee">
+        <div>
+            <div class="divider">
+                <kendo-label text="{{ 'admo.risk.observation.finding.title' | translate }} *"></kendo-label>
+                <input name="actionPlan" class="k-textbox" autocomplete="off" formControlName="findingTitle">
+            </div>
+            <div class="divider-2">
+                <kendo-label text="{{ 'admo.risk.observation.finding.description' | translate }} *">
+                </kendo-label>
+                <textarea kendoTextArea formControlName="findingDescription" class="text-width"
+                    style="height: 100px;"></textarea>
+            </div>
+            <div class="divider m-0">
+                <kendo-label text="{{ 'admo.risk.observation.finding.rootcause' | translate }} *">
+                </kendo-label>
+                <kendo-textbox formControlName="rootCause" class="text-box"></kendo-textbox>
+            </div>
+        </div>
+        <div class="top">
+            <div class="divider">
+                <kendo-label
+                    text="{{ 'admo.risk.observation.finding.control.classification' | translate }} *"></kendo-label>
+                <kendo-dropdownlist class="dropdownclass" [data]="controlClassification" [textField]="'text'"
+                    [readonly]="readonly" formControlName="controlClassification" [valueField]="'value'"
+                    [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+
+            <div class="divider-2">
+                <kendo-label text="{{ 'admo.risk.observation.finding.recommendation' | translate }} *">
+                </kendo-label>
+                <textarea kendoTextArea formControlName="recommendation" class="text-width"
+                    style="height: 100px;"></textarea>
+            </div>
+            <div class="divider m-0">
+                <kendo-label text="{{ 'admo.risk.observation.finding.rating' | translate }} *">
+                </kendo-label>
+                <kendo-dropdownlist class="dropdownclass" [data]="rating" [textField]="'text'" [readonly]="readonly"
+                    formControlName="findingRating" [valueField]="'value'" [valuePrimitive]="true" [ngClass]="{
+                        'lw-bg': this.riskForm.value['findingRating'] === 'Low',
+                        'md-bg': this.riskForm.value['findingRating'] === 'Medium',
+                        'hg-bg': this.riskForm.value['findingRating'] === 'High'
+                        }">
+                </kendo-dropdownlist>
+            </div>
+        </div>
+        <div class="top">
+            <div class="divider">
+                <kendo-label text="{{ 'admo.risk.observation.finding.deadline' | translate }} *"></kendo-label>
+                <kendo-datepicker formControlName="deadline" format="dd-MM-yyyy" [min]="minDate"
+                    formatPlaceholder="formatPattern"></kendo-datepicker>
+            </div>
+        </div>
+        <div class="main-footer" *ngIf="this.info.findingsAvailable == undefined || !this.info.findingsAvailable">
+            <button class="ct-btn" kendoButton [primary]="false" [icon]="'error'">
+                Cancel
+            </button>
+            <button class="ct-btn" kendoButton [primary]="true" [icon]="'save'" (click)="onSave()">
+                Save
+            </button>
+        </div>
+        <div class="main-footer"
+            *ngIf="this.info.findingsAvailable && (!['COMPLETED','APPROVED'].includes(findingsTabStatus))">
+            <button class="ct-btn" kendoButton [primary]="false" [icon]="'error'">
+                Cancel
+            </button>
+            <button class="ct-btn" kendoButton [primary]="true" [icon]="'save'" (click)="onUpdate()">
+                Update
+            </button>
+        </div>
+    </div>
+    <div *ngIf="roleAuditee">
+        <div class="main-footer-grid">
+            <span class="ct-btn">
+                <button kendoButton [primary]="true" (click)="onUpdate()" [icon]="'save'"
+                    *ngIf="compString == 'add-fin' && isEditable" style="margin-left: auto;">{{
+                    'Save' |
+                    translate }}</button>
+                <button kendoButton [primary]="true" (click)="onUpdate()" [icon]="'save'"
+                    *ngIf="compString == 'view-fin' && isEditable" style="margin-left: auto;">{{
+                    'Save' |
+                    translate }}</button>
+                <button kendoButton [primary]="true" *ngIf="!isEditable" (click)="onEdit()" [icon]="'edit'"
+                    style="margin-left: auto;">{{
+                    'Edit' |
+                    translate }}</button>
+                <button kendoButton class="custom-icon-btn" [primary]="false" (click)="onCancel()" *ngIf="isEditable"
+                    [icon]="'error'" style="margin-left: 10px;">{{
+                    'Cancel' |
+                    translate }}</button>
+            </span>
+        </div>
+
+        <div>
+            <kendo-grid [kendoGridBinding]="findingInfo" class="kendo-grid-table" [resizable]="true" [loading]="loading"
+                [ngStyle]="{'min-height': minGridHeight1,'max-width':maxGridWidth}" [resizable]="true">
+                <!-- S.NO -->
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="80"
+                    [includeInChooser]="false" width="70">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+
+                <!-- Finding ID -->
+                <kendo-grid-column field="findingId" title="{{ 'admo.risk.observation.finding.id' | translate }}"
+                    width="160"></kendo-grid-column>
+                <!-- <kendo-grid-column field="findingId" title="Finding ID" width="160">
+                <ng-template kendoGridCellTemplate let-dataItem>
+                    <a href="#" class="text-blue-600 underline">
+                        {{ dataItem.findingId }}
+                    </a>
+                </ng-template>
+            </kendo-grid-column> -->
+
+                <!-- Finding Title -->
+                <kendo-grid-column field="findingTitle" title="{{ 'admo.risk.observation.finding.title' | translate }}"
+                    width="120"></kendo-grid-column>
+                <!-- <kendo-grid-column field="findingTitle" title="Finding Title" width="220">
+                <ng-template kendoGridCellTemplate let-dataItem>
+                    {{ dataItem.findingTitle }}
+                </ng-template>
+            </kendo-grid-column> -->
+
+                <!-- Target Date -->
+                <kendo-grid-column field="targetDate" title="Target Date" width="200">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <div [formGroup]="riskForm">
+                            <ng-container *ngIf="isEditable; else viewModeDate">
+                                <kendo-datepicker formControlName="targetDate" format="dd/MM/yyyy" [min]="minDate">
+                                </kendo-datepicker>
+                            </ng-container>
+                            <ng-template #viewModeDate>
+                                {{ riskForm.get('targetDate')?.value | date:'dd/MM/yyyy' }}
+                            </ng-template>
+                        </div>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <!-- Agreed Action Plan -->
+                <kendo-grid-column field="agreedActionPlan" title="Agreed Action Plan" width="350">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <div [formGroup]="riskForm">
+                            <ng-container *ngIf="isEditable; else viewModePlan">
+                                <textarea kendoTextArea formControlName="agreedActionPlan" rows="3" style="width:100%;">
+                                  </textarea>
+                            </ng-container>
+                            <ng-template #viewModePlan>
+                                {{ riskForm.get('agreedActionPlan')?.value }}
+                            </ng-template>
+                        </div>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <!-- SharePoint Link -->
+                <kendo-grid-column field="sharePointLink" title="SharePoint Link" width="230">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <div [formGroup]="riskForm">
+                            <!-- <ng-container *ngIf="isEditable; else viewModeLink">
+                                <input type="file" (change)="onFileSelected($event)" />
+                            </ng-container>
+                            <ng-template #viewModeLink>
+                                <a *ngIf="riskForm.get('sharePointLink')?.value"
+                                    [href]="riskForm.get('sharePointLink')?.value" target="_blank"
+                                    class="text-blue-600 underline">
+                                    {{ getFileName(riskForm.get('sharePointLink')?.value) }}
+                                </a>
+                            </ng-template> -->
+                            <ng-container *ngIf="isEditable; else viewModePlan">
+                                <textarea kendoTextArea formControlName="sharePointLink" rows="3"
+                                    style="width:100%;"></textarea>
+                            </ng-container>
+                            <ng-template #viewModePlan>
+                                <a>{{ riskForm.get('sharePointLink')?.value }}</a>
+                            </ng-template>
+                        </div>
+                    </ng-template>
+                </kendo-grid-column>
+            </kendo-grid>
+
+            <div style="padding-top: 30px">
+
+            </div>
+
+        </div>
+    </div>
+</div>

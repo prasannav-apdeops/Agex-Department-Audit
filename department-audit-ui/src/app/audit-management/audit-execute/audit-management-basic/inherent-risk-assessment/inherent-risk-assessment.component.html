@@ -1,0 +1,60 @@
+<div class="main-divider" [formGroup]="riskForm">
+
+    <div class="divider">
+        <kendo-label text="Impact *"></kendo-label>
+        <kendo-dropdownlist class="dropdownclass" [data]="impacts" [textField]="'text'" [readonly]="readonly"
+            formControlName="impact" [valueField]="'value'" [valuePrimitive]="true"
+            (valueChange)="calc($event)"></kendo-dropdownlist>
+    </div>
+    <div class="divider">
+        <kendo-label text="Likelihood *">
+        </kendo-label>
+        <kendo-dropdownlist class="dropdownclass" [data]="likelihoods" [textField]="'text'" [readonly]="readonly"
+            formControlName="likelihood" [valueField]="'value'" (valueChange)="calc($event)"
+            [valuePrimitive]="true"></kendo-dropdownlist>
+    </div>
+
+    <div class="divider">
+        <kendo-label text="Rating Sum *">
+        </kendo-label>
+        <kendo-textbox formControlName="ratingSum" class="text-box" [value]=""
+        [ngClass]="{
+    'lw-bg': this.riskForm.value['riskRating'] === 'Low Risk',
+    'md-bg': this.riskForm.value['riskRating'] === 'Moderate Risk',
+    'ex-bg': this.riskForm.value['riskRating'] === 'Extreme Risk',
+    'sg-bg': this.riskForm.value['riskRating'] === 'Significant Risk',
+  }"  [readonly]="true"></kendo-textbox>
+    </div>
+    <div class="divider m-0">
+        <kendo-label text="Risk Rating *">
+        </kendo-label>
+        <kendo-textbox formControlName="riskRating" class="text-box"
+        [ngClass]="{
+    'lw-bg': this.riskForm.value['riskRating'] === 'Low Risk',
+    'md-bg': this.riskForm.value['riskRating'] === 'Moderate Risk',
+    'ex-bg': this.riskForm.value['riskRating'] === 'Extreme Risk',
+    'sg-bg': this.riskForm.value['riskRating'] === 'Significant Risk',
+  }" 
+        [readonly]="true"></kendo-textbox>
+    </div>
+</div>
+<div class="main-footer" *ngIf="this.inherentRiskAssessment.length==0 && !readonly">
+    <button class="ct-btn" kendoButton [primary]="false" [icon]="'error'">
+        Cancel
+    </button>
+    <button kendoButton [primary]="true" [icon]="'save'" (click)="onSave()">
+        Save
+    </button>
+</div>
+<div class="main-footer" *ngIf="this.inherentRiskAssessment && this.inherentRiskAssessment.id && !readonly">
+    <button class="ct-btn" kendoButton [primary]="false" [icon]="'error'">
+        Cancel
+    </button>
+    <button kendoButton [primary]="true" [icon]="'save'" (click)="onUpdate()">
+        Save
+    </button>
+</div>
+<div *ngIf="this.inherentRiskAssessment && this.inherentRiskAssessment['id']">
+    <kendo-label text="History:-"></kendo-label>
+<grc-audit-history [id]="this.inherentRiskAssessment['id']" [tab]="'ira'"></grc-audit-history>
+</div>

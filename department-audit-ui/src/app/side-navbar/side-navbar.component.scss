@@ -1,0 +1,198 @@
+app-side-navbar {
+  padding: 0;
+}
+
+kendo-drawer-container {
+  //   height: 100%;
+  //   width: 100%;
+  //  background-image: url(/assets/images/img4.jpg);
+  //   background-repeat: repeat;
+  //   background-position: center center; 
+
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+
+kendo-drawer {
+  /* top: 48px !important; */
+  color: #656565 !important;
+  background-color: #EFEFF2 !important;
+}
+
+/* .k-splitter-flex {
+    display: -webkit-box;
+} */
+kendo-drawer-content {
+
+  // width: auto;
+  // height: 100%;
+  // overflow: auto;
+  // padding: 0 0 0 4.2em;
+  /* margin: 0px 25px 20px 80px;
+    padding-top:10px; */
+}
+
+.outlet-container {
+  margin: 0px 20px 20px 60px;
+}
+
+.bread-crumb-container {
+  margin-left: 60px;
+}
+
+.k-icon {
+  font-size: 16px;
+}
+
+.k-widget,
+.k-block,
+.k-panel {
+  border-color: rgba(0, 0, 0, 0.08);
+  color: white;
+  background-color: #1976d2;
+}
+
+.k-pane-static {
+  padding-left: 10px;
+}
+
+.v1 {
+  border-left: 1px solid #ffffff;
+  opacity: 0.3;
+  height: 23px;
+  line-height: 38px;
+  padding-top: 10px;
+}
+
+::ng-deep .remove-background.k-button-icontext.k-button {
+  color: #ffffff;
+}
+
+
+/**child menu item**/
+.k-level-1 {
+  padding-left: 20px;
+}
+
+::ng-deep .k-drawer-items>li>div {
+  padding-right: 10px;
+}
+
+::ng-deep .k-drawer {
+  position: unset;
+}
+
+/*   ::ng-deep .k-drawer-wrapper {
+    width: 243px !important;
+  } */
+
+::ng-deep .k-drawer-items {
+  width: 240px !important;
+
+}
+
+.item-text {
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+::ng-deep .k-drawer-overlay.k-drawer-expanded .k-overlay {
+  display: none;
+}
+
+kendo-drawer-container {
+  height: 100%;
+}
+
+.copy-rights {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 10px;
+  opacity: 0.8;
+  color: rgba(0, 0, 0, 0.87);
+  background-color: #ffffff;
+}
+
+.k-drawer-overlay .k-drawer {
+  z-index: 1;
+}
+
+::ng-deep .k-drawer-item.k-state-selected {
+  color: #040404;
+  border-left: 5px solid #1976d2;
+  background: white;
+
+  .k-icon {
+    color: #1976D2;
+  }
+}
+
+@media screen and (max-width: 770px) {
+  .mini-screen {
+    width: 700px;
+  }
+}
+
+@media screen and (max-width: 420px) {
+  .mini-screen {
+    width: 400px;
+  }
+}
+
+::ng-deep {
+
+  .outlet-container.ar {
+    margin: 0px 75px 20px 20px;
+
+    .create-user-card {
+      .user-details+.ct-btn {
+        float: left;
+
+        .export {
+          margin: 0 0 0 10px;
+        }
+      }
+
+      .show-buttons-large {
+        float: left !important;
+      }
+    }
+
+  }
+
+  .bread-crumb-container.ar {
+    margin: 0 60px 0 0;
+  }
+}
+
+::ng-deep {
+
+  .outlet-container.ar {
+    margin: 0px 75px 20px 20px;
+
+    .create-user-card-width {
+      .user-details-header+.btn-right {
+        float: left;
+        .export {
+          margin: 0 0 0 10px;
+        }
+        .export-grid-menu-btn{
+          margin-left: 10px;
+        }
+      }
+      
+
+      .show-buttons-large {
+        float: left !important;
+      }
+    }
+
+  }
+
+  .bread-crumb-container.ar {
+    margin: 0 60px 0 0;
+  }
+}

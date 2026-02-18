@@ -1,0 +1,310 @@
+<div class="page-wrapper">
+    <!--title container div-->
+    <div>
+
+        <div *ngIf="!viewPage">
+            <div class="floating-btn">
+                <button class="cancel-btn" kendoButton [primary]="false" (click)="onCanceBtnClick()">
+                    {{ 'master.common.cancel' | translate }}
+                </button>
+
+                <button *ngIf="hasWriteAccess" class="cancel-btn" kendoButton [primary]="true" [disabled]="btnDisable"
+                    (click)="saveMapKri('update')">
+                    {{ 'master.common.update' | translate }}
+                </button>
+            </div>
+        </div>
+    </div>
+    <div class="btn-container">
+
+        <span></span>Update KRI
+    </div>
+
+    <div style="height: 20px;">
+
+    </div>
+
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+            <kendo-grid [kendoGridBinding]="gridData" [resizable]="true" [skip]="skip"
+                [ngStyle]="{'max-width':maxGridWidth}" #grid="kendoGrid">
+
+                <kendo-grid-column field="kriId" title="{{'itrisk.management.risk.monitoring.KRIID' | translate }}"
+                    width="150" hidden=true [includeInChooser]="false"></kendo-grid-column>
+                <kendo-grid-column field="kriUniqueId"
+                    title="{{ 'itrisk.management.risk.monitoring.KRIID' | translate }}" width="120"></kendo-grid-column>
+                <kendo-grid-column field="kriName" title="{{ 'itrisk.management.risk.monitoring.KRIname' | translate }}"
+                    width="150"></kendo-grid-column>
+                <kendo-grid-column field="kriDesc" title="{{ 'itrisk.management.common.description' | translate }}"
+                    width="150"></kendo-grid-column>
+                <kendo-grid-column field="natureOfKri"
+                    title="{{ 'itrisk.management.risk.monitoring.natureofKRI' | translate }}"
+                    width="150"></kendo-grid-column>
+                <kendo-grid-column field="riskIndicatorType"
+                    title="{{ 'itrisk.management.risk.kri.riskindicatortype' | translate }}"
+                    width="150"></kendo-grid-column>
+                <kendo-grid-column field="enterpriseKi"
+                    title="{{ 'itrisk.management.risk.kri.enterpriseKRI' | translate }}"
+                    width="150"></kendo-grid-column>
+
+            </kendo-grid>
+        </div>
+    </div>
+
+
+    <!-- Updat Item start -->
+    <!-- <div *ngIf="showUpdateSection"> -->
+    <div>
+        <div class="inner-title">
+
+        </div>
+        <div [formGroup]="metricsForm">
+            <div class="main-divider">
+
+                <div class="divider">
+
+                    <kendo-label text="{{ 'itrisk.management.risk.monitoring.KRIID' | translate }} *"
+                        class="field-label"></kendo-label>
+                    <kendo-textbox [value]="kriUniqueId" readonly="true"></kendo-textbox>
+                </div>
+
+                <div class="divider">
+                    <div *ngIf="viewPage" style="margin-top: 20px;">
+                        <div class="erm-field-label">{{ 'itrisk.management.risk.monitoring.financialyear' | translate }}
+                        </div>
+                        <div class="erm-field-value"></div>
+                    </div>
+                    <kendo-label *ngIf="!viewPage"
+                        text="{{ 'itrisk.management.risk.monitoring.financialyear' | translate }} *"
+                        class="field-label"></kendo-label>
+                    <kendo-dropdownlist *ngIf="!viewPage" [data]="dropDownValues" [valuePrimitive]="true"
+                        [textField]="'financialYear'" [valueField]="'financialYear'" formControlName="financialYear">
+                    </kendo-dropdownlist>
+                    <kendo-formerror>
+                        <div
+                            *ngIf="metricsForm.controls.financialYear.touched && metricsForm.controls.financialYear.errors?.required">
+                            {{ 'itrisk.management.risk.monitoring.financialyearisrequired' | translate }}
+                        </div>
+                    </kendo-formerror>
+                </div>
+
+                <div class="divider">
+                    <div *ngIf="viewPage" style="margin-top: 20px;">
+                        <div class="erm-field-label">{{ 'itrisk.management.risk.kri.KRIFinancialPeriod' | translate }}
+                        </div>
+                        <div class="erm-field-value"></div>
+                    </div>
+                    <kendo-label *ngIf="!viewPage"
+                        text="{{ 'itrisk.management.risk.kri.KRIFinancialPeriod' | translate }} *"
+                        class="field-label"></kendo-label>
+                    <kendo-dropdownlist *ngIf="!viewPage" [data]="dropDownValuesList" [valuePrimitive]="true"
+                        [textField]="'frequency'" [valueField]="'frequency'" formControlName="frequency">
+                    </kendo-dropdownlist>
+                    <kendo-formerror>
+                        <div
+                            *ngIf="metricsForm.controls.frequency.touched && metricsForm.controls.frequency.errors?.required">
+                            {{ 'master.financialPeriod.required' | translate }}
+                        </div>
+                    </kendo-formerror>
+                </div>
+
+                <!-- <div *ngIf=" !showWeeklyFrequency && !showDailyFrequency" class="divider">
+                    <div *ngIf="viewPage && !showWeeklyFrequency && !showDailyFrequency" style="margin-top: 20px;">
+                        <div class="erm-field-label">{{ 'itrisk.management.risk.kri.KRIFinancialPeriod' | translate }}
+                        </div>
+                        <div class="erm-field-value"></div>
+                    </div>
+                    <kendo-label *ngIf="!viewPage && !showWeeklyFrequency && !showDailyFrequency"
+                        text="{{ 'itrisk.management.risk.kri.KRIFinancialPeriod' | translate }} *"
+                        class="field-label"></kendo-label>
+
+                     <kendo-dropdownlist *ngIf="!viewPage && showFrequencyDiv" [data]="dropDownValuesList"
+                        [valuePrimitive]="true" [textField]="'financialPeriod'" [valueField]="'financialPeriod'"
+                        formControlName="frequency">
+                    </kendo-dropdownlist> 
+                    <kendo-dropdownlist *ngIf="!viewPage && showFrequencyDiv" [data]="dropDownValuesList"
+                        [valuePrimitive]="true" [textField]="'financialPeriod'" [valueField]="'financialPeriod'"
+                        formControlName="frequency">
+                    </kendo-dropdownlist>
+
+
+                    <kendo-formerror>
+                        <div
+                            *ngIf="metricsForm.controls.frequency.touched && metricsForm.controls.frequency.errors?.required">
+                            {{ 'master.financialPeriod.required' | translate }}
+                        </div>
+
+                    </kendo-formerror>
+                </div> -->
+                <!--  <div *ngIf="!viewPage && showWeeklyFrequency" class="divider">                               
+                    
+                    <kendo-label *ngIf="!viewPage && showWeeklyFrequency"
+                        text="{{ 'itrisk.management.risk.kri.KRIFinancialPeriod.In.Weeks' | translate }} *"
+                        class="field-label"></kendo-label>
+                        <input *ngIf="!viewPage && showWeeklyFrequency"  kendoTextBox formControlName="frequency" />
+                    
+                    <kendo-formerror>
+                        <div
+                            *ngIf="metricsForm.controls.frequency.touched && metricsForm.controls.frequency.errors?.required">
+                            {{ 'master.financialPeriod.required' | translate }}
+                        </div>
+                        
+                    </kendo-formerror>
+                </div> -->
+                <!-- <div *ngIf="!viewPage && showWeeklyFrequency" class="divider">
+                    <kendo-label *ngIf="!viewPage && showWeeklyFrequency"
+                        text="{{ 'itrisk.management.risk.kri.KRIFinancialPeriod.In.Weeks' | translate }} *"
+                        class="field-label"></kendo-label>
+                    <input *ngIf="!viewPage && showWeeklyFrequency" type="number" id="weeklyfrequency" kendoTextBox
+                        formControlName="weeklyfrequency" />
+                    <kendo-formerror>
+                        <div
+                            *ngIf="metricsForm.get('weeklyfrequency')?.invalid && metricsForm.get('weeklyfrequency')?.touched">
+                            <span *ngIf="metricsForm.get('weeklyfrequency')?.errors?.required">Weekly Frequency is
+                                required.</span>
+                            <span *ngIf="metricsForm.get('weeklyfrequency')?.errors?.max">Cannot exceed 53 Weeks</span>
+                            <span *ngIf="metricsForm.get('weeklyfrequency')?.errors?.min">Must be at least 1 Week</span>
+                        </div>
+                    </kendo-formerror>
+                </div>
+
+
+
+                <div *ngIf="!viewPage && showDailyFrequency" class="divider">
+                    <kendo-label *ngIf="!viewPage && showDailyFrequency"
+                        text="{{ 'itrisk.management.risk.kri.KRIFinancialPeriod.In.Days' | translate }} *"
+                        class="field-label"></kendo-label>
+                    <input *ngIf="!viewPage && showDailyFrequency" type="number" id="frequency" kendoTextBox
+                        formControlName="frequency" />
+                    <kendo-formerror>
+                        <div *ngIf="metricsForm.get('frequency')?.invalid && metricsForm.get('frequency')?.touched">
+                            <span *ngIf="metricsForm.get('frequency')?.errors?.required">Day is required.</span>
+                            <span *ngIf="metricsForm.get('frequency')?.errors?.max">Cannot exceed 366 days.</span>
+                            <span *ngIf="metricsForm.get('frequency')?.errors?.min">Must be at least 1 day.</span>
+                        </div>
+                    </kendo-formerror>
+                </div> -->
+
+
+                <div class="divider">
+                    <kendo-label *ngIf="!viewPage"
+                        text="{{ 'itrisk.management.risk.kri.KRIvalueForthePeriod' | translate }} *"
+                        class="field-label"></kendo-label>
+                    <kendo-textbox *ngIf="!viewPage" formControlName="currentLevel"></kendo-textbox>
+                    <kendo-formerror>
+                        <div *ngIf="metricsForm.controls.currentLevel.touched && !metricsForm.controls.currentLevel.dirty 
+                                && metricsForm.controls.currentLevel.errors?.required">
+                            {{ 'itrisk.management.risk.kri.KRIvalueForthePeriod.required' | translate }}
+                        </div>
+                        <div
+                            *ngIf="metricsForm.controls.currentLevel.dirty && metricsForm.controls.currentLevel.invalid">
+                            {{ 'itrisk.management.risk.kri.KRIvalueForthePeriod.invalid' | translate }}
+                        </div>
+                    </kendo-formerror>
+                </div>
+            </div>
+            <div class="main-divider">
+                <div class="divider">
+                    <div *ngIf="viewPage">
+                        <div class="erm-field-label">{{ 'itrisk.management.common.remarks' | translate }}</div>
+                        <div class="erm-field-value"></div>
+                    </div>
+                    <kendo-label *ngIf="!viewPage" text="{{ 'itrisk.management.common.remarks' | translate }}"
+                        class="field-label"></kendo-label>
+                    <textarea *ngIf="!viewPage" kendoTextArea formControlName="remarks"
+                        class="textareaSizing"></textarea>
+                    <!-- <kendo-formerror>
+                    <div *ngIf="metricsForm.controls.remarks.touched && metricsForm.controls.remarks.errors?.required">
+                        {{ 'itrisk.management.common.remarksisrequired' | translate }}
+                    </div>
+                </kendo-formerror> -->
+                </div>
+
+                <div class="divider">
+
+
+                    <kendo-label *ngIf="!viewPage" text="Attachment(PDF/Word/Excel)" class="field-label"></kendo-label>
+                    <kendo-upload #upload [saveUrl]="uploadSaveUrl" [removeUrl]="uploadRemoveUrl" [saveField]="'file'"
+                        [withCredentials]="false" [autoUpload]="true" [multiple]="false"
+                        (select)="onSelectEvent($event)" (upload)="onUploadEvent($event)"
+                        (remove)="onRemoveEvent($event, upload)" (success)="successEventHandler($event)"
+                        (error)="errorEventHandler($event)">
+                    </kendo-upload>
+                    <!-- <kendo-formerror>
+                    <div
+                        *ngIf="metricsForm.controls.uploadfile.touched && metricsForm.controls.uploadfile.errors?.required">
+                        {{ 'kri.view.grid.fileupload.message' | translate }}
+                    </div>
+                </kendo-formerror>  -->
+                </div>
+
+
+            </div>
+        </div>
+
+        <div class="inner-title">
+            <span class="title">{{ 'itrisk.management.risk.monitoring.lastupdateddetails' | translate }}</span>
+        </div>
+
+        <div>
+            <ng-template #template let-anchor>
+                <span>{{ anchor.nativeElement.innerText }}</span>
+            </ng-template>
+            <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+                (mouseover)="showTooltip($event)" tooltipWidth="400">
+                <kendo-grid [kendoGridBinding]="metricsUpdate" [resizable]="true" [skip]="skip"
+                    [ngStyle]="{'max-width':maxGridWidth}" #grid="kendoGrid">
+
+                    <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="85"
+                        [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                            {{rowIndex+1}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="financialYear"
+                        title="{{ 'itrisk.management.risk.monitoring.financialyear' | translate }}"
+                        width="150"></kendo-grid-column>
+
+                    <kendo-grid-column field="financialPeriod"
+                        title="{{ 'itrisk.management.risk.kri.KRIFinancialPeriod' | translate }}"
+                        width="150"></kendo-grid-column>
+                    <kendo-grid-column field="currentLevel"
+                        title="{{ 'itrisk.management.risk.kri.KRIvalueForthePeriod' | translate }}"
+                        width="150"></kendo-grid-column>
+
+                    <kendo-grid-column field="remarks" title="{{ 'itrisk.management.common.remarks' | translate }}"
+                        width="150"></kendo-grid-column>
+                    <kendo-grid-column field="modifiedDate"
+                        title="{{ 'itrisk.management.risk.monitoring.dateofupdation' | translate }}" width="150">
+                        <ng-template kendoGridCellTemplate let-dataItem>
+                            {{dataItem.modifiedDate | date: 'dd/MM/yyyy'}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="modifiedBy"
+                        title="{{ 'itrisk.management.risk.monitoring.updatedbyuserID' | translate }}"
+                        width="150"></kendo-grid-column>
+
+                    <!--attachments-->
+
+                    <kendo-grid-column field="attachments" title="Attachments" width="180">
+                        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                            <span *ngFor="let file of dataItem.attachments; let lastIndex = last;">
+                                <div *ngIf="file.fileName" (click)="downloadFile(file.fileId)"
+                                    class="file-download-link">{{file.fileName}}</div>
+
+                            </span>
+                        </ng-template>
+                    </kendo-grid-column>
+
+                </kendo-grid>
+            </div>
+        </div>
+
+
+    </div>
+
+</div>

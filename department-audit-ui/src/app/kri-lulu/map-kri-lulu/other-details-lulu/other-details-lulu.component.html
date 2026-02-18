@@ -1,0 +1,103 @@
+<div [formGroup]="otherDetailsForm" class="main-wrapper">
+    <div class="floating-btn" *ngIf="viewPage && hasWriteAccess">
+        <button class="add-risk-btn" kendoButton [primary]="true" (click)="editOtherDetails()">
+            Edit
+        </button>
+    </div>
+    <div class="main-divider">
+
+        <div class="divider">
+            <div *ngIf="viewPage" style="margin-top: 20px;">
+                <div class="erm-field-label">Start Date*</div>
+                <div class="erm-field-value">{{otherDetails?.startDate | date: shortFormat}}</div>
+            </div>
+
+            <kendo-label *ngIf="!viewPage" text="Start Date" class="field-label"></kendo-label>
+            <kendo-datepicker *ngIf="!viewPage" formControlName="startDate"></kendo-datepicker>
+            <kendo-formerror>
+                <div
+                    *ngIf="otherDetailsForm.controls.startDate.touched && otherDetailsForm.controls.startDate.errors?.required">
+                    Start Date is required
+                </div>
+            </kendo-formerror>
+
+
+        </div>
+
+        <div class="divider">
+            <div *ngIf="viewPage" style="margin-top: 20px;">
+                <div class="erm-field-label">Review Frequency</div>
+                <div class="erm-field-value">{{otherDetails?.reviewFrequency}}</div>
+            </div>
+
+            <kendo-label *ngIf="!viewPage" text="Review Frequency" class="field-label"></kendo-label>
+            <kendo-dropdownlist *ngIf="!viewPage" [data]="reviewFrequencyValues" [valuePrimitive]="true"
+                [textField]="'frequencyName'" [valueField]="'frequencyDesc'" formControlName="reviewFrequency">
+            </kendo-dropdownlist>
+            <kendo-formerror>
+                <div
+                    *ngIf="otherDetailsForm.controls.reviewFrequency.touched && otherDetailsForm.controls.reviewFrequency.errors?.required">
+                    Review Frequency is required
+                </div>
+            </kendo-formerror>
+
+        </div>
+
+        <div class="divider">
+            <div style="margin-top: 20px;">
+                <div class="erm-field-label">Upload File</div>
+
+                <!--  <div (click)="downloadFile(otherDetails.uploadFileName)" class="file-download-link">{{otherDetails.kriId}}</div>
+                -->
+                <table *ngIf="showFileDivActions" id="fileDetails">
+                    <tr>
+                        <th>{{ 'itrisk.management.common.filename' | translate }}</th>
+                        <th style="padding:0px 30px;">{{ 'itrisk.management.common.action' | translate }}</th>
+                    </tr>
+                    <tr *ngFor="let file of uploadedFiles; let lastIndex = last;">
+                        <td class="file-download-link">{{file.docName}}</td>
+                        <td>
+                            <button kendoButton class="border-radius-50 delete-background"
+                                (click)="deleteFile(file.docId)" [disabled]="saveDelBtnDisable"
+                                [icon]="'delete'"></button>
+                            <button kendoButton class="border-radius-50 eye-background m-l-10px"
+                                (click)="downloadFile(file.docId)" [icon]="'download'"></button>
+                        </td>
+                    </tr>
+                </table>
+
+            </div>
+
+            <kendo-upload *ngIf="showFileDiv" #upload [saveUrl]="uploadSaveUrl" [removeUrl]="uploadRemoveUrl"
+                [saveField]="'file'" [withCredentials]="false" [autoUpload]="true" [multiple]="false"
+                (select)="onSelectEvent($event)" (upload)="onUploadEvent($event)"
+                (remove)="onRemoveEvent($event, upload)" (success)="successEventHandler($event)"
+                (error)="onFileUploadError($event)">
+            </kendo-upload>
+
+        </div>
+
+
+
+    </div>
+
+
+    <div>
+        <div class="floating-btn">
+            <button class="cancel-btn" kendoButton [primary]="false" (click)="onCanceBtnClick()">
+                Cancel
+            </button>
+            <button *ngIf="!showBtn && hasWriteAccess" class="cancel-btn" kendoButton [primary]="true"
+                [disabled]="saveBtnDisable" (click)="saveOtherDetails('save')">
+                Save
+            </button>
+            <button *ngIf="showBtn && hasWriteAccess" class="cancel-btn" kendoButton [primary]="true"
+                [disabled]="updateBtnDisable" (click)="saveOtherDetails('update')">
+                Update
+            </button>
+        </div>
+    </div>
+
+
+
+</div>

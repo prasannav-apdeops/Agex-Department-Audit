@@ -1,0 +1,185 @@
+<kendo-grid class="kendo-grid-table" [kendoGridBinding]="gridData" #myGrid 
+[rowClass]="isDisabled" 
+kendoGridSelectBy="id"
+    [resizable]="true" 
+    [pageable]="true"
+    [pageSize]="10"
+    [ngStyle]="{'max-width':maxGridWidth}"
+    [selectable]="{ mode: 'multiple', drag: false, 
+    multipleRanges: false,checkboxOnly: true }"
+    [(selectedKeys)]="mySelection">
+    <ng-template kendoGridToolbarTemplate>
+
+        <div class="legend">
+            <div class="legend-item">
+                <span class="dot approved"></span> Approved
+            </div>
+
+            <div class="legend-item">
+                <span class="dot completed"></span> Completed
+            </div>
+            <div class="legend-item">
+                <span class="dot rejected"></span> Rejected / Declined
+            </div>
+            <div class="legend-item">
+                <span class="dot submitted"></span> Submitted
+            </div>
+            <div class="fg-2">
+                <button kendoButton [primary]="true" class="ft-right" (click)="submit_review('submit')"
+                    *ngIf="!this.roleChecker && !this.roleApprover && mySelection.length>=1" [disabled]="disabled">Submit For IA
+                    Manager</button>
+                <button kendoButton [primary]="true" class="ft-right" (click)="submit_review('accept')"
+                    *ngIf="(this.roleChecker) && mySelection.length>=1 && this.currentStep<3">Accept</button>
+                <button kendoButton [primary]="true" class="ft-right" (click)="submit_review('accept')"
+                [disabled]="disabled"
+                    *ngIf="(this.roleChecker) && mySelection.length>=1 && this.currentStep>2 && this.currentStep!=5">
+                    Accept & Submit for IA
+                    Director</button>
+                    <!--Observation for checker and auditee-->
+        
+                <button kendoButton [primary]="true" class="ft-right"  
+
+                [disabled]="disabled" (click)="submit_review('accept')"
+                    *ngIf="(this.roleChecker) && mySelection.length>=1 && this.currentStep==5 
+                    && this.current_status!='SUBMITTED_FOR_AUDITING_REVIEW'"  [disabled]="disabled">
+                    Accept & Submit for Auditee</button>
+                <button kendoButton [primary]="true" class="ft-right" (click)="submit_review('accept')"
+                    *ngIf="(this.roleChecker) && mySelection.length>=1 && this.currentStep==5
+                     && this.current_status=='SUBMITTED_FOR_AUDITING_REVIEW'"  [disabled]="disabled">
+                     Approve</button>
+                <button kendoButton [primary]="true" class="ft-right" (click)="submit_review('approve')"
+                    *ngIf="(this.roleApprover&&this.currentStep>2) && mySelection.length>=1 && !this.roleAuditee"  [disabled]="disabled">Approve</button>
+                    <button kendoButton [primary]="true" class="ft-right" (click)="submit_review('submit')"
+                    *ngIf="(this.roleApprover&&this.currentStep>2) && mySelection.length>=1 && this.roleAuditee"  [disabled]="disabled">Submit</button>
+                    <!-- ends-->
+            </div>
+        </div>
+
+
+    </ng-template>
+    <!-- <kendo-grid-checkbox-column [width]="40"></kendo-grid-checkbox-column> -->
+    <kendo-grid-checkbox-column [width]="40">
+    <ng-template kendoGridCellTemplate let-dataItem>
+        <!-- <input type="checkbox" kendoCheckBox 
+        
+        *ngIf="dataItem.tab_status!='APPROVED' && dataItem.isActive!='N'"
+        (change)="onCheckboxChange(dataItem, $event.target.checked)"
+          /> -->
+          <input 
+  type="checkbox" 
+  
+  kendoCheckBox
+  *ngIf="!(dataItem.tab_status === 'APPROVED' || 
+           (dataItem.tab_status === 'COMPLETED' && roleChecker) || 
+           (dataItem.tab_status === 'SUBMITTED_FOR_REVIEW' && !roleChecker && !roleApprover) || 
+           (dataItem.tab_status === 'COMPLETED' && !roleChecker
+            && !roleApprover ) || 
+           dataItem.isActive === 'N')"
+  (change)="onCheckboxChange(dataItem, $event.target.checked)"
+/>
+
+      </ng-template>
+    </kendo-grid-checkbox-column>
+    <kendo-grid-column field="auditees" title="S.No" width="60">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+            <span id="{{dataItem.riskId}}+i+{{rowIndex}}" *ngIf="!isNew">{{rowIndex+1}}</span>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="riskId" title="{{'admo.rcm.inr.risk.details.grid.riskId'| translate}}" width="180">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+            <span
+                [ngClass]="dataItem.tab_status=='APPROVED'?'approved_txt':dataItem.tab_status=='COMPLETED'?'cmp_text':dataItem.tab_status=='SUBMITTED_FOR_REVIEW'?'review_text':dataItem.tab_status=='DECLINED' || dataItem.tab_status=='REJECTED'?'reject_text':''">
+                {{dataItem.riskId}}</span>
+        </ng-template>
+    </kendo-grid-column>
+
+    <kendo-grid-column field="riskArea" title="{{'admo.rcm.inr.risk.details.grid.riskArea'| translate}}" width="100">
+    </kendo-grid-column>
+    <kendo-grid-column field="riskDesc" title="{{'admo.rcm.inr.risk.details.grid.riskDesc'| translate}}" width="200">
+    </kendo-grid-column>
+    <kendo-grid-column field="riskType" title="{{'admo.rcm.inr.risk.details.grid.riskType'| translate}}" width="100">
+    </kendo-grid-column>
+    <kendo-grid-column field="tab_cmt" title="Remarks" width="100">
+    </kendo-grid-column>
+    <kendo-grid-column field="riskType" title="{{'admo.rcm.inr.risk.details.grid.ira'| translate}}" width="100"
+        *ngIf="risk_dtl_grid_label_show['ira']">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+            <span class="action-lb" (click)="openAction('ira',dataItem)"
+                *ngIf="dataItem.inherentRiskAssessment">View</span>
+
+            <span class="action-lb" (click)="openAction('ira',dataItem)"
+                *ngIf="!dataItem.inherentRiskAssessment">Add</span>
+        </ng-template>
+    </kendo-grid-column>
+
+    <kendo-grid-column field="riskType" title="{{'admo.rcm.inr.risk.details.grid.ca'| translate}}" width="100"
+        *ngIf="risk_dtl_grid_label_show['ca']">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+            <span class="action-lb" (click)="openAction('ca',dataItem)" *ngIf="dataItem.controlAssessment">View</span>
+            <span class="action-lb" (click)="openAction('ca',dataItem)" *ngIf="!dataItem.controlAssessment">Add</span>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="riskType" title="{{'admo.rcm.inr.risk.details.grid.ap'| translate}}" width="100"
+        *ngIf="risk_dtl_grid_label_show['ap']">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+            <span class="action-lb" (click)="openAction('ap',dataItem)" *ngIf="dataItem.auditProgram">View</span>
+            <span class="action-lb" (click)="openAction('ap',dataItem)" *ngIf="!dataItem.auditProgram">Add</span>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="riskType" title="{{'admo.rcm.inr.risk.details.grid.ws'| translate}}" width="100"
+        *ngIf="risk_dtl_grid_label_show['ws']">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+            
+            <span class="action-lb" (click)="openAction('wps',dataItem)" *ngIf="dataItem.workPaperSection">View</span>
+            <span class="action-lb" (click)="openAction('wps',dataItem)" *ngIf="!dataItem.workPaperSection">Add</span>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="riskType" title="{{'admo.rcm.inr.risk.details.grid.os'| translate}}" width="100"
+        *ngIf="risk_dtl_grid_label_show['os']">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+            <span class="action-lb" (click)="openAction('obs',dataItem)" *ngIf="dataItem.observation">View</span>
+            <span class="action-lb"  (click)="openAction('obs',dataItem)"  *ngIf="!dataItem.observation">Add</span>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="riskType" title="{{'admo.rcm.inr.risk.details.grid.rr'| translate}}" width="100"
+        *ngIf="risk_dtl_grid_label_show['rr']">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+            <span class="action-lb" (click)="openAction('rr',dataItem)" *ngIf="dataItem.residualRisk">View</span>
+            <span class="action-lb" (click)="openAction('rr',dataItem)" *ngIf="!dataItem.residualRisk">Add</span>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="auditees" title="Action" width="60" *ngIf="risk_dtl_grid_label_show['os'] && roleMaker">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" >
+            <button kendoButton class="edit-icon close-cl mg-l-5" (click)="removeHandler({dataItem},'Decline')" *ngIf="dataItem.observation && dataItem.observation.status=='AUDITING_COMPLETED'">
+
+                <i class="k-icon k-font-icon k-i-close plus-icon mr-5" title="{{dataItem.reviewerComment}}"></i>
+
+            </button>
+        </ng-template>
+     </kendo-grid-column>
+    <kendo-grid-column field="auditees" title="Action" width="60" *ngIf="roleChecker
+     || roleApprover || roleAuditee">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+
+            <!-- <i class="k-icon k-font-icon k-i-plus plus-icon mr-5" *ngIf="isNew" (click)="createRisk()"></i> -->
+
+            <button kendoButton class="edit-icon close-cl mg-l-5" kendoGridCancelCommand>
+
+                <i class="k-icon k-font-icon k-i-close plus-icon mr-5"></i>
+            </button>
+            <button kendoButton class="edit-icon close-cl mg-l-5" (click)="removeHandler({dataItem},'Decline')"
+                *ngIf="(dataItem.tab_status=='SUBMITTED_FOR_REVIEW'||dataItem.tab_status=='SUBMITTED_FOR_AUDITING_REVIEW') && (roleChecker) &&(!this.roleApprover)">
+
+                <i class="k-icon k-font-icon k-i-close plus-icon mr-5" title="{{dataItem.reviewerComment}}"></i>
+
+            </button>
+            <button kendoButton class="edit-icon close-cl mg-l-5" (click)="removeHandler({dataItem},'Reject')"
+                *ngIf="dataItem.tab_status=='COMPLETED' && (this.roleApprover&&this.currentStep>2)">
+                <i class="k-icon k-font-icon k-i-close plus-icon mr-5" title="{{dataItem.reviewerComment}}"></i>
+            </button>
+            {{obs_approve}} 
+        </ng-template>
+
+    </kendo-grid-column>
+</kendo-grid>
+<div kendoDialogContainer></div>

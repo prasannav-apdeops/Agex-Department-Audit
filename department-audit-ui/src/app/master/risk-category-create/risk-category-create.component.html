@@ -1,0 +1,150 @@
+<kendo-card class="create-user-card">
+    <div class="header-container">
+        <div>
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header">{{ title | translate }} </span>
+            </kendo-splitter-pane>
+        </div>
+        <div class="show-buttons-large" *ngIf="!viewPage">
+            <button class="ct-btn border-radius-4px" kendoButton [primary]="false" (click)="cancel()">
+                {{ 'master.common.cancel' | translate }}
+            </button>
+            <button *ngIf="!editable && hasWriteAccess " class="ct-btn border-radius-4px" kendoButton [primary]="true"
+                (click)="createRiskCategory('save')" [disabled]="showCustomError || isCreateCategory">
+                {{ 'master.common.create' | translate }}
+            </button>
+            <button *ngIf="editable && hasWriteAccess" class="ct-btn border-radius-4px" kendoButton [primary]="true"
+                (click)="createRiskCategory('update')" [disabled]="showCustomError || isCreateCategory">
+                {{ 'master.common.update' | translate }}
+            </button>
+        </div>
+
+    </div>
+
+    <hr kendoCardSeparator class="card-seperator" />
+
+    <div [formGroup]="riskCategoryForm">
+
+        <button *ngIf="viewPage && hasWriteAccess" class="ct-btn" kendoButton [icon]="'edit'"
+            (click)="editriskCategory()" style="margin-left: auto;">{{ 'master.common.edit' | translate }}</button>
+        <button *ngIf="viewPage" class="ct-btn" kendoButton [icon]="'arrow-left'" (click)="viewGrid()"
+            style="margin-left: auto;">{{ 'master.common.back' | translate }}</button>
+
+
+        <!-- First Row -->
+        <div class="main-divider">
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.library.riskcategory' | translate }}</div>
+                    <div class="ews-field-value">{{riskCategoryView}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'itrisk.management.risk.library.riskcategory' | translate }} *"
+                    class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="riskCategory" (keyup)="duplicateCheck($event)" />
+                <kendo-formerror>
+                    <div
+                        *ngIf="riskCategoryForm.controls.riskCategory.touched && riskCategoryForm.controls.riskCategory.errors?.required">
+                        {{ 'itrisk.management.risk.library.riskcategoryisrequired' | translate }}
+                    </div>
+                    <div *ngIf="showCustomError">
+                        {{customError}}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.register.riskdescription' | translate }}</div>
+                    <div class="ews-field-value">{{riskCategoryDescriptionView}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'itrisk.management.register.riskdescription' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-textarea *ngIf="!viewPage" kendoTextArea formControlName="riskCategoryDescription"
+                    class="textareaSizing" [maxlength]="address1maxlength">
+                </kendo-textarea>
+                <kendo-formerror>
+                    <div
+                        *ngIf="riskCategoryForm.controls.riskCategoryDescription.touched && riskCategoryForm.controls.riskCategoryDescription.errors?.required">
+                        {{ 'itrisk.management.risk.library.riskdescriptionisrequired' | translate }}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+        </div>
+
+    </div>
+    <div [formGroup]="riskSubCategoryForm">
+
+        <div class="main-divider">
+            <div class="divider">
+                <input type="checkbox" kendoCheckBox (change)="changeRiskCategory($event)"
+                    [ngModelOptions]="{standalone: true}" [(ngModel)]="isAddRiskSubCategory"> <span class="m-l-10px"> {{
+                    'master.risk.category.add' | translate }}
+                </span>
+            </div>
+        </div>
+        <div class="divider" *ngIf="isriskSubCategory">
+            <kendo-label *ngIf="!viewPage" text="{{ 'master.risk.sub.category' | translate }} *"
+                class="field-label"></kendo-label>
+            <input *ngIf="!viewPage" kendoTextBox formControlName="riskSubCategory" (keyup)="duplicateCheckSub($event)"/>
+            <kendo-formerror>
+                <div
+                    *ngIf="riskSubCategoryForm.controls.riskSubCategory.touched && riskSubCategoryForm.controls.riskSubCategory.errors?.required">
+                    {{ 'master.risk.sub.category.isrequired' | translate }}
+                </div>
+                <div *ngIf="showCustomError1">
+                    {{customError1}}
+                </div>
+            </kendo-formerror>
+        </div>
+        <div class="divider" style="width: 43%;" *ngIf="isriskSubCategory">
+            <kendo-label *ngIf="!viewPage" text="{{ 'master.risk.sub.categoryDec' | translate }} *"
+                class="field-label"></kendo-label>
+            <kendo-textarea *ngIf="!viewPage" kendoTextArea formControlName="riskSubCategoryDescription"
+                class="textareaSizing" [maxlength]="address1maxlength">
+            </kendo-textarea>
+            <kendo-formerror>
+                <div
+                    *ngIf="riskSubCategoryForm.controls.riskSubCategoryDescription.touched && riskSubCategoryForm.controls.riskSubCategoryDescription.errors?.required">
+                    {{ 'master.risk.sub.categoryDec.isrequired' | translate }}
+                </div>
+            </kendo-formerror>
+        </div>
+        <div class="divider" *ngIf="!viewPage && isriskSubCategory">
+            <button class="ct-btn border-radius-4px" style="margin-top: 20px;" kendoButton [primary]="true"
+                (click)="addRiskCategory()" [disabled]="subDisable">
+                {{ 'itrisk.management.itrisk.assessment.add' | translate }}
+            </button>
+        </div>
+
+        <div class="m-t-10px">
+            <div *ngIf="isriskSubCategory">
+                <ng-template #template let-anchor>
+                    <span>{{ anchor.nativeElement.innerText }}</span>
+                </ng-template>
+                <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td" tooltipWidth="400">
+                    <kendo-grid class="kendo-grid-table" [kendoGridBinding]="addSubCategoryList" #grid="kendoGrid">
+                        <kendo-grid-column title="{{ 'master.common.srno' | translate }}" width="80"
+                            [includeInChooser]="false">
+                            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                                {{rowIndex+1}}
+                            </ng-template>
+                        </kendo-grid-column>
+                        <kendo-grid-column field="riskSubCategory" title="{{ 'master.risk.sub.category' | translate }}"
+                            width="180"></kendo-grid-column>
+                        <kendo-grid-column field="riskSubCategoryDescription"
+                            title="{{ 'master.risk.sub.categoryDec' | translate }}" width="150"></kendo-grid-column>
+                        <kendo-grid-command-column title="{{ 'master.common.take.action' | translate }}" width="80"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <button kendoGridEditCommand [icon]="'edit'" [disabled]="viewPage" class="border-radius-50 pencil-background m-r-l-5px" (click)="editSubCategory(dataItem)"></button>
+                        <button kendoGridEditCommand [icon]="'delete'"  [disabled]="viewPage" class="border-radius-50 pencil-background m-r-l-5px" (click)="deleteSubCategory(dataItem)"></button>
+                    </ng-template>
+                </kendo-grid-command-column>
+                    </kendo-grid>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</kendo-card>

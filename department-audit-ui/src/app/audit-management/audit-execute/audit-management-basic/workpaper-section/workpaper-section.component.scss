@@ -1,0 +1,101 @@
+.ct-btn{
+    margin-right: 10px;
+}
+.header-span{
+    font-weight: bold;
+}
+.main-divider{
+    display: flex;
+    justify-content: flex-start; 
+    align-items: center;
+    padding-top: 10px;
+  }
+  .pd-r-10{
+    padding-right: 10px;
+  }
+  .divider{
+      flex-basis: 50%;
+  }
+  .divider-25{
+    flex-basis: 25%;
+  }
+  .text-area{
+    display: block;
+    width: 100%;
+  }
+  .k-label-empty .k-label{
+    display: none;
+  }
+  .w-80{
+    width: 80% !important;
+} 
+.grid-x{
+    overflow-x: auto;
+}
+.date-block{
+    display: block;
+}
+.text-block{
+    display: block;
+}
+.text-width{
+  width: 100%;
+}
+
+// .plus-icon{
+//   background-color: #ff8c00;
+//   color: #fff;
+//   border-radius: 10px;
+// }
+// .close-icon{
+//   background-color: #f72916;
+//   color: #fff;
+//   border-radius: 10px;
+
+// }
+.ft-right{
+  justify-content: flex-end !important;
+}
+::ng-deep .k-upload .k-actions{
+  display: none
+}
+
+
+    .edit-icon{
+    
+        padding: 2px;
+        border-radius: 15px;
+        
+        color: #fff;
+    
+    }
+    .add-cl{
+    
+        background: #ff8c00;
+        border-color: #ff8c00;
+        
+}
+    .edit-cl{
+        border-color: #5acba8;
+        background: #5acba8;
+    }
+    .close-cl{
+        border-color: #f72916;
+        background: #f72916;
+    }
+    .add-cl{
+        
+            background: #ff8c00;
+            border-color: #ff8c00;
+            
+    }
+    .plus-icon{
+        font-size: 12px;
+    }
+    .mg-l-5{
+        margin-left: 5px;
+    }
+    .cursor{
+      cursor: pointer;
+      color: #1976d2;
+    }

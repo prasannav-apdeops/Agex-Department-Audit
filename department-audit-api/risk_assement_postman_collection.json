@@ -1,0 +1,156 @@
+{
+  "info": {
+    "name": "RiskAssessment API - Collection",
+    "description": "Postman collection with sample requests for all controllers/endpoints in the RiskAssessment API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Welcome",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/",
+          "host": ["{{base_url}}"],
+          "path": [""]
+        },
+        "description": "Health / welcome endpoint"
+      }
+    },
+    {
+      "name": "RiskAssessments - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"financialYear\": \"2026\",\n  \"financialPeriod\": \"Q1\",\n  \"departmentId\": 12,\n  \"departmentName\": \"Finance\",\n  \"approverId\": 300,\n  \"approverName\": \"John Approver\",\n  \"status\": \"DRAFT\",\n  \"createdBy\": \"alice\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/api/risk-assessments" }
+      }
+    },
+    {
+      "name": "RiskAssessments - Update",
+      "request": {
+        "method": "PUT",
+        "header": [ { "key": "Content-Type", "value": "application/json" } ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"financialPeriod\": \"Q2\",\n  \"departmentId\": 12,\n  \"departmentName\": \"Finance\",\n  \"approverId\": 301,\n  \"approverName\": \"New Approver\",\n  \"status\": \"APPROVED\",\n  \"updatedBy\": \"bob\"\n}"
+        },
+        "url": { "raw": "{{base_url}}/api/risk-assessments?riskAssessmentId=AGEX/AUDIT/2026/RA001" }
+      }
+    },
+    {
+      "name": "RiskAssessments - Get All",
+      "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/risk-assessments" } }
+    },
+    {
+      "name": "RiskAssessments - Get By ID",
+      "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/risk-assessments/by-id?riskAssessmentId=AGEX/AUDIT/2026/RA001" } }
+    },
+    {
+      "name": "RiskAssessments - Approve",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"approveReason\": \"Reviewed and approved\",\n  \"approvedById\": \"mgr001\",\n  \"approvedByName\": \"Manager A\"\n}" },
+        "url": { "raw": "{{base_url}}/api/risk-assessments/approve?riskAssessmentId=AGEX/AUDIT/2026/RA001" }
+      }
+    },
+    {
+      "name": "RiskAssessments - Reject",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"rejectReason\": \"Incomplete controls\",\n  \"rejectedById\": \"mgr002\",\n  \"rejectedByName\": \"Manager B\"\n}" },
+        "url": { "raw": "{{base_url}}/api/risk-assessments/reject?riskAssessmentId=AGEX/AUDIT/2026/RA001" }
+      }
+    },
+    {
+      "name": "RiskAssessments - History",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{base_url}}/api/risk-assessments/{{sNo}}/history", "variable": [{"key":"sNo","value":"1"}] },
+        "description": "Get history versions for a given risk_assessment S_NO"
+      }
+    },
+    {
+      "name": "RiskDetails - Create",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"raSNo\": 10,\n  \"riskAssessmentId\": \"AGEX/AUDIT/2026/RA001\",\n  \"mainScopeId\": 1,\n  \"mainScopeName\": \"Scope A\",\n  \"subScopeId\": 2,\n  \"subScopeName\": \"Subscope B\",\n  \"riskName\": \"Sample risk\",\n  \"riskDescription\": \"Description...\",\n  \"riskCategory\": \"Operational\",\n  \"riskOwnerId\": 200,\n  \"riskOwnerName\": \"Jane Doe\",\n  \"status\": \"OPEN\",\n  \"isActive\": true,\n  \"createdBy\": \"alice\"\n}" },
+        "url": { "raw": "{{base_url}}/api/risk-details" }
+      }
+    },
+    {
+      "name": "RiskDetails - Update",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"raSNo\": 10,\n  \"riskAssessmentId\": \"AGEX/AUDIT/2026/RA001\",\n  \"mainScopeId\": 1,\n  \"mainScopeName\": \"Scope A\",\n  \"subScopeId\": 2,\n  \"subScopeName\": \"Subscope B\",\n  \"riskName\": \"Sample risk - updated\",\n  \"riskDescription\": \"Updated description...\",\n  \"riskCategory\": \"Operational\",\n  \"riskOwnerId\": 200,\n  \"riskOwnerName\": \"Jane Doe\",\n  \"status\": \"OPEN\",\n  \"isActive\": true,\n  \"updatedBy\": \"bob\"\n}" },
+        "url": { "raw": "{{base_url}}/api/risk-details/{{sNo}}", "variable": [{"key":"sNo","value":"1"}] }
+      }
+    },
+    {
+      "name": "RiskDetails - List by raSNo",
+      "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/risk-details?raSNo=10" } }
+    },
+    {
+      "name": "RiskDetails - Get By ID",
+      "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/risk-details/{{sNo}}", "variable": [{"key":"sNo","value":"1"}] } }
+    },
+    {
+      "name": "InherentRisk - Upsert",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"raRiskDetailsSNo\": 123,\n  \"raSNo\": 10,\n  \"riskAssessmentId\": \"AGEX/AUDIT/2026/RA001\",\n  \"impactScore\": 4,\n  \"impactLabel\": \"High\",\n  \"likelihoodScore\": 3,\n  \"liklihoodLabel\": \"Medium\",\n  \"inherentRiskScore\": 12,\n  \"inherentRiskRating\": \"High\",\n  \"createdBy\": \"alice\"\n}" },
+        "url": { "raw": "{{base_url}}/api/inherent-risk" }
+      }
+    },
+    {
+      "name": "InherentRisk - Get Details",
+      "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/inherent-risk/details/{{raRiskDetailsSNo}}", "variable": [{"key":"raRiskDetailsSNo","value":"123"}] } }
+    },
+    {
+      "name": "ContigencyPlan - Upsert",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"raRiskDetailsSNo\": 123,\n  \"raSNo\": 10,\n  \"riskAssessmentId\": \"AGEX/AUDIT/2026/RA001\",\n  \"contigencyPlan\": \"Escalate to DR team and run backups\",\n  \"riskOwnerId\": 200,\n  \"riskOwnerName\": \"Jane Doe\",\n  \"dueDate\": \"2026-02-28\",\n  \"remarks\": \"Initial plan\",\n  \"createdBy\": \"alice\"\n}" },
+        "url": { "raw": "{{base_url}}/api/contigency-plan" }
+      }
+    },
+    {
+      "name": "ContigencyPlan - Get Details",
+      "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/contigency-plan/details/{{raRiskDetailsSNo}}", "variable": [{"key":"raRiskDetailsSNo","value":"123"}] } }
+    },
+    {
+      "name": "ResidualRisk - Create/Update",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"raRiskDetailsSNo\": 123,\n  \"raSNo\": 10,\n  \"riskAssessmentId\": \"AGEX/AUDIT/2026/RA001\",\n  \"keyControlLevel\": \"Medium\",\n  \"keyControlScore\": 2,\n  \"residualRiskRating\": \"Low\",\n  \"residualRiskScore\": 3,\n  \"remarks\": \"Initial residual risk\",\n  \"createdBy\": \"alice\"\n}" },
+        "url": { "raw": "{{base_url}}/api/residual-risk" }
+      }
+    },
+    {
+      "name": "ResidualRisk - Get By raRiskDetailsSNo",
+      "request": { "method": "GET", "url": { "raw": "{{base_url}}/api/residual-risk/{{raRiskDetailsSNo}}", "variable": [{"key":"raRiskDetailsSNo","value":"123"}] } }
+    }
+  ]
+}

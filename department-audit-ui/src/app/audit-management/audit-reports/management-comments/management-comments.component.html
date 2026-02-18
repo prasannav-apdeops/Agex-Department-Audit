@@ -1,0 +1,91 @@
+<div>
+    <span class="user-details">{{ 'admo.risk.observation.mgmt.comments.header' | translate}}</span>
+    <span class="ct-btn">
+        <kendo-dropdownbutton class="export-dropdown" [data]="exportBtn" (itemClick)="onExportItemClick($event)"
+            [popupSettings]="{align: 'right',popupClass:'export-grid-menu '}" [disabled]="exportDisable"
+            [buttonClass]="'export-grid-menu-btn border-radius-4px'">
+            <span>{{ 'itrisk.management.common.exportas' | translate }}</span>
+            <span class="k-icon k-i-arrow-60-down down-arrow-dropdown"></span>
+            <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                <span>{{ updateLang(dataItem.text) }}</span>
+            </ng-template>
+        </kendo-dropdownbutton>
+        <button kendoButton [primary]="true" class="ft-right" (click)="submit_review('submit')"
+            [disabled]="disabledIAMangrBtn"
+            *ngIf="roleMaker && (current_tab_status == 'PENDING_FOR_REVIEW' || current_tab_status == 'DECLINED')">
+            Submit For IAD Approval
+        </button>
+        <button kendoButton [primary]="true" [icon]="'x-circle'" class="ft-right" style="margin-right: 8px;"
+            (click)="acceptComments('Reject')" *ngIf="roleApprover"
+            [disabled]="(current_tab_status == 'DECLINED' || current_tab_status =='APPROVED' || current_tab_status == 'PENDING_FOR_REVIEW')">
+            Reject
+        </button>
+        <button kendoButton [primary]="true" [icon]="'check-circle'" class="ft-right" style="margin-right: 8px;"
+            (click)="acceptComments('Approve')" *ngIf="roleApprover"
+            [disabled]="(current_tab_status == 'DECLINED' || current_tab_status =='APPROVED' || current_tab_status == 'PENDING_FOR_REVIEW')">
+            Approve
+        </button>
+    </span>
+</div>
+<kendo-grid class="kendo-grid-table" [kendoGridBinding]="gridData" #myGrid [rowClass]="isDisabled"
+    kendoGridSelectBy="id" [resizable]="true" [pageable]="true" [pageSize]="10" [ngStyle]="{'max-width':maxGridWidth}"
+    [selectable]="{ mode: 'multiple', drag: false, 
+    multipleRanges: false,checkboxOnly: true }" [(selectedKeys)]="mySelection" [loading]="loading">
+    <ng-template kendoGridToolbarTemplate>
+
+        <div class="legend">
+            <div class="legend-item">
+                <span class="dot approved"></span> Approved
+            </div>
+
+            <div class="legend-item">
+                <span class="dot completed"></span> Completed
+            </div>
+            <div class="legend-item">
+                <span class="dot rejected"></span> Rejected / Declined
+            </div>
+            <div class="legend-item">
+                <span class="dot submitted"></span> Submitted
+            </div>
+            <div class="fg-2">
+
+            </div>
+        </div>
+
+
+    </ng-template>
+
+    <kendo-grid-column field="auditees" title="S.No" width="60">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+            <span id="{{dataItem.riskId}}+i+{{rowIndex}}" *ngIf="!isNew">{{rowIndex+1}}</span>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="riskId" title="{{'admo.rcm.inr.risk.details.grid.riskId'| translate}}" width="180">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+            <span
+                [ngClass]="dataItem.status=='APPROVED'?'approved_txt':dataItem.status=='COMPLETED'?'cmp_text':dataItem.status=='AUDITING_COMPLETED'?'audit_completed_text ':dataItem.status=='SUBMITTED_FOR_AUDITEE_REVIEW'?'review_text':dataItem.status=='DECLINED' || dataItem.tab_status=='REJECTED'?'reject_text':''">
+                {{dataItem.riskId}}</span>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="findingId" title="{{'admo.risk.observation.finding.id'| translate}}" width="180">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+            <span
+                [ngClass]="dataItem.status=='APPROVED'?'approved_txt':dataItem.status=='COMPLETED'?'cmp_text':dataItem.status=='AUDITING_COMPLETED'?'audit_completed_text ':dataItem.status=='SUBMITTED_FOR_AUDITEE_REVIEW'?'review_text':dataItem.status=='DECLINED' || dataItem.tab_status=='REJECTED'?'reject_text':''">
+                {{dataItem.findingId}}</span>
+        </ng-template>
+    </kendo-grid-column>
+
+    <kendo-grid-column field="riskDesc" title="{{'admo.rcm.inr.risk.details.grid.riskDesc'| translate}}" width="200">
+    </kendo-grid-column>
+
+    <kendo-grid-column field="findingsAvailable" title="{{'admo.risk.report.findings'| translate}}" width="100">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+            <span class="action-lb" (click)="goToViewAllFindings(dataItem)">
+                {{ dataItem.findingsAvailable ? 'View' : 'Add' }}
+            </span>
+        </ng-template>
+    </kendo-grid-column>
+
+</kendo-grid>
+<div kendoDialogContainer></div>

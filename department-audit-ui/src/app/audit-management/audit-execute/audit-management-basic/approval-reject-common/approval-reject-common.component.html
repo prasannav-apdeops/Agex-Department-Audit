@@ -1,0 +1,25 @@
+<div class="" *ngIf="tilte=='Proceed'">
+    <p class="mt-0"><span class="success"><i class="k-icon k-font-icon k-i-check-outline sicon"></i></span></p>
+<p>{{label}}?</p>
+
+</div>
+<div class="" *ngIf="tilte=='Retry'">
+    <p class="mt-0"><span class="retry"><i class="k-icon k-font-icon k-i-close-outline ricon"></i></span></p>
+<p>{{label}}?</p>
+
+</div>
+<div class="cmts">
+<kendo-label>
+    Enter Comments
+</kendo-label>
+<textarea kendoTextArea class="text-area" [(ngModel)]="cmts">
+</textarea>
+</div>
+<div class="action">
+    <button class="ct-btn" kendoButton [primary]="false" (click)="cancel()">
+        Cancel
+     </button>
+     <button  class="ct-btn" kendoButton [primary]="true" (click)="onSave()">
+         Submit
+     </button>
+</div>

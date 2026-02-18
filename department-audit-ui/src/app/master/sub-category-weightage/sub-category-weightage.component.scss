@@ -1,0 +1,23 @@
+ ::ng-deep .k-grid-header .k-filterable {
+   font-weight: 600 !important;
+ }
+
+ .red-Text {
+   color: #e96363;
+   font-weight: bold;
+ }
+
+ .subcategory {
+   margin-bottom: 5px;
+   padding: 4px 8px;
+   height: calc(8px + 1.4285714286em);
+   flex: 1 1 auto;
+   display: flex;
+   align-items: center;
+ }
+
+ .danger-text{
+  color: #e96363;
+  font-weight: bold;
+  margin-left: 10px;
+}

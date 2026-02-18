@@ -1,0 +1,166 @@
+<!-- <kendo-card class="create-user-card "> -->
+   <!-- {{readonly}} -->
+    <div *ngIf="!readonly">
+        
+        <kendo-grid #myGridCA class="kendo-grid-table grid-x fieldWork" [kendoGridBinding]="view"  [pageable]="true"
+    [pageSize]="5"
+        (add)="addHandler($event)" [resizable]="true"
+        (save)="saveHandler($event)" 
+        (remove)="removeHandler($event)"
+        (cancel)="cancelHandler($event)"
+        (edit)="editHandler($event)">
+
+            <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.Sno' | translate }}" width="40"
+                [includeInChooser]="false">
+                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-issNew="isNew">
+                    <span *ngIf="!issNew">{{rowIndex+1}}</span>
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.ctrlid' | translate }}" 
+                field="cadUniqueId"
+                [includeInChooser]="false">
+                <ng-template kendoGridEditTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+                    {{dataItem.cadUniqueId}}
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="controlDesc" title="{{ 'admo.rcm.inr.control.assessment.grid.ctrldesc' | translate }}" 
+            width="250"
+                [includeInChooser]="false">
+                 <ng-template kendoGridEditTemplate let-dataItem="dataItem" 
+                  let-formGroup="formGroup">
+                  <!-- <kendo-textbox [formControl]="formGroup.get('controlDesc')" class="text-box" [value]=""></kendo-textbox> -->
+                    <textarea class="text-area" 
+                    [formControl]="formGroup.get('controlDesc')"
+                    kendoTextArea >
+     </textarea>
+                </ng-template> 
+            
+                
+            </kendo-grid-column>
+             <kendo-grid-column field="classification" title="{{ 'admo.rcm.inr.control.assessment.grid.fnflabel' | translate }}" 
+                [includeInChooser]="false">
+                <ng-template kendoGridEditTemplate let-rowIndex="rowIndex" let-dataItem="dataItem"  let-formGroup="formGroup">
+                    <kendo-dropdownlist class="dropdownclass" [data]="fin_types" [textField]="'text'" [valuePrimitive]="true"
+                    [formControl]="formGroup.get('classification')"
+                         [valueField]="'value'"></kendo-dropdownlist>
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="natureOfControl" title="{{ 'admo.rcm.inr.control.assessment.grid.ntrctrl' | translate }}" 
+
+                [includeInChooser]="false">
+                <ng-template kendoGridEditTemplate let-rowIndex="rowIndex" 
+                let-dataItem="dataItem"  let-formGroup="formGroup">
+                    <kendo-dropdownlist class="dropdownclass" [data]="nature_of_ctrl" [textField]="'text'"[valuePrimitive]="true"
+                    [formControl]="formGroup.get('natureOfControl')"
+                         [valueField]="'value'"></kendo-dropdownlist>
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column 
+            field="controlType"
+            title="{{ 'admo.rcm.inr.control.assessment.grid.ctrltype' | translate }}" 
+                [includeInChooser]="false">
+                <ng-template kendoGridEditTemplate let-rowIndex="rowIndex" let-dataItem="dataItem"  let-formGroup="formGroup">
+                    <kendo-dropdownlist class="dropdownclass" [data]="ctrl_type" [textField]="'text'" [valuePrimitive]="true"
+                    [formControl]="formGroup.get('controlType')"
+                         [valueField]="'value'"></kendo-dropdownlist>
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column
+            field="frequency"
+             title="{{ 'admo.rcm.inr.control.assessment.grid.ctrlfreq' | translate }}" 
+                [includeInChooser]="false">
+                <ng-template kendoGridEditTemplate let-rowIndex="rowIndex" let-dataItem="dataItem"  let-formGroup="formGroup">
+                    <kendo-dropdownlist class="dropdownclass" [data]="freq_type" [textField]="'text'" [valuePrimitive]="true"
+                    [formControl]="formGroup.get('frequency')"
+                         [valueField]="'value'"></kendo-dropdownlist>
+                </ng-template>
+            </kendo-grid-column>  
+            <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.ctrlta' | translate }}" 
+                [includeInChooser]="false">
+                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem"
+                let-issNew="isNew"  let-formGroup="formGroup">
+                <button kendoButton class="edit-icon add-cl"  *ngIf="issNew &&enable" (click)="createId()">
+                    <i class="k-icon k-font-icon k-i-plus plus-icon mr-5"  ></i>
+                </button>
+                    <!-- <i class="k-icon k-font-icon k-i-edit close-icon mr-5"
+                     *ngIf="!issNew"></i> -->
+                     <button kendoButton class="edit-icon edit-cl" kendoGridSaveCommand *ngIf="!issNew ">
+                        <i class="k-icon k-font-icon k-i-save plus-icon mr-5"></i>
+                    </button>
+                     <button kendoButton class="edit-icon edit-cl" kendoGridEditCommand>
+                        <i class="k-icon k-font-icon k-i-edit plus-icon mr-5"></i>
+                    </button>
+                    <button kendoButton class="edit-icon close-cl mg-l-5" kendoGridRemoveCommand>
+                        <i class="k-icon k-font-icon k-i-close plus-icon mr-5"></i>
+                    </button>
+                    <button kendoButton class="edit-icon close-cl mg-l-5" kendoGridCancelCommand title="{{dataItem.reviewerComment}}">
+                        <i class="k-icon k-font-icon k-i-close plus-icon mr-5" title="{{dataItem.reviewerComment}}" ></i>
+                    </button>
+                    <!-- <i class="k-icon k-font-icon k-i-close close-icon mr-5" *ngIf="!issNew"(click)="delete(dataItem)"></i> -->
+                </ng-template>
+            </kendo-grid-column>
+        </kendo-grid>
+
+    </div>
+    <div *ngIf="readonly">
+        <kendo-grid class="kendo-grid-table grid-x fieldWork" [kendoGridBinding]="view" [resizable]="true" [pageable]="true"
+    [pageSize]="5">
+            <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.Sno' | translate }}" width="40"
+                [includeInChooser]="false">
+                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                    {{rowIndex+1}}
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.ctrlid' | translate }}" 
+                [includeInChooser]="false">
+                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+                    {{dataItem.cadUniqueId}}
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.ctrldesc' | translate }}" 
+                [includeInChooser]="false">
+                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem"  let-formGroup="formGroup">
+               {{dataItem.controlDesc}}
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.fnflabel' | translate }}" 
+                [includeInChooser]="false">
+                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem"  let-formGroup="formGroup">
+                    {{dataItem.classification}}
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.ntrctrl' | translate }}" 
+                [includeInChooser]="false">
+                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem"  let-formGroup="formGroup">
+                    {{dataItem.natureOfControl}}
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.ctrltype' | translate }}" 
+                [includeInChooser]="false">
+                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem"  let-formGroup="formGroup">
+                    {{dataItem.controlType}}
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.ctrlfreq' | translate }}" 
+                [includeInChooser]="false">
+                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem"  let-formGroup="formGroup">
+                    {{dataItem.frequency}}
+                </ng-template>
+            </kendo-grid-column> 
+            
+        </kendo-grid>
+
+    </div>
+    <!-- <div class="divider" *ngIf="this.status=='COMPLETED'">
+        <kendo-label>
+            {{'admo.rcm.inr.control.assessment.grid.rwctrllabel' | translate}}
+        </kendo-label>
+        <p> {{reviewerComment}}</p>
+    </div> -->
+<!-- </kendo-card> -->
+<!-- <div kendoDialogContainer></div> -->
+
+<div *ngIf="this. controlAssessment && this.controlAssessment['id'] && !noHistory">
+    <kendo-label text="History:-"></kendo-label>
+<grc-audit-history [id]="this.controlAssessment['id']" [tab]="'ca'"></grc-audit-history>
+</div>

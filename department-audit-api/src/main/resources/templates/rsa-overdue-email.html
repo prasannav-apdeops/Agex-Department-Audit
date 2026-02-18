@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<title>Overdue Reminder for Approval of Assessments</title>
+</head>
+
+<body>
+	<p>Dear Sir/Madam,</p>
+	<p>
+		<span th:if="${rsaCount > 1}">There are</span>
+    	<span th:unless="${rsaCount > 1}">There is</span> <span th:text="${rsaCount}"></span> assessment(s) due which are not approved till <span th:text="${tMinusOne}"></span>
+    	assessment(s) overdue for your approval. <span>Your prompt approval in this regard would be appreciated.</span>
+	</p>
+	<p><a th:href="${rt360url}">Click Here to Login</a></p>
+	<p>Please find details of the <span th:text="${rsaStatus}"></span> assessment(s) in the table below. </p>
+	<table border="1">
+		<thead>
+			<tr>
+				<th>Sr. No</th>
+				<th>Risk ID</th>
+				<th>Assessment ID</th>
+				<th>Risk/Opportunity Description</th>
+				<th>Risk Category</th>
+				<th>Risk Sub-Category</th>
+				<th>Organization</th>
+				<th>Department</th>
+				<th>Risk Owner</th>
+				<th>Financial Year</th>
+				<th>Financial Period</th>
+				<th>Submission Date</th>	
+				<th>Due Date</th>			
+				<th>Submitted By</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:each="rsa, stat : ${rsas}">
+				<td th:text="${stat.index + 1}"></td>
+				<td th:text="${rsa.uniqueId}"></td>
+				<td th:text="${rsa.itRiskId}"></td>
+				<td th:text="${rsa.riskOppDesc}"></td>
+				<td th:text="${rsa.riskCategory}"></td>
+				<td th:text="${rsa.riskSubCategory}"></td>
+				<td th:text="${rsa.organization}"></td>
+				<td th:text="${rsa.department}"></td>
+				<td th:text="${rsa.riskOwner}"></td>
+				<td th:text="${rsa.financialYear}"></td>
+				<td th:text="${rsa.financialPeriod}"></td>
+				<td th:text="${rsa.activeApprovalStatus.createdDateString}"></td>
+				<td th:text="${rsa.activeApprovalStatus.dueDateString}"></td>
+				<td th:text="${rsa.activeApprovalStatus.createdBy}"></td>			
+			</tr>
+		</tbody>
+	</table>
+	<p>Regards,<br />Risk Team<br />Lulu Exchange</p>
+	<p><small>This is a system-generated alert. Kindly do not respond to this.</small></p>
+</body>
+
+</html>

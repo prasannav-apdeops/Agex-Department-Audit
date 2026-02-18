@@ -1,0 +1,97 @@
+<div class="main-container">
+    <div class="image-content">
+        <img src="assets/images/svg-title.png" class="ews-logo" alt="ews_logo" width="339px" height="48px" />
+    </div>
+
+    <div class="menu-content">
+
+        <!-- <div class="items">
+            <kendo-dropdownlist
+            [data]="listItems"
+            (valueChange)="onLangaugeClick($event)"
+            style="width: 100px"
+          ></kendo-dropdownlist>
+        </div> -->
+
+        <!-- <div class="items">
+            <kendo-dropdownlist [data]="listItems" [(ngModel)]="langVal" textField="text" valueField="value"
+                [valuePrimitive]="true" (valueChange)="onLangaugeClick($event)" style="width: 100px">
+
+                <ng-template kendoDropDownListItemTemplate let-dataItem>
+                    <span *ngIf="dataItem.value === langVal" class="k-icon k-i-checkmark"></span> {{
+                    dataItem.text }}
+                </ng-template>
+            </kendo-dropdownlist>
+        </div> -->
+
+        <!-- <div class="items fntClr" (click)="onLangaugeClick()">{{langName}}</div> -->
+        <!-- <span routerLink="/side-navbar/alert-notification" class="k-icon k-font-icon k-i-email k-i-envelop k-i-letter m-l-10px font-size-20"></span> -->
+        
+            <div class="items" [ngStyle]="{'display': showSettingsItems? 'inline-block':'none'}">
+                <kendo-menu [items]="settingsItems" [openOnClick]="{ toggle: 'leave' }"
+                    (select)="onMenuItemSelect($event)">
+                </kendo-menu>
+
+                <ng-template let-item="item" #settingsDropdown>
+                    <span class="k-icon k-i-gear settings-icon"></span>
+                    {{item.text}}
+                </ng-template>
+            </div>
+       
+
+
+
+        <div class="items">
+            <kendo-dropdownbutton [data]="profile" iconClass="k-icon k-i-user admin-icon"
+                (itemClick)="onProfileItemClick($event)" [popupSettings]="{align: 'right',popupClass:'profile-menu'}"
+                [buttonClass]="'profile-menu-btn'">
+                <span class="userProfile"> {{profileName}}</span>
+                <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+            </kendo-dropdownbutton>
+        </div>
+    </div>
+
+</div>
+
+<div class="wrapper">
+    <ul class="menu">
+        <li (click)="changeLog('ERM')" [class.bottom]="currentMenu =='ERM'" *ngIf="showEnterpriseMgmt">
+            <span class="title">{{ updateText('Internal Audit') }}</span>
+            <span class="k-icon k-i-arrow-60-down down-arrow"></span>|
+        </li>
+        <!-- <li (click)="changeLog('POLICYMANAGEMENT')" [class.bottom]="currentMenu =='POLICYMANAGEMENT'"
+            *ngIf="policyMgmt">
+            <span class="title">{{ updateText('Policy Management') }}</span>
+            <span class="k-icon k-i-arrow-60-down down-arrow"></span>|
+        </li> -->
+        <!-- <li (click)="changeLog('BCM')" [class.bottom]="currentMenu =='BCM'" *ngIf="showBusinessContMgmt">
+            <span class="title">Business Continuity Management</span>
+            <span class="k-icon k-i-arrow-60-down down-arrow"></span>|
+        </li>
+        <li (click)="changeLog('INCIDENT')" [class.bottom]="currentMenu =='INCIDENT'" *ngIf="incidentMgmt">
+            <span class="title">Incident Management</span>
+            <span class="k-icon k-i-arrow-60-down down-arrow"></span>|
+        </li>
+        <li (click)="changeLog('VENDORMANAGEMENT')" [class.bottom]="currentMenu =='VENDORMANAGEMENT'"
+            *ngIf="vendorManagement">
+            <span class="title">Vendor Management</span>
+            <span class="k-icon k-i-arrow-60-down down-arrow"></span>|
+        </li>
+        <li (click)="changeLog('AUDITMANAGEMENT')" [class.bottom]="currentMenu =='AUDITMANAGEMENT'"
+            *ngIf="auditManagement">
+            <span class="title">Audit Management</span>
+            <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+        </li>
+        <li (click)="changeLog('COMPLIANCE')" [class.bottom]="currentMenu =='COMPLIANCE'">
+            <span class="title">Compliance Management</span>
+            <span class="k-icon k-i-arrow-60-down down-arrow"></span>|
+        </li> -->
+
+        <!-- <li (click)="changeLog('AUDIT')" [class.bottom]="currentMenu =='AUDIT'" *ngIf="showCompliance">
+            <span class="title">Compliance & Audit Management</span>
+            <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+        </li> -->
+
+    </ul>
+
+</div>

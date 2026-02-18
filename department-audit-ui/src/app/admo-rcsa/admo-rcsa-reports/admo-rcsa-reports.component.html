@@ -1,0 +1,193 @@
+<kendo-card class="create-user-card">
+    <div>
+        <span class="user-details">{{ 'admo.RCSAreport' | translate }}</span>
+    </div>
+
+    <div [formGroup]="searchForm">
+        <div class="main-divider-admo-group">
+            <div class="divider-admo-create-risk m-t-10px">
+                <kendo-label text="{{ 'Reports'  | translate }} *" class="admo-field-label"></kendo-label>
+                <kendo-dropdownlist [data]="reportList" (valueChange)="reportsValueChange()" [textField]="'reportName'"
+                    formControlName="reportName" [valueField]="'reportName'"
+                    [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+        </div>
+        <div class="main-divider-admo-group">
+            <div class="divider-admo-create-risk m-t-10px">
+                <kendo-label text="{{ 'itrisk.management.risk.monitoring.financialyear' | translate }} "
+                    class="admo-field-label"></kendo-label>
+                <kendo-dropdownlist [data]="financialYearList" [textField]="'financialYear'"
+                    formControlName="financialYear" [valueField]="'financialYear'"
+                    [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+
+            <div class="divider-admo-create-risk m-t-10px">
+                <kendo-label text="{{'admo.master.management.auditable.entity'|translate}} *"
+                    class="admo-field-label"></kendo-label>
+                <kendo-dropdownlist [data]="auditableEntityDetails" [textField]="'auditableEntity'"
+                    [valueField]="'auditableEntity'" formControlName="auditableEntity" [valuePrimitive]="true">
+                </kendo-dropdownlist>
+            </div>
+            <div class="divider-admo-create-risk m-t-10px" *ngIf="showRiskType">
+                <kendo-label class="admo-field-label"
+                    text="{{'admo.rcm.inr.risk.details.grid.riskType'|translate}} "></kendo-label>
+                <kendo-dropdownlist [data]="riskTypeList" textField="riskCategoryName" valueField="riskCategoryName"
+                    [valuePrimitive]="true" formControlName="riskType" [filterable]="false"></kendo-dropdownlist>
+            </div>
+
+            <div class="divider-admo-create-risk m-t-10px">
+                <kendo-label text="{{'admo.risk.assessment.business.owner'|translate}} "
+                    class="admo-field-label"></kendo-label>
+                <kendo-dropdownlist [data]="businessOwner" [textField]="'userName'" 
+                (valueChange)="userValidate('businessOwner',$event)" [valueField]="'userName'"
+                    formControlName="businessOwner" [valuePrimitive]="false">
+                </kendo-dropdownlist>
+            </div>
+            <div class="divider-admo-create-risk m-t-10px">
+                <kendo-label text="{{'admo.risk.assessment.ia.manager'|translate}} "
+                    class="admo-field-label"></kendo-label>
+                <kendo-dropdownlist [data]="iaManagerList"  (valueChange)="userValidate('iaManager',$event)"
+                [textField]="'userName'" [valueField]="'userName'"
+                    formControlName="iaManager" [valuePrimitive]="false">
+                </kendo-dropdownlist>
+            </div>
+            <div class="divider-admo-create-risk m-t-10px">
+                <button kendoButton [disabled]="isAllFields" [primary]="true" type="button" (click)="searchRcsaForm()"
+                    class="border-radius-4px m-l-10px ">
+                    {{ 'itrisk.management.risk.kri.generatereport' | translate }}</button>
+                <button kendoButton [disabled]="isAllFields" [primary]="true" (click)="clearRCSA()" type="button"
+                    class="border-radius-4px m-l-10px ">{{ 'clear.btn' | translate
+                    }}</button>
+
+                <kendo-dropdownbutton class="export-admo" [data]="exportBtn" [disabled]="isExportDisable"
+                    (itemClick)="onExportItemClick($event)"
+                    [popupSettings]="{align: 'right',popupClass:'export-grid-menu'}"
+                    [buttonClass]="'export-grid-menu-btn'">
+                    <span>{{ 'itrisk.management.common.exportas' | translate }}</span>
+                    <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+                    <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                        <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                        <span>{{ updateLang(dataItem.text) }}</span>
+                    </ng-template>
+                </kendo-dropdownbutton>
+            </div>
+        </div>
+    </div>
+
+</kendo-card>
+
+<kendo-card class="create-user-card" *ngIf="isShowReport">
+    <div>
+        <span class="user-details">{{ reportTitle | translate }}</span>
+    </div>
+    <div style="margin-top: 5px;">
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="250">
+            <kendo-grid [kendoGridBinding]="reportDetails" [resizable]="true" [loading]="loading" [pageable]="true"
+                [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="true"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid">
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="80"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{ rowIndex + 1 }}
+                    </ng-template>
+                </kendo-grid-column>
+                <ng-container *ngFor="let column of visibleColumns">
+                    <kendo-grid-column [field]="column.field" [title]="column.title | translate" [width]="column.width">
+                        <ng-template *ngIf="column.field === 'inherentRiskRating'" kendoGridCellTemplate let-dataItem>
+                            <div class="admo-text-center">
+                                <span [ngClass]="getRiskColorClass(dataItem?.inherentRiskRating)">
+                                    {{ dataItem?.inherentRiskRating | translate }}
+                                </span>
+                            </div>
+                        </ng-template>
+                        <ng-template *ngIf="column.field === 'totalAverageInherentRating'" kendoGridCellTemplate
+                            let-dataItem>
+                            <div class="admo-text-center">
+                                <span [ngClass]="getRiskColorClass(dataItem?.totalAverageInherentRating)">
+                                    {{ dataItem?.totalAverageInherentRating | translate }}
+                                </span>
+                            </div>
+                        </ng-template>
+                        <ng-template *ngIf="column.field === 'totalAverageResidualRating'" kendoGridCellTemplate
+                            let-dataItem>
+                            <div class="admo-text-center">
+                                <span [ngClass]="getResidualRiskColorClass(dataItem?.totalAverageResidualRating)">
+                                    {{ dataItem?.totalAverageResidualRating | translate }}
+                                </span>
+                            </div>
+                        </ng-template>
+
+                        <ng-template *ngIf="column.field === 'residualRiskRating'" kendoGridCellTemplate let-dataItem>
+                            <div class="admo-text-center"><span
+                                    [ngClass]="getRiskRatingClass(dataItem?.residualRiskRating)">
+                                    {{ dataItem?.residualRiskRating | translate }}
+                                </span>
+                            </div>
+                        </ng-template>
+                        <ng-template *ngIf="column.field === 'residualRiskMgmt'" kendoGridCellTemplate let-dataItem>
+                            <div class="admo-text-center"> <span
+                                    [ngClass]="getResidualRiskColorClass(dataItem?.residualRiskMgmt)">
+                                    {{ dataItem?.residualRiskMgmt | translate }}
+                                </span>
+                            </div>
+                        </ng-template>
+
+                        <ng-template *ngIf="column.field === 'existingControlAttachmentLink'" kendoGridCellTemplate
+                            let-dataItem>
+                            <div class="admo-text-center"> <a [href]="dataItem.existingControlAttachmentLink"
+                                    class="under-link-attachment" target="_blank" rel="noopener noreferrer">
+                                    {{ dataItem.existingControlAttachmentLink }}
+                                </a>
+                            </div>
+                        </ng-template>
+                    </kendo-grid-column>
+
+                </ng-container>
+
+                <kendo-grid-pdf [fileName]="pdfFileName" paperSize="A0" [allPages]="true"
+                    [repeatHeaders]="true">
+                    <ng-template kendoGridPDFTemplate let-pageNum="pageNum" let-totalPages="totalPages">
+                        <div class="page-template-pdf">
+                            <div class="pdf-header-flex">
+                                <div class="pdf-header-flex-one">
+                                    <p>{{ 'pdf.reported.by' | translate }} : {{profileName}}</p>
+                                    <p>{{ 'pdf.created.on' | translate }} : {{dateTime}}</p>
+                                </div>
+                                <div class="pdf-header-flex-two">
+                                    <h1>{{ pdfHeaderTitle | translate }}</h1>
+                                </div>
+                                <div class="pdf-header-flex-three">
+                                    <img [src]="headerImageUrl" alt="" width="380" height="100">
+                                </div>
+                            </div>
+                            <div class="header-border-lulu"></div>
+                            <div class="footer-pdf">
+                                <div class="footer-content">{{ 'pdf.bottom.page' | translate }} {{ pageNum }} {{
+                                    'pdf.bottom.page.of' | translate }} {{ totalPages }} </div>
+                            </div>
+                        </div>
+                    </ng-template>
+
+                    <kendo-grid-pdf-margin top="5.5cm" left="1cm" right="1cm" bottom="2cm"></kendo-grid-pdf-margin>
+                    <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="80"
+                        [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                            {{rowIndex+1}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <ng-container *ngFor="let column of visibleColumns">
+                        <kendo-grid-column [field]="column.field" [title]="column.title | translate"
+                            [width]="column.width"></kendo-grid-column>
+                    </ng-container>
+                </kendo-grid-pdf>
+            </kendo-grid>
+        </div>
+    </div>
+</kendo-card>
+<grc-loading *ngIf="isLoading"></grc-loading>

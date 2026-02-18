@@ -1,0 +1,170 @@
+.k-form .k-form-fieldset{
+    margin:2rem 0 0;
+    padding:0;
+    border:0
+}
+.k-form .k-form-fieldset>*:first-child{
+    margin-top:0
+}
+
+.k-form .form-field,.form-buttons{
+    margin-top:30px;
+    width: 100%;
+}
+
+.login-card{
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 5%;    
+}
+.form-error{
+    color: #f31700;
+    font-size: 12px;
+    font-style: italic;
+}
+
+.form-label{
+    font-size: 14px;
+    color: #141414;
+}
+
+.login-header{
+    font-weight: bold;
+}
+
+.input-box{
+    width: 330px;
+    height:42px;
+}
+
+.btn{
+    margin-right: 15px;
+}
+
+.send-mail-btn{
+    margin-right: 15px;
+    margin-bottom: 30px;
+}
+
+.userid-input-box{
+    width: 100%;
+    height: 42px;
+}
+
+.login-error{
+    margin-top: 10px;
+}
+
+.main-header{
+    background-color: #094e92;
+    line-height: 0;
+}
+
+.login-form{
+    display: flex;
+    justify-content: center;
+}
+
+.welcome-back-to{
+    font-size: 22px;
+    font-weight: 300;
+    color: #141414;
+}
+
+.title {
+    font-size: 22px;
+    font-weight: 500;
+    color: #094e92;
+}
+
+.logout-btn{
+    width: 100%;
+}
+
+.no-thanks-btn{
+    margin-top: 15px;
+    width: 100%;
+}
+
+.login-button{
+    width: 100%;
+    height: 36px;
+    /* margin-bottom: 15%; */
+}
+//@media screen and (max-width: 900px) and (min-width: 600px)
+//@media screen and (min-width: 361px) and (max-width: 420px){
+@media screen and (max-width: 420px) {
+    .input-box{
+        width: 250px;
+        height:42px;
+    }
+    .login-card{
+        margin-left: auto;
+        margin-right: auto;
+        margin-top: 5%;
+        width: 360px;
+    }
+    .main-header{
+        background-color: #094e92;
+        line-height: 0;
+    }
+  }
+  @media screen and (max-width: 360px) {
+    .input-box{
+        width: 280px;
+        height:42px;
+    }
+    .login-card{
+        margin-left: auto;
+        margin-right: auto;
+        margin-top: 5%;
+        width: 320px;
+    }
+    .main-header{
+        background-color: #094e92;
+        line-height: 0;
+        width: 400px;
+    }
+  }
+
+.green{
+    color: #23e028;
+}
+
+.sent-password{
+    margin-right: 12px;
+    margin-bottom: 22px;
+}
+
+.sent-icon{
+ font-size: 36px;
+ margin-right: 10px;
+}
+
+.sent-text{
+    font-size: 22px;
+}
+
+.forgot-password-container{
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+.labelHeader{
+    font-size: 22px;
+    margin: 0px;
+    font-weight: 600;
+    text-align: center;
+}
+.labelsubHeader{
+    text-align: center;
+    font-size: 18px;
+    margin: 0px;
+}
+.img-found{
+
+
+    align-items: center;
+    position: relative;
+    left: 50px;
+    background: none;
+}

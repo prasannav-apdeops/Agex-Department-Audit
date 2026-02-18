@@ -1,0 +1,140 @@
+<kendo-card class="create-user-card">
+    <div>
+        <span class="user-details">{{ 'IT Control Library' | translate }}</span>
+        <span class="ct-btn">
+            <kendo-dropdownbutton class="export" [data]="exportBtn" (itemClick)="onExportItemClick($event)"
+                [popupSettings]="{align: 'right',popupClass:'export-grid-menu'}" 
+                [disabled]="exportDisable"
+                [buttonClass]="'export-grid-menu-btn'">
+                <span>{{ 'itrisk.management.common.exportas' | translate }}</span>
+                <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+                <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                    <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                    <span>{{ updateLang(dataItem.text) }}</span>
+                </ng-template>
+            </kendo-dropdownbutton>
+            <kendo-dropdownbutton *ngIf="hasWriteAccess && showCreateBtn" [data]="createRiskBtn" iconClass="k-icon k-i-plus"
+                (itemClick)="onCreateControlItemClick($event)"
+                [popupSettings]="{align: 'right',popupClass:'create-user-menu'}" [buttonClass]="'create-user-menu-btn'">
+                <span> {{ 'Create Control' | translate }}</span>
+                <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+                <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                    <span>{{ updateLang(dataItem) }}</span>
+                </ng-template>
+            </kendo-dropdownbutton>
+        </span>
+
+        <span *ngIf="showBtn && hasWriteAccess" class="ct-btn1">
+            <button kendoButton [primary]="false" (click)="onCanceBtnClick()" class="cancelBtn">
+                {{ 'itrisk.management.common.cancel' | translate }}
+            </button>
+            <button kendoButton [primary]="true" class="m-r-10px" (click)="DeleteControl()">
+                {{ 'itrisk.management.common.delete' | translate }}
+            </button>
+        </span>
+    </div>
+
+    <div>
+
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+            <kendo-grid [kendoGridBinding]="gridData" [resizable]="true" [loading]="loading" [pageable]="true"
+                [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="true" (edit)="editHandler($event)"
+                (remove)="removeHandler($event)" [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}"
+                [sortable]="true" [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }" [sort]="sort"
+                (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid"
+                [selectable]="true" (selectedKeysChange)="onSelectedKeysChange($event)"
+                (excelExport)="onExcelExport($event)"
+                [kendoGridSelectBy]="rowSelectionKey" [selectedKeys]="rowSelection">
+
+                <kendo-grid-checkbox-column [showSelectAll]="true" [width]="50" [columnMenu]="false">
+                </kendo-grid-checkbox-column>
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="80" [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="controlId" title="Control Id" width="150" hidden=true
+                    [includeInChooser]="false"></kendo-grid-column>
+                <kendo-grid-column field="controlUniqueId" title="{{ 'itrisk.management.control.library.controlid' | translate }}" width="160"></kendo-grid-column>
+                <kendo-grid-column field="controlName" title="{{ 'itrisk.management.control.library.controlname' | translate }}" width="160"></kendo-grid-column>
+                <kendo-grid-column field="controlDesc" title="{{ 'itrisk.management.control.library.controldescription' | translate }}" width="160"></kendo-grid-column>
+                <kendo-grid-column field="controlType" title="{{ 'itrisk.management.control.library.typeofcontrol' | translate }}" width="160"></kendo-grid-column>
+                <kendo-grid-column field="controlCategory" title="{{ 'itrisk.management.control.library.category' | translate }}" width="160"></kendo-grid-column>
+                <kendo-grid-command-column title="{{ 'itrisk.management.common.takeactions' | translate }}" width="240" [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <button kendoButton [icon]="'preview'" (click)="viewHandler(dataItem)">{{ 'itrisk.management.common.view' | translate }}</button>
+                        <button  *ngIf="hasWriteAccess"kendoGridEditCommand [icon]="'edit'">{{ 'itrisk.management.common.edit' | translate }}</button>
+                        <button *ngIf="hasWriteAccess" kendoGridRemoveCommand [icon]="'delete'">{{ 'itrisk.management.common.delete' | translate }}</button>
+                    </ng-template>
+                </kendo-grid-command-column>
+
+                <!--Excel Grid-->
+                <kendo-grid-excel [fetchData]="allData" fileName="Control list.xlsx">
+                </kendo-grid-excel>
+                <!--PDF Grid-->
+                <kendo-grid-pdf fileName="Control list.pdf" paperSize="A0" [allPages]="true" [repeatHeaders]="true">
+                    <ng-template kendoGridPDFTemplate let-pageNum="pageNum" let-totalPages="totalPages">
+                        <div class="page-template-pdf">
+                            <div class="pdf-header-flex">
+                                <div class="pdf-header-flex-one">
+                                    <img [src]="headerImageUrl" alt="" width="150" height="150">
+                                </div>
+                                <div class="pdf-header-flex-two">
+                                    <h1>{{ 'pdf.title.control.list' | translate }}</h1>
+                                </div>
+                                <div class="pdf-header-flex-three">
+                                    <p>{{ 'pdf.reported.by' | translate }} : {{profileName}}</p>
+                                    <p>{{ 'pdf.created.on' | translate }} : {{today | date: 'dd-MM-yyyy H:mm '}}</p>
+                                </div>
+                            </div>
+                            <div class="header-border"></div>
+                            <div class="footer-pdf">
+                                <div class="footer-content">{{ 'pdf.bottom.page' | translate }} {{ pageNum }} {{ 'pdf.bottom.page.of' | translate }} {{ totalPages }} </div>
+                            </div>
+                        </div>
+                    </ng-template>
+                    <kendo-grid-pdf-margin top="5.5cm" left="1cm" right="1cm" bottom="2cm"></kendo-grid-pdf-margin>
+                    <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="80" [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                            {{rowIndex+1}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="controlUniqueId" title="{{ 'itrisk.management.control.library.controlid' | translate }}" width="160"></kendo-grid-column>
+                    <kendo-grid-column field="controlName" title="{{ 'itrisk.management.control.library.controlname' | translate }}"></kendo-grid-column>
+                    <kendo-grid-column field="controlDesc" title="{{ 'itrisk.management.control.library.controldescription' | translate }}"></kendo-grid-column>
+                    <kendo-grid-column field="controlType" title="{{ 'itrisk.management.control.library.typeofcontrol' | translate }}"></kendo-grid-column>
+                    <kendo-grid-column field="controlCategory" title="{{ 'itrisk.management.control.library.category' | translate }}"></kendo-grid-column>
+                </kendo-grid-pdf>
+
+                
+            </kendo-grid>
+        </div>
+    </div>
+
+
+    <!--confirmation dialog for delete-->
+    <kendo-dialog title="{{ 'Please confirm' | translate }}" *ngIf="showDeleteConfirmationDialog" (close)="closeDeleteConfirmationDialog()"
+        [minWidth]="250" [width]="450" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+        <p style="margin: 30px; text-align: center;">{{ 'itrisk.management.control.library.deletecontrol' | translate }}
+            {{controlNameToDelete}}?
+        </p>
+        <kendo-dialog-actions>
+            <button kendoButton (click)="deleteConfirmationDialogAction('no')">{{ 'itrisk.management.common.no' | translate }}</button>
+            <button kendoButton (click)="deleteConfirmationDialogAction('yes')" primary="true">{{ 'itrisk.management.common.yes' | translate }}</button>
+        </kendo-dialog-actions>
+    </kendo-dialog>
+
+    <kendo-dialog title="{{ 'Please confirm' | translate }}" *ngIf="showBatchDeleteConfirmationDialog"
+        (close)="closeBatchDeleteConfirmationDialog()" [minWidth]="250" [width]="450"
+        style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+        <p style="margin: 30px; text-align: center;">{{ 'itrisk.management.common.deleteselectedrows' | translate }}</p>
+        <kendo-dialog-actions>
+            <button kendoButton (click)="deleteBatchConfirmationDialogAction('no')">{{ 'itrisk.management.common.no' | translate }}</button>
+            <button kendoButton (click)="deleteBatchConfirmationDialogAction('yes')" primary="true">{{ 'itrisk.management.common.yes' | translate }}</button>
+        </kendo-dialog-actions>
+    </kendo-dialog>
+</kendo-card>

@@ -1,0 +1,140 @@
+<kendo-card class="create-user-card">
+    <div class="header-container">
+        <div [ngStyle]="{'margin-bottom': viewPage? '15px' : '0px' }">
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header">{{title | translate}}</span>
+            </kendo-splitter-pane>
+        </div>
+        <div class="show-buttons-large" *ngIf="!viewPage">
+            <button class="ct-btn grid-create-btn" kendoButton [primary]="false" (click)="cancel()">
+                {{ 'master.common.cancel' | translate }}
+            </button>
+            <button *ngIf="!editable && hasWriteAccess" class="ct-btn grid-create-btn" kendoButton [primary]="true"
+                [disabled]="btnDisable" (click)="createAuditorProfile()">
+                {{ 'itrisk.management.common.create' | translate }}
+            </button>
+            <button *ngIf="editable && hasWriteAccess" class="ct-btn" kendoButton [primary]="true" [disabled]="btnDisable"
+                (click)="updateAuditorProfile()">
+                {{ 'itrisk.management.common.update' | translate }}
+            </button>
+        </div>
+    </div>
+    <hr kendoCardSeparator class="card-seperator" />
+    <div [formGroup]="auditorForm">
+
+        <div class="main-divider">
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'admo.audit.auditor.Name' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{auditorProfile.auditorName}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'admo.audit.auditor.Name' | translate }} *"
+                    class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="auditorName" (keyup)="duplicateCheck($event)"/>
+                <kendo-formerror>
+                    <div
+                        *ngIf="auditorForm.controls.auditorName.touched && auditorForm.controls.auditorName.errors?.required">
+                        {{ 'admo.audit.auditor.Name.required' | translate }}
+                    </div>
+                    <div *ngIf="showCustomError">
+                        {{customError}}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'admo.audit.designation' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{auditorProfile.designation}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'admo.audit.designation' | translate }} *"
+                    class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="designation" />
+                <kendo-formerror>
+                    <div
+                        *ngIf="auditorForm.controls.designation.touched && auditorForm.controls.designation.errors?.required">
+                        {{ 'admo.audit.designation.required' | translate }}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'admo.audit.Years.experiance' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{auditorProfile.yearsOfExperience}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'admo.audit.Years.experiance' | translate }} *"
+                    class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="yearsOfExperience" />
+                <kendo-formerror>
+                    <div
+                        *ngIf="auditorForm.controls.yearsOfExperience.touched && auditorForm.controls.yearsOfExperience.errors?.required">
+                        {{ 'admo.audit.Years.experiance.required' | translate }}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'admo.audit.email' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{auditorProfile.auditorEmail}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'admo.audit.email' | translate }} *"
+                    class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="auditorEmail" />
+                <kendo-formerror>
+                    <div
+                        *ngIf="auditorForm.controls.auditorEmail.touched
+                         && auditorForm.controls.auditorEmail.errors?.required">
+                        {{ 'admo.audit.auditorEmail.required' | translate }}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+
+        </div>
+
+        <div class="main-divider">
+
+            <div class="divider-two-column">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'admo.audit.professional.qualification' | translate }}</div>
+                    <div class="ews-field-value">{{auditorProfile.professionQualification}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'admo.audit.professional.qualification' | translate }}"
+                    class="field-label"></kendo-label>
+                <textarea *ngIf="!viewPage" kendoTextArea formControlName="professionQualification"
+                    class="textareaSizingNormal"></textarea>
+                <kendo-formerror>
+                    <div
+                        *ngIf="auditorForm.controls.professionQualification.touched && auditorForm.controls.professionQualification.errors?.required">
+                        {{ 'admo.audit.professional.qualification.required' | translate }}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider-two-column">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'admo.audit.function.specialization' | translate }}</div>
+                    <div class="ews-field-value">{{auditorProfile.functionAndSpecialization}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'admo.audit.function.specialization' | translate }}"
+                    class="field-label"></kendo-label>
+                <textarea *ngIf="!viewPage" kendoTextArea formControlName="functionAndSpecialization"
+                    class="textareaSizingNormal"></textarea>
+                <kendo-formerror>
+                    <div
+                        *ngIf="auditorForm.controls.functionAndSpecialization.touched && auditorForm.controls.functionAndSpecialization.errors?.required">
+                        {{ 'admo.audit.function.specialization.required' | translate }}
+                    </div>
+                </kendo-formerror>
+            </div>
+        </div>
+
+    </div>
+</kendo-card>

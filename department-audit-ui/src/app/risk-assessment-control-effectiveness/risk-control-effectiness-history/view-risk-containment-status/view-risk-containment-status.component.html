@@ -1,0 +1,104 @@
+<kendo-card class="create-user-card">
+
+    <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+        <span class="page-header">
+            {{ 'Risk Containment and Status' | translate }}
+        </span>
+    </kendo-splitter-pane>
+    <hr kendoCardSeparator class="card-seperator" />
+    <div class="main-divider">
+        <div class="divider-two-column">
+            <div>
+                <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.contingency' | translate }}
+                </div>
+                <div class="ews-field-value width-90">{{riskContainmentStatus?.contingencyPlan}} </div>
+            </div>
+        </div>
+
+        <div class="divider">
+            <div>
+                <div class="ews-field-label">{{
+                    'itrisk.management.risk.status.DeadlineforImplementingContingencyPlans' | translate }}
+                </div>
+                <div class="ews-field-value width-90">{{riskContainmentStatus?.contingencyPlansDeadline}} </div>
+            </div>
+        </div>
+
+        <div class="divider">
+            <div>
+                <div class="ews-field-label">{{ 'itrisk.management.risk.status.StatusOftheContingencyPlan' |
+                    translate }}
+                </div>
+                <div class="ews-field-value width-90">{{riskContainmentStatus?.contingencyPlanStatus}} </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Second Row -->
+    <div class="main-divider">
+        <div class="divider">
+            <div>
+                <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.riskStatus' | translate }} 
+                </div>
+                <div class="ews-field-value"> {{riskContainmentStatus?.riskStatus}}</div>
+            </div>
+        </div>
+
+        <div class="divider" *ngIf="isClosed">
+            <div>
+                <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.assessmentFrequency' | translate}} </div>
+                <div class="ews-field-value"> {{riskContainmentStatus?.assessmentFrequency}}</div>
+            </div>
+        </div>
+
+        <div class="divider" *ngIf="isClosed">
+            <div>
+                <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.assessmentcomplatedOn' |
+                    translate }} *</div>
+                <div class="ews-field-value"> {{riskContainmentStatus?.assessmentCompletedOn}}</div>
+            </div>
+        </div>
+
+        <div class="divider" *ngIf="isClosed">
+            <div>
+                <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.nextassessment' | translate }}
+                </div>
+                <div class="ews-field-value"> {{riskContainmentStatus?.nextAssessment}}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-divider">
+        <div class="divider-two-column">
+            <div>
+                <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.remarks' | translate }}
+                </div>
+                <div class="ews-field-value"> {{riskContainmentStatus?.remarks}}</div>
+            </div>
+        </div>
+
+        <div class="divider-two-column">
+            <div>
+                <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.attachment' | translate }}
+                </div>
+                <div class="ews-field-value"></div>
+            </div>
+
+            <div class="divider" Style="width:49% !important;" *ngIf="showFileDiv">
+                <table id="fileDetails">
+                    <tr>
+                        <th>{{ 'itrisk.management.common.filename' | translate }}</th>
+                        <th style="padding:0px 30px;">{{ 'itrisk.management.common.action' | translate }}</th>
+                    </tr>
+                    <tr *ngFor="let file of uploadedFiles; let lastIndex = last;">
+                        <td class="file-download-link">{{file.docName}}</td>
+                        <td>
+                            <button kendoButton *ngIf="hasWriteAccess" class="border-radius-50 eye-background m-l-10px"
+                                (click)="downloadFile(file)" [icon]="'download'"></button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</kendo-card>

@@ -1,0 +1,103 @@
+<kendo-card class="create-user-card">
+    <div>
+        <span class="user-details">{{ 'admo.master.management.audit.risksummary' | translate}}
+        </span>
+        <span class="ct-btn">
+            <button kendoButton [primary]="true" [icon]="'arrow-left'" style="margin-left: 10px;"
+                (click)="backToReports()">{{ 'Back' |translate }}</button>
+        </span>
+    </div>
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+
+            <kendo-grid [kendoGridBinding]="findingsData" class="kendo-grid-table" [resizable]="true"
+                [loading]="loading">
+                <!-- <kendo-grid-checkbox-column [showSelectAll]="true" [width]="50" [columnMenu]="false">
+                    </kendo-grid-checkbox-column> -->
+
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="30"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="riskId" title="{{ 'itrisk.management.risk.library.riskid' | translate }}"
+                    width="100"></kendo-grid-column>
+                <kendo-grid-column field="riskDesc"
+                    title="{{ 'itrisk.management.risk.library.riskdescription' | translate }}"
+                    width="350"></kendo-grid-column>
+            </kendo-grid>
+        </div>
+    </div>
+</kendo-card>
+<kendo-card class="create-user-card" style="margin-top: 5px;">
+    <div>
+        <span class="user-details">{{ 'admo.risk.audit.observationsummary' | translate}}</span>
+        <span class="ct-btn">
+            <button kendoButton [primary]="true" *ngIf="showAddBtn" [icon]="'plus'" style="margin-left: 10px;"
+                (click)="addDetail('add-fin')">{{'itrisk.management.itrisk.assessment.add' | translate }}</button>
+        </span>
+    </div>
+    <!-- <hr> -->
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+
+            <kendo-grid [kendoGridBinding]="gridData" class="kendo-grid-table" [resizable]="true" [loading]="loading"
+                [pageable]="true" [pageSize]="pageSize" [skip]="skip"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+                [reorderable]="true" [resizable]="true" [sort]="sort" (filterChange)="onFilterChange($event)"
+                (sortChange)="onSortChange($event)" #grid="kendoGrid" [selectable]="selectableSettings"
+                (selectedKeysChange)="onSelectedKeysChange($event)" [kendoGridSelectBy]="'obsUniqueId'"
+                [(selectedKeys)]="rowSelection">
+
+                <kendo-grid-column [width]="40" [columnMenu]="false">
+                    <!-- Header Checkbox (Select All) -->
+                    <ng-template kendoGridHeaderTemplate>
+                        <input type="checkbox"
+                            [checked]="selectableIds.length && rowSelection.length === selectableIds.length"
+                            (change)="toggleSelectAll($event)" />
+                    </ng-template>
+
+                    <!-- Row Checkbox -->
+                    <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+                        <input type="checkbox" kendoGridSelectCheckbox [disabled]="dataItem.findingsAvailable"
+                            [checked]="rowSelection.includes(dataItem.obsUniqueId)"
+                            (change)="toggleSelectRow($event, dataItem)" />
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="80"
+                    [includeInChooser]="false" width="50">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="obsUniqueId" title="{{ 'admo.risk.observation.id' | translate }}"
+                    width="100"></kendo-grid-column>
+                <kendo-grid-column field="obsDesc" title="{{ 'admo.risk.observation.desc' | translate }}"
+                    width="300"></kendo-grid-column>
+                <kendo-grid-command-column title="{{ 'itrisk.management.common.takeactions' | translate }}" width="80"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+                        <i class="k-icon k-font-icon k-i-plus plus-icon mr-5" *ngIf="!dataItem.findingsAvailable "
+                            (click)="addDetail('add-fin',dataItem)"></i>
+                        <i class="k-icon k-font-icon k-i-preview eye-icon" *ngIf="dataItem.findingsAvailable"
+                            (click)="addDetail('add-fin', dataItem)"></i>
+                    </ng-template>
+                </kendo-grid-command-column>
+
+            </kendo-grid>
+        </div>
+    </div>
+
+
+</kendo-card>
+<div kendoDialogContainer></div>

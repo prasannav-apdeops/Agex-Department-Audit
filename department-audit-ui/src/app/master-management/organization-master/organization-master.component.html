@@ -1,0 +1,50 @@
+<kendo-card class="full-width-card" style="margin-top: 10px;">
+    <div class="tabs-container">
+        <kendo-tabstrip>
+            <kendo-tabstrip-tab title="{{ 'admo.master.management.dg.level' | translate }}" [selected]="selectedTabIndex === 0">
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-dglevel-grid [tabTitle]="tabTitle"></grc-dglevel-grid>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+            <kendo-tabstrip-tab   [selected]="selectedTabIndex === 1"title="{{ 'admo.master.management.dg.office.level' | translate }}" >
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-dgoffice-level-grid [tabTitle]="tabTitle"></grc-dgoffice-level-grid>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+            <kendo-tabstrip-tab  [selected]="selectedTabIndex === 2" title="{{ 'admo.master.management.sector.level' | translate }}" >
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-sector-level-grid [tabTitle]="tabTitle"></grc-sector-level-grid>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+            <kendo-tabstrip-tab  [selected]="selectedTabIndex === 3" title="{{ 'admo.master.management.department.level' | translate }}" >
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-department-level-grid [tabTitle]="tabTitle"></grc-department-level-grid>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+            <kendo-tabstrip-tab  [selected]="selectedTabIndex === 4" title="{{ 'admo.master.management.section.level' | translate }}" >
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-section-level-grid [tabTitle]="tabTitle"></grc-section-level-grid>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+            <kendo-tabstrip-tab  [selected]="selectedTabIndex === 5" title="{{ 'admo.master.management.unit.level' | translate }}" >
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-unit-level-grid [tabTitle]="tabTitle"></grc-unit-level-grid>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+        </kendo-tabstrip>
+
+    </div>
+</kendo-card>
+

@@ -1,0 +1,86 @@
+<div class="main-flex">
+    <div class="side-flex">
+        <kendo-card class="full-width-card" #stepperContainer>
+            <kendo-stepper class="vt-rcm" [orientation]="'vertical'" [steps]="steps" stepType="full"
+                *ngIf="this.readyStatus" [currentStep]="currentStep" (currentStepChange)="onStepChange($event)"
+                [linear]="isLinear" [style.width.px]="auto">
+                <!-- <ng-template kendoStepperStepTemplate let-step="step">
+            {{ step | json }}
+</ng-template> -->
+                <ng-template kendoStepperLabelTemplate let-step>
+                    <p class="mb-0">{{ step.label }}
+                        <span class="status_lbl cmpl" *ngIf="step.statusLabel=='Completed'">{{ step.statusLabel
+                            }}</span>
+                        <span class="status_lbl cmpl" *ngIf="step.statusLabel=='PDF Generated'">{{
+                            step.statusLabel
+                            }}</span>
+                        <span class="status_lbl cmpl" *ngIf="step.statusLabel=='Published'">{{
+                            step.statusLabel
+                            }}</span>
+                        <span class="status_lbl cmpl" *ngIf="step.statusLabel=='Partially Submitted'">{{
+                            step.statusLabel
+                            }}</span>
+                        <span class="status_lbl cmpl" *ngIf="step.statusLabel=='Submitted'">{{ step.statusLabel
+                            }}</span>
+                        <span class="status_lbl cmpl" *ngIf="step.statusLabel=='Approved'">{{ step.statusLabel
+                            }}</span>
+                        <span class="status_lbl ipl" *ngIf="step.statusLabel=='In Progress'">{{ step.statusLabel
+                            }}</span>
+                        <span class="status_lbl rjl" *ngIf="step.statusLabel.includes('Rejected')">{{ step.statusLabel
+                            }}</span>
+                        <span class="status_lbl rjl" *ngIf="step.statusLabel.includes('Declined')">{{ step.statusLabel
+                            }}</span>
+                        <span class="status_lbl awl" *ngIf="step.statusLabel=='Awaiting Review'">{{ step.statusLabel
+                            }}</span>
+                        <span class="status_lbl " *ngIf="step.statusLabel=='Pending'">{{ step.statusLabel
+                            }}</span>
+                        <span class="status_lbl awl" *ngIf="step.statusLabel=='Awaiting Auditee Review'">{{
+                            step.statusLabel
+                            }}</span>
+                        <span class="status_lbl awl" *ngIf="step.statusLabel=='Awaiting Maker Review'">{{
+                            step.statusLabel
+                            }}</span>
+                    </p>
+                    <!-- <span class="{{ step.icon }}"></span> -->
+                </ng-template>
+            </kendo-stepper>
+        </kendo-card>
+    </div>
+    <div class="body-flex">
+        <kendo-card class="full-width-card" #contentContainer>
+            <ng-container [ngSwitch]="currentStep">
+                <grc-report-findings *ngSwitchCase="0" [(currentStep)]="currentStep"
+                    [individualAuditPlanSrno]="individualAuditPlanSrno" [(roleChecker)]="roleChecker"
+                    [(roleApprover)]="roleApprover" [(auditData)]="auditData"
+                    (statusCheck)="loadStatus($event)"></grc-report-findings>
+
+                <grc-draft-report *ngSwitchCase="1" [(currentStep)]="currentStep"
+                    [individualAuditPlanSrno]="individualAuditPlanSrno" [(roleChecker)]="roleChecker"
+                    [(roleApprover)]="roleApprover" [(auditData)]="auditData"
+                    (statusCheck)="loadStatus($event)"></grc-draft-report>
+
+                <grc-closing-meeting *ngSwitchCase="2" [(currentStep)]="currentStep"
+                    [individualAuditPlanSrno]="individualAuditPlanSrno" [(roleChecker)]="roleChecker"
+                    [(roleApprover)]="roleApprover" [(auditData)]="auditData"
+                    (statusCheck)="loadStatus($event)"></grc-closing-meeting>
+
+                <grc-management-comments *ngSwitchCase="3" [(currentStep)]="currentStep"
+                    [individualAuditPlanSrno]="individualAuditPlanSrno" [(roleChecker)]="roleChecker"
+                    [(roleApprover)]="roleApprover" [(auditData)]="auditData"
+                    (statusCheck)="loadStatus($event)"></grc-management-comments>
+
+                <grc-final-report *ngSwitchCase="4" [(currentStep)]="currentStep"
+                    [individualAuditPlanSrno]="individualAuditPlanSrno" [(roleChecker)]="roleChecker"
+                    [(roleApprover)]="roleApprover" [(auditData)]="auditData"
+                    (statusCheck)="loadStatus($event)"></grc-final-report>
+
+                <grc-survey-report *ngSwitchCase="5" [(currentStep)]="currentStep"
+                    [individualAuditPlanSrno]="individualAuditPlanSrno" [(roleChecker)]="roleChecker"
+                    [(roleApprover)]="roleApprover" [(auditData)]="auditData"
+                    (statusCheck)="loadStatus($event)"></grc-survey-report>
+            </ng-container>
+
+        </kendo-card>
+
+    </div>
+</div>

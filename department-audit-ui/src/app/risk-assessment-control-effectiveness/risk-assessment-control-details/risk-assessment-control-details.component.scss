@@ -1,0 +1,102 @@
+.user-details {
+  font-size: 18px;
+  color: rgba(0, 0, 0, 0.87);
+}
+
+.create-user-card {
+  width: 100% !important;
+  padding: 20px 20px 20px 20px;
+}
+
+.k-grid {
+  width: 100%;
+}
+
+.ct-btn {
+  float: right;
+  margin-bottom: 10px;
+}
+
+.ct-btn1 {
+  float: right;
+  margin-bottom: 10px;
+}
+
+:host ::ng-deep .export-grid-menu-btn {
+  background-color: #1976d2;
+  color: #ffffff;
+  border: none;
+  background: #1976d2;
+}
+
+::ng-deep .k-grid .k-grid-content td {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media screen and (max-width: 770px) {
+  .k-grid {
+    width: 650px;
+    overflow-x: hidden;
+  }
+}
+
+@media screen and (max-width: 420px) {
+  .k-grid {
+    width: 320px;
+    overflow-x: hidden;
+  }
+}
+
+
+.tabs-container {
+  margin-top: 20px;
+}
+
+/*Tabs related styles start*/
+::ng-deep.k-tabstrip-items .k-item {
+  border: none;
+}
+
+
+::ng-deep .k-tabstrip>.k-content {
+  border-style: none;
+}
+
+::ng-deep .k-tabstrip-top>.k-tabstrip-items .k-item.k-state-active {
+  border-bottom-width: 2px;
+  border-bottom-style: solid;
+  cursor: pointer;
+  border-color: #2d73f5;
+}
+
+::ng-deep .k-tabstrip-items .k-item {
+  color: #000000;
+}
+
+::ng-deep .k-tabstrip>.k-content {
+  padding: 0px;
+}
+
+.m-l-r {
+  margin: 0 10px;
+}
+
+.divider {
+  display: inline-block;
+  width: 85%;
+  vertical-align: top;
+}
+
+.text-center {
+  margin: 20px 0px;
+  text-align: center;
+}
+
+.page-header {
+  font-size: 14px;
+  color: black;
+  font-weight: bold;
+  margin-bottom: 20px;
+}

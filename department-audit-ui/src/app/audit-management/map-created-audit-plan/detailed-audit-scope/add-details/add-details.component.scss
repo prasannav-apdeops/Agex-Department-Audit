@@ -1,0 +1,40 @@
+.full-width-card{
+    padding: 10px;
+}
+.m-0{
+    margin: 0px;
+}
+.page-header{
+    display: flex
+    ;
+        align-items: center;
+        align-content: center;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        padding-bottom: 5px;
+}
+.fg-1{
+    flex-grow: 1;
+    font-weight: 500;
+}
+.container{
+    display: flex;
+    flex-direction: row;
+}
+.c-w-200{
+    width: 100%;
+}
+.col{
+    flex: 1;
+            padding: 10px;
+            box-sizing: border-box;
+}
+.left{
+    padding-left: 0PX;
+}
+.am{
+    color:#f72916;
+}
+.cr{
+    color:#f79218;
+}

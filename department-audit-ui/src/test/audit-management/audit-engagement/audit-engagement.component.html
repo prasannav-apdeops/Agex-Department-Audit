@@ -1,0 +1,185 @@
+<div class="audit-custom-panel">
+  <!--Summary Card-->
+  <kendo-card class="m-b-10 full-width-card-admo my-4">
+    <kendo-card-header class="k-hbox px-20 py-13">
+      <div class="d-flex justify-content-between" style="width: 100%">
+        <div class="d-flex">
+          <h1 class="p-0 m-0">Summary -</h1>
+          <h1 class="header-primary p-0 m-0">{{this.iap}}</h1>
+        </div>
+        <button kendoButton [primary]="true" (click)="redirectToIAP()" [icon]="'arrow-left'"
+                style="margin-left: 10px;">{{
+                'Back' |
+                translate }}</button>
+      </div>
+    </kendo-card-header>
+    <kendo-card-body class="p-20">
+      <kendo-grid [data]="auditData" [resizable]="true" 
+      class="kendo-grid-table"
+      [ngStyle]="{'max-width':'100%'}">
+        <kendo-grid-column width="40">
+          <ng-template kendoGridHeaderTemplate>
+            <div class="d-flex gap-6">
+              <span>S.No.</span>
+              
+            </div>
+          </ng-template>
+          <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+            <div class="d-flex">{{ rowIndex + 1 }}</div>
+          </ng-template>
+        </kendo-grid-column>
+        <ng-container *ngFor="let header of auditHeader">
+          <kendo-grid-column
+            [field]="header.fieldName"
+            [title]="header.displayName"
+            [width]="header.width"
+          >
+          </kendo-grid-column>
+        </ng-container>
+      </kendo-grid>
+    </kendo-card-body>
+  </kendo-card>
+
+  <!--Coverage-->
+  <kendo-card class="m-b-10 full-width-card-admo my-4">
+    <kendo-card-header class="k-hbox px-20 py-13">
+      <div class="d-flex justify-content-between" style="width: 100%">
+        <h1 class="p-0 m-0">Coverage</h1>
+        <div class="k-icon m-b-5 k-i-arrow-chevron-up"  (click)="toggleCollapse($event)"></div>
+      </div>
+    </kendo-card-header>
+    <kendo-card-body >
+      <div class="content collapse show" >
+            <kendo-grid [data]="coverageDetails" [resizable]="true" 
+      class="kendo-grid-table"
+      [ngStyle]="{'max-width':maxGridWidth}">
+      <kendo-grid-column title="{{'audit.engagement.srno'| translate}}" width="60">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+            <span *ngIf="!isNew">{{rowIndex+1}}</span>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="fromDate" title="{{'audit.engagement.fromDate'| translate}}" width="180">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+          {{dataItem.fromDate | date:'dd/MM/yyyy'}}
+          </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="toDate" title="{{'audit.engagement.toDate'| translate}}" width="180">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+          {{dataItem.toDate | date:'dd/MM/yyyy'}}
+          </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="individualAuditee" title="{{'audit.engagement.auditee'| translate}}" width="180">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+          {{dataItem.individualAuditee}}
+          </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="individualReviewer" title="{{'audit.engagement.reviewed'| translate}}" width="180">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+          {{dataItem.individualReviewer}}
+          </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="objective" title="{{'audit.engagement.objective'| translate}}" width="180">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+          {{dataItem.objective}}
+          </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="scope" title="{{'audit.engagement.scope'| translate}}" width="180">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+          {{dataItem.scope}}
+          </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column field="rationale" title="{{'audit.engagement.rationale'| translate}}" width="180">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+          {{dataItem.rationale}}
+          </ng-template>
+          </kendo-grid-column>
+      </kendo-grid>
+      </div>
+    </kendo-card-body>
+  </kendo-card>
+
+  <!--Stepper-->
+  <kendo-card class="full-width-card m-0 p-0 my-4">
+    <div class="tabs-container tabstrip-tablabel gap-10 tab-py-15">
+      <kendo-tabstrip (tabSelect)="onTabSelect($event)">
+        <kendo-tabstrip-tab 
+          [title]="'Audit Engagement Planning'"
+          [selected]="selectedTabIndex === 0"
+        >
+          <ng-template kendoTabContent>
+            <div class="test" style="margin: 20px auto; width: 70%; padding: 0 15px">
+              <!-- {{currentStepIndex}} -->
+              <kendo-stepper
+              class="audit-custom-panel"
+                [steps]="auditEngagementPlanningSteps"
+                stepType="full"
+                [linear]="false"
+                (currentStepChange)="onStepSelect($event)"
+                [currentStep]="currentStepIndex"
+              >
+              </kendo-stepper>
+            </div>
+          </ng-template>
+        </kendo-tabstrip-tab>
+        <kendo-tabstrip-tab
+          [title]="'Field Work'"
+          [selected]="selectedTabIndex === 1"
+        >
+        <ng-template kendoTabContent>
+          
+          <grc-rcm-basic [auditData]="auditData" [individualAuditPlanSrno]="iapsrNo"></grc-rcm-basic>
+        </ng-template>  
+      </kendo-tabstrip-tab>
+        <kendo-tabstrip-tab
+          [title]="'Reporting'" *ngIf="!roleAuditee"
+          [selected]="selectedTabIndex === 2"
+        >
+      
+      </kendo-tabstrip-tab>
+      </kendo-tabstrip>
+    </div>
+  </kendo-card>
+  <div *ngIf="selectedTabIndex === 0">
+    <grc-audit-engagement-planning-memorandum
+      [iap]="iap"
+      [map]="map"
+      [userGroup]="userGroup"
+         [iap_from]="iap_from"
+
+      [iap_to]="iap_to"
+      [coverageDetails]="coverageDetails[0]"
+      (planningStatusChanged)="setStepperSteps($event)"
+      *ngIf="currentStepIndex == 0"
+    ></grc-audit-engagement-planning-memorandum>
+    <grc-audit-engagement-planning-kickoff
+      [iap]="iap"
+      [map]="map"
+      [aeid]="aeid"
+         [iap_from]="iap_from"
+
+      [iap_to]="iap_to"
+      [userGroup]="userGroup"
+      *ngIf="currentStepIndex == 1"
+    ></grc-audit-engagement-planning-kickoff>
+    <grc-audit-engagement-planning-lor
+      [iap]="iap"
+      [map]="map"
+      [userGroup]="userGroup"
+      [aeid]="aeid"
+         [iap_from]="iap_from"
+
+      [iap_to]="iap_to"
+      *ngIf="currentStepIndex == 2"
+    ></grc-audit-engagement-planning-lor>
+    <grc-audit-engagement-planning-pou
+      [iap]="iap"
+      [map]="map"
+      [userGroup]="userGroup"
+      [aeid]="aeid"
+         [iap_from]="iap_from"
+
+      [iap_to]="iap_to"
+      *ngIf="currentStepIndex == 3"
+    ></grc-audit-engagement-planning-pou>
+    </div>
+</div>

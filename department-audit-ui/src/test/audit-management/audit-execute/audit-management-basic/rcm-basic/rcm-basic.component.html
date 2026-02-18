@@ -1,0 +1,57 @@
+<div class="main-flex">
+    <div class="side-flex">
+        <kendo-card class="full-width-card" #stepperContainer>
+            <kendo-stepper class="vt-rcm" [orientation]="'vertical'" [steps]="steps" stepType="full" *ngIf="this.readyStatus"
+                [currentStep]="currentStep" (currentStepChange)="onStepChange($event)" [linear]="isLinear"
+                [style.width.px]="570">
+                <!-- <ng-template kendoStepperStepTemplate let-step="step">
+            {{ step | json }}
+</ng-template> -->
+                <ng-template kendoStepperLabelTemplate let-step>
+                    <p class="mb-0">{{ step.label }}
+                        <span class="status_lbl cmpl" *ngIf="step.statusLabel=='Completed'">{{ step.statusLabel
+                            }}</span>
+                            <span class="status_lbl cmpl" *ngIf="step.statusLabel=='Approved'">{{ step.statusLabel
+                            }}</span>
+                        <span class="status_lbl ipl" *ngIf="step.statusLabel=='In Progress'">{{ step.statusLabel
+                            }}</span>
+                        <span class="status_lbl rjl" *ngIf="step.statusLabel.includes('Rejected')">{{ step.statusLabel }}</span>
+                        <span class="status_lbl awl" *ngIf="step.statusLabel=='Awaiting Review'">{{ step.statusLabel
+                            }}</span>
+                            <span class="status_lbl " *ngIf="step.statusLabel=='Pending'">{{ step.statusLabel
+                            }}</span>
+                    </p>
+                    <!-- <span class="{{ step.icon }}"></span> -->
+                </ng-template>
+            </kendo-stepper>
+        </kendo-card>
+    </div>
+    <div class="body-flex">
+        <kendo-card class="full-width-card" #contentContainer>
+            <grc-rik-details-add *ngIf="currentStep === 0" 
+            [(rcmId)]="rcmId" [aeId]="aeId" [fy]="fy"
+            [individualAuditPlanSrno]="individualAuditPlanSrno"
+            
+                [(inherentRiskAssessment)]="inherentRiskAssessment" [(roleChecker)]="roleChecker"
+                (statusCheck)="loadStatus($event)"></grc-rik-details-add>
+
+            <grc-risk-basic-grid-details *ngIf="currentStep >= 1" [(rcmId)]="rcmId" [aeId]="aeId"
+                [(currentStep)]="currentStep"
+                [(roleApprover)]="roleApprover"
+                [individualAuditPlanSrno]="individualAuditPlanSrno"
+                [risk_dtl_grid_label_show]="risk_dtl_grid_label_show" [fy]="fy"
+                [(inherentRiskAssessment)]="inherentRiskAssessment" [(roleChecker)]="roleChecker"
+                (statusCheck)="loadStatus($event)"></grc-risk-basic-grid-details>
+
+            <!-- <grc-control-assessment *ngIf="currentStep === 2" [(rcmId)]="rcmId"  [aeId]="aeId"
+                  [fy]="fy" [(roleChecker)]="roleChecker"
+                  (statusCheck)="loadStatus($event)"></grc-control-assessment>
+                  <grc-audit-pgm [(rcmId)]="rcmId"  *ngIf="currentStep === 3" [(roleChecker)]="roleChecker"
+                  (statusCheck)="loadStatus($event)"></grc-audit-pgm>
+                  <grc-workpaper-section *ngIf="currentStep === 4" [(rcmId)]="rcmId" [(roleChecker)]="roleChecker"
+                  (statusCheck)="loadStatus($event)"></grc-workpaper-section>
+                  <grc-residual-risk-rating *ngIf="currentStep === 5"></grc-residual-risk-rating> -->
+        </kendo-card>
+
+    </div>
+</div>

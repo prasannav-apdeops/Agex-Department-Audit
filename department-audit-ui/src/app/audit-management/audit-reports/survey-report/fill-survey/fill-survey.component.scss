@@ -1,0 +1,246 @@
+/* WRAPPING CARD FROM YOUR LAYOUT */
+.create-user-card {
+  width: 100% !important;
+  padding: 1px 0 24px 0;
+}
+
+/* OUTER LAYOUT */
+.pes-page {
+  padding: 1px 0 24px 0;
+  background: #e5e5e5;
+}
+
+.pes-wrapper {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* TITLE */
+.pes-title {
+  margin-bottom: 28px;
+  font-size: 44px;
+  font-weight: 800;
+  color: #111;
+}
+
+/* INFO CARD */
+.pes-info-box {
+  background: #ffffff;
+  padding: 26px 32px;
+  border-radius: 16px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+}
+
+.pes-info-box h3 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+/* INSTRUCTIONS + AVERAGE */
+.pes-instructions {
+  background: #ffffff;
+  padding: 26px 32px;
+  border-radius: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+}
+
+.pes-instructions p {
+  margin: 0 0 8px;
+  font-size: 16px;
+  color: #444444;
+}
+
+.pes-scale-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.q-head {
+    text-align: left;
+}
+
+.pes-scale-text {
+  font-size: 16px;
+  color: #444444;
+}
+
+.pes-header-average {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0a57d0;
+  white-space: nowrap;
+}
+
+/* TABLE CARD */
+.pes-table-wrapper {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 0 32px 26px 32px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+  overflow-x: auto;
+}
+
+.pes-table thead th {
+  border-right: 1px solid #3a3c42;
+}
+
+.pes-table thead th:last-child {
+  border-right: none;
+}
+
+/* DARK HEADER BAR */
+.pes-table thead tr {
+  background: #25272d !important;
+  height: 54px;
+}
+
+.pes-table th {
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.pes-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* LEFT “QUESTIONS” & BLUE HEADERS – SAME LEFT EDGE */
+.pes-col-question {
+  text-align: left;
+  padding-left: 32px;              /* ← left edge for “Questions” */
+}
+
+.pes-question-cell {
+  padding: 26px 32px 20px 32px;    /* ← same 32px left as header */
+  text-align: left;
+}
+
+/* BLUE TITLE (“Audit Planning” etc.) */
+.pes-section-header {
+  margin: 0 0 6px 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: #0a57d0;
+}
+
+.pes-question-desc {
+  font-size: 16px;
+  color: #222222;
+}
+
+/* ROWS / BORDERS */
+.pes-table td {
+  border-bottom: 1px solid #e8e8e8;
+  padding: 20px 10px;
+  text-align: left;
+}
+
+/* RADIO BUTTONS */
+.pes-radio-wrapper {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.pes-radio-input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.pes-radio-visual {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #c8c8c8;
+  transition: 0.2s ease;
+}
+
+.pes-radio-input:checked + .pes-radio-visual {
+  background: #0a57d0;
+  border-color: #0a57d0;
+}
+
+/* REMARKS */
+.pes-remarks {
+  background: #ffffff;
+  padding: 26px 32px;
+  margin-top: 20px;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.10);
+}
+
+.pes-remarks label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.pes-remarks textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #cccccc;
+  font-size: 15px;
+  resize: vertical;
+}
+
+/* SUBMIT BUTTON */
+.pes-actions {
+  margin-top: 20px;
+  text-align: right;
+}
+
+.pes-actions button {
+  padding: 10px 22px;
+  border-radius: 30px;
+  font-size: 15px;
+  font-weight: 600;
+  background: #0a57d0;
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+}
+
+/* ----- DISABLED STATE FIX ----- */
+
+/* Grey-out the fake radio when disabled */
+.pes-radio-input:disabled + .pes-radio-visual {
+  opacity: 0.4;
+  cursor: not-allowed;
+  border-color: #bdbdbd;
+  background-color: #f0f0f0;
+}
+
+// /* Also prevent hover effect on disabled visual */
+// .pes-radio-input:disabled + .pes-radio-visual:hover {
+//   background-color: #f0f0f0;
+//   border-color: #bdbdbd;
+// }
+
+.pes-radio-input:checked + .pes-radio-visual {
+  background: #0a57d0;
+  border-color: #0a57d0;
+}
+
+/* Disabled textarea styling */
+.pes-remarks textarea:disabled {
+  background: #f5f5f5 !important;
+  color: #888 !important;
+  cursor: not-allowed;
+  border-color: #d0d0d0;
+}
+
+/* Disabled submit button */
+.pes-actions button:disabled {
+  background: #b5b5b5 !important;
+  cursor: not-allowed;
+}
+

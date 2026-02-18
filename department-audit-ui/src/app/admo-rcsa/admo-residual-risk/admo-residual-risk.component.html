@@ -1,0 +1,293 @@
+<div>
+    <div style="margin-top: 5px;">
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="250">
+            <kendo-grid [kendoGridBinding]="gridResidualList" [resizable]="true" [loading]="loading" filterable="menu"
+                [filterable]="false" [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true"
+                [sort]="sort" [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid">
+                <ng-template kendoGridToolbarTemplate>
+                    <button kendoButton *ngIf="isIAManager && hasWriteAccess" [disabled]="isIAManagerDisabled"
+                        class="border-radius-4px assign-privilege-admo" [primary]="true" (click)="addSumbitWorkflow()">
+                        {{ 'admo.risk.assessment.submit.ia.manager.workflow' | translate }}
+                    </button>
+                    <button kendoButton *ngIf="isBusinessOwner && hasWriteAccess" class="border-radius-4px assign-privilege-admo"
+                        [primary]="true" (click)="addSumbitWorkflow()" [disabled]="isIAManagerDisabled">
+                        {{ 'admo.risk.assessment.submit.business.manager.workflow' | translate }}
+                    </button>
+                </ng-template>
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="90"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="aeRiskId" title="{{ 'admo.master.management.RiskId' | translate }}"
+                    width="180">
+                </kendo-grid-column>
+                <kendo-grid-column field="aeActivity" title="{{ 'admo.risk.assessment.activity' | translate }}"
+                    width="250">
+                </kendo-grid-column>
+                <kendo-grid-column field="aeObjective" title="{{ 'admo.risk.assessment.objective' | translate }}"
+                    width="250">
+                </kendo-grid-column>
+                <kendo-grid-column field="riskScenarioTitle"
+                    title="{{ 'admo.risk.assessment.riskScenarioTitle' | translate }}" width="250">
+                </kendo-grid-column>
+                <kendo-grid-column field="riskDescription"
+                    title="{{ 'admo.risk.assessment.riskDescriptionStatement' | translate }}" width="250">
+                </kendo-grid-column>
+                <kendo-grid-column field="rootCause" title="{{ 'admo.risk.assessment.rootcause' | translate }}"
+                    width="250">
+                </kendo-grid-column>
+                <kendo-grid-column field="consequences" title="{{ 'admo.risk.assessment.consequences' | translate }}"
+                    width="250">
+                </kendo-grid-column>
+                <kendo-grid-column field="riskType" title="{{ 'admo.master.management.Risk.category' | translate }}"
+                    width="250">
+                </kendo-grid-column>
+                <kendo-grid-column field="riskClassification" title="{{ 'admo.risk.classification' | translate }}"
+                    width="250">
+                    </kendo-grid-column>
+                <kendo-grid-column field="riskOwner" title="{{ 'Risk Owner' | translate }}" width="250">
+                </kendo-grid-column>
+
+                <kendo-grid-command-column title="{{ 'admo.risk.assessment.perform.risk.inherent' | translate }}"
+                    width="120" [includeInChooser]="false">
+                    <ng-template style="text-align: center;" kendoGridCellTemplate let-dataItem>
+                        <span class="add-view-txt" *ngIf="dataItem.inherentFlag ==='Y'"
+                            (click)="inherentRiskFormControl(dataItem)">
+                            {{'itrisk.management.common.view' | translate }}</span>
+                    </ng-template>
+                </kendo-grid-command-column>
+                <kendo-grid-command-column title="{{ 'admo.risk.assessment.perform.risk.residual' | translate }}"
+                    width="120" [includeInChooser]="false">
+                    <ng-template style="text-align: center;" kendoGridCellTemplate let-dataItem>
+                        <span class="add-view-txt" *ngIf="(dataItem.residualFlag ==='N'  ||dataItem.residualFlag ===null) && hasWriteAccess"
+                            (click)="residualRiskFormControl(dataItem)">
+                            {{'admo.risk.assessment.ae.add' | translate }}</span>
+                        <span class="add-view-txt" *ngIf="dataItem.residualFlag ==='Y' "
+                            (click)="residualRiskFormControl(dataItem)">
+                            {{'itrisk.management.common.view' | translate }}</span>
+                    </ng-template>
+                </kendo-grid-command-column>
+                <kendo-grid-column field="status" title="{{ 'admo.master.management.status' | translate }}" width="120">
+                </kendo-grid-column>
+                <kendo-grid-column field="aeRemarks" title="{{ 'admo.risk.details.risk.remarks' | translate }}"
+                    width="250">
+                </kendo-grid-column>
+                <kendo-grid-column field="aeAttachmentLink"
+                    title="{{ 'admo.risk.details.risk.attachment.link' | translate }}" width="250">
+                      <ng-template kendoGridCellTemplate let-dataItem>
+                        <a *ngIf="dataItem.aeAttachmentLink" [href]="dataItem.aeAttachmentLink" class="under-link-attachment" target="_blank"
+                            rel="noopener noreferrer">
+                            {{ dataItem.aeAttachmentLink }}
+                        </a>
+                    </ng-template>
+                </kendo-grid-column>
+            </kendo-grid>
+        </div>
+    </div>
+</div>
+
+<kendo-dialog title="{{ dialogBoxTitle | translate }}" *ngIf="isInherentFormControl" (close)="cancelInherentRisk()"
+    [minWidth]="250" [width]="1000" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+    <grc-admo-inherent-risk-form></grc-admo-inherent-risk-form>
+</kendo-dialog>
+
+
+
+<!-- Residual -->
+<kendo-dialog title="{{ dialogResidualTitle | translate }}" *ngIf="isResidualFormControl" (close)="cancelResidualRisk()"
+    [minWidth]="250" [width]="1000" [height]="415"
+    style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+    <div class="main-divider" *ngIf="isAddViewResidualRisk" [formGroup]="residualRiskFormGroup">
+        <div class="main-divider-admo-group">
+
+            <div class="divider-admo-create-risk-residual m-t-10px">
+                <kendo-label text="{{'admo.residual.risk.standard.controls'|translate}} *"
+                    class="admo-field-label"></kendo-label>
+                <input kendoTextBox formControlName="expectedControls" />
+                <kendo-formerror>
+                    <div
+                        *ngIf="residualRiskFormGroup.controls.expectedControls.touched && residualRiskFormGroup.controls.expectedControls.errors?.required">
+                        {{'admo.residual.risk.standard.controls.req'|translate}}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider-admo-create-risk-residual m-t-10px">
+                <kendo-label text="{{'admo.master.management.controlType'|translate}} *"
+                    class="admo-field-label"></kendo-label>
+                <kendo-dropdownlist [data]="controlTypeList" [textField]="'controlTypeName'"
+                    formControlName="controlType" [valueField]="'controlTypeName'"
+                    [valuePrimitive]="true"></kendo-dropdownlist>
+                <kendo-formerror>
+                    <div
+                        *ngIf="residualRiskFormGroup.controls.controlType.touched && residualRiskFormGroup.controls.controlType.errors?.required">
+                        {{'admo.residual.risk.controls.type.req'|translate}}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider-admo-create-risk-residual m-t-10px">
+                <kendo-label text="{{'admo.residual.risk.evaluation.controls'|translate}} *"
+                    class="admo-field-label"></kendo-label>
+                <kendo-dropdownlist [data]="evaluationControlist" (valueChange)="evaluationControls($event)"
+                    [textField]="'controlTypeName'" formControlName="evaluationOfCurrentControls"
+                    [valueField]="'controlTypeName'" [valuePrimitive]="true"></kendo-dropdownlist>
+                <kendo-formerror>
+                    <div
+                        *ngIf="residualRiskFormGroup.controls.evaluationOfCurrentControls.touched && residualRiskFormGroup.controls.evaluationOfCurrentControls.errors?.required">
+                        {{'admo.residual.risk.evaluation.controls.req'|translate}}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider-admo-create-risk-residual m-t-10px">
+                <kendo-label text="{{'admo.residual.risk.control.rating'|translate}} *"
+                    class="admo-field-label"></kendo-label>
+                <input kendoTextBox formControlName="controlRating" readonly />
+            </div>
+
+            <div class="divider-admo-create-risk-residual m-t-10px">
+                <kendo-label text="{{'admo.residual.risk.rating'|translate}} *" class="admo-field-label"></kendo-label>
+                <input kendoTextBox formControlName="residualRiskRating" readonly
+                    [ngClass]="getRiskRatingClass(controlAdequacy)" />
+            </div>
+
+            <div class="divider-admo-create-risk-residual m-t-10px">
+                <kendo-label text="{{'admo.residual.risk.management'|translate}} *"
+                    class="admo-field-label"></kendo-label>
+                <input kendoTextBox formControlName="residualRiskMgmt" [ngClass]="getResidualRiskColorClass(riskLevel)"
+                    readonly />
+            </div>
+
+            <div class="divider-admo-create-risk-residual m-t-10px">
+                <kendo-label text="{{'admo.risk.details.risk.supporting.document.link'|translate}}"
+                    class="admo-field-label"></kendo-label>
+                <input kendoTextBox formControlName="supportDocumentLink"  />
+            </div>
+
+            <div class="divider-admo-create-risk-residual m-t-10px">
+                <kendo-label text="{{'admo.risk.details.risk.feedback.control'|translate}}"
+                    class="admo-field-label"></kendo-label>
+                <kendo-textarea formControlName="feedbackonControl" kendoTextArea>
+                </kendo-textarea>
+                <kendo-formerror>
+                    <!-- <div
+                        *ngIf="residualRiskFormGroup.controls.feedbackonControl.touched && residualRiskFormGroup.controls.feedbackonControl.errors?.required">
+                        {{'admo.risk.details.risk.feedback.control.req'|translate}}
+                    </div> -->
+                </kendo-formerror>
+            </div>
+
+
+            <div class="divider-admo-create-risk-residual m-t-10px">
+                <kendo-label text="{{'admo.residual.risk.audit.recommendation'|translate}} *"
+                    class="admo-field-label"></kendo-label>
+                <kendo-textarea formControlName="auditRecommendation" kendoTextArea>
+                </kendo-textarea>
+                <kendo-formerror>
+                    <div
+                        *ngIf="residualRiskFormGroup.controls.auditRecommendation.touched && residualRiskFormGroup.controls.auditRecommendation.errors?.required">
+                        {{'admo.residual.risk.audit.recommendation.req'|translate}}
+                    </div>
+                </kendo-formerror>
+            </div>
+            <div class="divider-admo-create-risk-residual m-t-10px">
+                <kendo-label text="{{'admo.residual.risk.existing.controls'|translate}} *"
+                    class="admo-field-label"></kendo-label>
+                <kendo-textarea formControlName="existingControls" [readonly]="true" kendoTextArea>
+                </kendo-textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-divider" *ngIf="!isAddViewResidualRisk">
+        <div class="wrapper-triple-expander-residual">
+            <div class="">
+                <kendo-label text="{{'admo.master.management.controlType'|translate}} *"
+                    class="admo-field-label"></kendo-label>
+                <div> {{viewResidualList?.controlType}} </div>
+            </div>
+
+            <div class="">
+                <kendo-label text="{{'admo.residual.risk.evaluation.controls'|translate}} *"
+                    class="admo-field-label"></kendo-label>
+                <div> {{viewResidualList?.evaluationOfCurrentControls}} </div>
+
+            </div>
+
+            <div class="">
+                <kendo-label text="{{'admo.residual.risk.control.rating'|translate}} *"
+                    class="admo-field-label"></kendo-label>
+                <div> {{viewResidualList?.controlRating}} </div>
+
+            </div>
+        </div>
+        <div class="wrapper-two-expander-residual">
+            <div class="">
+                <kendo-label text="{{'admo.residual.risk.rating'|translate}} *" class="admo-field-label"></kendo-label>
+                <div [ngClass]="getRiskRatingClass(viewResidualList?.residualRiskRating)">
+                    {{viewResidualList?.residualRiskRating}} </div>
+            </div>
+
+            <div class="">
+                <kendo-label text="{{'admo.residual.risk.management'|translate}} *"
+                    class="admo-field-label"></kendo-label>
+                <div [ngClass]="getResidualRiskColorClass(viewResidualList?.residualRiskMgmt)">
+                    {{viewResidualList?.residualRiskMgmt}} </div>
+            </div>
+
+        </div>
+        <div>
+            <div class="m-t-10px">
+                <kendo-label text="{{'admo.residual.risk.existing.controls'|translate}} *"
+                    class="admo-field-label"></kendo-label>
+                <div> {{viewResidualList?.existingControls}} </div>
+            </div>
+            <div class="m-t-10px">
+                <kendo-label text="{{'admo.risk.details.risk.supporting.document.link'|translate}} "
+                    class="admo-field-label"></kendo-label>
+                <div>
+                    <a [href]="viewResidualList?.supportDocumentLink" class="under-link-attachment" target="_blank"
+                        rel="noopener noreferrer">
+                        {{ viewResidualList?.supportDocumentLink }}
+                    </a>
+                </div>
+            </div>
+            <div class="m-t-10px">
+                <kendo-label text="{{'admo.residual.risk.standard.controls'|translate}} *"
+                    class="admo-field-label"></kendo-label>
+                <div> {{viewResidualList?.expectedControls}} </div>
+            </div>
+            <div class="m-t-10px">
+                <kendo-label text="{{'admo.residual.risk.audit.recommendation'|translate}} *"
+                    class="admo-field-label"></kendo-label>
+                <div> {{viewResidualList?.auditRecommendation}} </div>
+            </div>
+            <div class="m-t-10px">
+                <kendo-label text="{{'admo.risk.details.risk.feedback.control'|translate}} "
+                    class="admo-field-label"></kendo-label>
+                <div> {{viewResidualList?.feedbackonControl}} </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="header-container-admo-residual ">
+        <button class="admo-left-10 border-radius-4px" kendoButton [primary]="false" (click)="cancelResidualRisk()">{{
+            'master.common.cancel' | translate }}
+        </button>
+        <button class="border-radius-4px space" *ngIf="isSaveUpdate" kendoButton [primary]="true"
+            [disabled]="isSaveUpdateDisable" (click)="saveResidualRisk()">
+            {{saveUpdateText | translate }}
+        </button>
+        <button *ngIf="isEditInherentRisk" class="border-radius-4px space" kendoButton [primary]="true" (click)="editValue()">
+            {{'admo.master.management.edit' | translate }}
+        </button>
+    </div>
+</kendo-dialog>

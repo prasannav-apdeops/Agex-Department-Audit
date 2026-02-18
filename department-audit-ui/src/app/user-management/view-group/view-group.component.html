@@ -1,0 +1,163 @@
+<kendo-card class="create-group-card">
+    <div style="display: flex;border-bottom: 1px solid #efeff2;">
+        <p class="hd">{{'user.management.basic.details'|translate}} </p>
+        <button class="ct-btn" style="float:right ;margin-left: auto;" kendoButton [icon]="'edit'"
+            *ngIf="hasWriteAccess && group.groupId==1" (click)="editGroup()">
+            {{'itrisk.management.common.edit'|translate}}
+        </button>
+    </div>
+    <div>
+        <div class="main-divider m-t-10px">
+            <div class="main-divider">
+                <div class="divider m-t-10px">
+                    <kendo-label text="{{'user.management.assign.module'|translate}} *"
+                        class="field-label"></kendo-label>
+                    <div>{{moduleName}}</div>
+                </div>
+                <div class="divider m-t-10px">
+                    <kendo-label text="{{'user.management.assign.role'|translate}} *" class="field-label"></kendo-label>
+                    <div>{{rolename}}</div>
+                </div>
+
+
+                <div class="divider m-t-10px">
+                    <kendo-label text="{{'admo.master.management.auditable.entity'|translate}} *"
+                        class="field-label"></kendo-label>
+                    <div>{{auditableEntity}}</div>
+                </div>
+                <div class="divider m-t-10px">
+                    <kendo-label text="{{'admo.master.management.auditable.entity.id'|translate}} *"> </kendo-label>
+                    <div>{{auditableEntityID}}</div>
+                </div>
+
+
+                <div class="divider m-t-10px">
+                    <kendo-label text="{{'user.management.group.description'|translate}} *"> </kendo-label>
+                    <div>{{group.groupDesc}}</div>
+                </div>
+                <div class="divider m-t-10px">
+                    <kendo-label text="{{'admo.master.management.auditable.entity.string'|translate}} *"
+                        class="field-label"></kendo-label>
+                    <div>{{auditableEntityString}}</div>
+                </div>
+                <div class="divider m-t-10px">
+                    <kendo-label text="{{'user.management.group.name'|translate}} *"> </kendo-label>
+                    <div>{{group.groupName}}</div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</kendo-card>
+<hr kendoCardSeparator class="card-seperator" />
+
+<kendo-card class="create-group-card">
+    <div style="display: flex;border-bottom: 1px solid #efeff2;">
+        <p class="hd">{{'user.management.assign.privilege'|translate}}</p>
+    </div>
+    <!-- [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" -->
+
+    <kendo-grid [kendoGridBinding]="menuNamesList" [resizable]="true"
+        [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [reorderable]="true"
+        [resizable]="true" [columnMenu]="{ filter: true }">
+        <kendo-grid-column field="menuName" title="{{'user.management.menu.items'|translate}}" width="100">
+        </kendo-grid-column>
+
+        <ng-container *ngFor="let fields of assignMenu">
+            <kendo-grid-column width="180">
+                <ng-template kendoGridHeaderTemplate>
+                    {{'user.management.privilege'|translate}}
+                </ng-template>
+                <ng-template kendoGridCellTemplate let-dataItem>
+                    <div style="display:flex">
+                        <ng-container *ngFor="let field of this.columList">
+                            <div class="d-flex" *ngIf="dataItem.menuName==field.menuName && fields.module==field.tag">
+                                <div *ngIf="field.access=='R'">
+                                    <input type="checkbox" kendoCheckBox [(ngModel)]="field.statusRead" disabled /> Read
+                                    &nbsp;
+                                </div>
+                                <div *ngIf="dataItem.menuName==field.menuName && field.access=='W'">
+                                    <input type="checkbox" kendoCheckBox [(ngModel)]="field.statusWrite" disabled />
+                                    Write &nbsp;
+                                </div>
+                            </div>
+                            <div class="d-flex" *ngIf="dataItem.menuName==field.menuName && field.tag=='Common'">
+                                <div *ngIf="dataItem.menuName==field.menuName &&  field.access=='R'">
+                                    <input type="checkbox" kendoCheckBox [(ngModel)]="field.statusRead" disabled /> Read
+                                    &nbsp;
+                                </div>
+                                <div *ngIf="dataItem.menuName==field.menuName && field.access=='W'">
+                                    <input type="checkbox" kendoCheckBox [(ngModel)]="field.statusWrite" disabled />
+                                    Write &nbsp;
+                                </div>
+                            </div>
+                            <div class="d-flex" *ngIf="dataItem.menuName==field.menuName && field.tag=='ALL'">
+                                <div *ngIf="dataItem.menuName==field.menuName &&  field.access=='R'">
+                                    <input type="checkbox" name="{{field.menuName}}+'_'+{{fields.module}}" kendoCheckBox
+                                        [(ngModel)]="field.statusRead" disabled /> Read &nbsp;
+                                </div>
+                                <div *ngIf="dataItem.menuName==field.menuName && field.access=='W'">
+                                    <input type="checkbox" name="{{field.menuName}}+'_'+{{fields.module}}" kendoCheckBox
+                                        [(ngModel)]="field.statusWrite" disabled /> Write &nbsp;
+                                </div>
+                            </div>
+                            <div class="d-flex"
+                                *ngIf="dataItem.tagdetails.length==1 && dataItem.tagdetails[0]['menuName']==field.menuName  && fields.module!=field.tag && field.tag!='ALL' && dataItem.menuName!='Scoring Dashboard'">
+
+                                NA
+
+                            </div>
+                        </ng-container>
+                    </div>
+                </ng-template>
+            </kendo-grid-column>
+        </ng-container>
+        <kendo-grid-column field="menuName" title="{{'user.management.landing.page'|translate}}" width="100">
+            <ng-template kendoGridCellTemplate let-dataItem>
+                <input type="checkbox" *ngIf="dataItem.elLandingPage" kendoCheckBox [(ngModel)]="dataItem.landingPage"
+                    disabled />
+            </ng-template>
+        </kendo-grid-column>
+    </kendo-grid>
+</kendo-card>
+
+<kendo-card class="History-card" >
+    <div class="p-10">
+        <span class="History-title">{{ 'admo.master.management.history' | translate }}</span>
+    </div>
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+            <kendo-grid [kendoGridBinding]="groupHistoryDetails" [resizable]="true" [loading]="isHistoryLoading"
+                [pageable]="true" [pageSize]="pageSize" [skip]="skip"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }" #grid="kendoGrid">
+                <kendo-grid-column title="{{ 'admo.master.management.SrNO' | translate }}" width="60"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="operation" title="{{ 'admo.master.management.Operation' | translate }}"
+                    width="100">
+                </kendo-grid-column>
+                <kendo-grid-column field="username" title="{{ 'admo.management.history.createdby' | translate }}"
+                    width="180">
+                </kendo-grid-column>
+                <kendo-grid-column field="revTimestamp" title="{{ 'admo.management.history.createddate' | translate }}"
+                    width="150">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        {{dataItem.revTimestamp | date: 'dd/MM/yyyy'}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="comment" title="{{ 'admo.master.management.Reason' | translate }}"
+                    width="100">
+                </kendo-grid-column>
+            </kendo-grid>
+        </div>
+    </div>
+</kendo-card>

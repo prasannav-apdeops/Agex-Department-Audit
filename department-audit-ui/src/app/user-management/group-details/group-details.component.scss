@@ -1,0 +1,146 @@
+.group-details-header{
+    background-color: #f6f6f6 !important;
+    border-style: none;
+    margin-bottom: 10px;
+}
+
+.group-details {
+    font-size: 18px;
+    color: rgba(0, 0, 0, 0.87);
+  }
+
+  kendo-grid{
+      min-height: 50px;
+  }
+  .k-window{
+    width: 450px;
+  }
+  .k-grid{
+    width: 100%;
+}
+.ct-btn{
+  float: right;
+  margin-bottom:10px ;
+}
+.export{
+  margin-right: 10px;
+}
+// .groupDialog-window{
+//   width: 450px;
+// }
+.k-dialog-wrapper .k-dialog{
+  position: relative;
+  width: 300px;
+}
+
+/**grid header properties**/
+:host ::ng-deep .k-grid-header{
+  background-color: #e4e4e4;
+  color: #626262;
+  //font-weight: bold;
+}
+
+::ng-deep .export-grid-menu{
+  //width: 140px;
+  background-color: #ffffff;
+  /* color: #ffffff; */
+}
+
+:host ::ng-deep .export-grid-menu-btn{
+  /* border: none;
+  background: transparent;
+  color:#ffff;
+  padding-top: 2px !important; */
+  background-color: #1976d2;
+  color: #ffffff;
+  border: none;
+  background: #1976d2;
+}
+
+.down-arrow{
+  padding-left:10px;
+  font-size: 12px;
+}
+
+::ng-deep .export-grid-menu .k-item:hover{
+  background-color: #cde4fb;
+}
+
+::ng-deep .export-grid-menu .k-item:focus{
+  box-shadow: none;
+}
+
+
+@media screen and (max-width: 770px) {
+  .k-grid{
+      width: 650px;
+      overflow-x: hidden;
+  }
+  // .k-window{
+  //     width: 250px;
+  //     position: relative;
+  //   }
+  //   .groupDialog-window{
+  //     width: 350px;
+  //   }
+}
+@media screen and (max-width: 420px) {
+  .k-grid{
+      width: 320px;
+      overflow-x: hidden;
+  }
+  .k-dialog-wrapper .k-dialog{
+    position: relative;
+    width: 300px;
+  }
+  .k-window{
+    position: relative;
+    width: 300px;
+  }
+  // .k-content .k-window-content .k-dialog-content .ng-tns-c398-1{
+  //   background-color: crimson;
+  //     width: 250px;
+  //     position: relative;
+  //   }
+  //   .groupDialog-window{
+  //     width: 300px;
+  //   }
+}
+@media screen and (max-width: 360px) {
+  .k-grid{
+      width: 250px;
+      overflow-x: hidden;
+  }
+  .k-dialog-wrapper .k-dialog{
+    position: relative;
+    width: 300px;
+  }
+}
+
+  
+.card-seperator{
+  margin-bottom: 10px;
+}
+
+span.k-icon.k-i-preview,
+.k-i-edit,.k-i-delete {
+  color: #ffffff !important;
+}
+
+.kendo-grid-table .k-grid .k-grid-content td {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+::ng-deep.kendo-grid-table .k-grid-header .k-header>.k-link {
+  font-weight: 600;
+}
+
+::ng-deep.kendo-grid-table .k-grid-header .k-header:first-child {
+  font-weight: 600;
+}
+
+::ng-deep.kendo-grid-table .k-grid-header .k-header:last-child {
+  font-weight: 600;
+}

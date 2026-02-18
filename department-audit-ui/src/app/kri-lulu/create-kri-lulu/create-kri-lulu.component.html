@@ -1,0 +1,164 @@
+<kendo-card class="create-user-card">
+    <div class="header-container">
+        <div [ngStyle]="{'margin-bottom': viewPage? '15px' : '0px' }">
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header">{{ title | translate }}</span>
+            </kendo-splitter-pane>
+        </div>
+        <div class="show-buttons-large" *ngIf="!viewPage">
+            <button class="ct-btn" kendoButton [primary]="false" (click)="cancel()" [icon]="'error'">
+                {{ 'itrisk.management.common.cancel' | translate }}
+            </button>
+            <button *ngIf="!editable && hasWriteAccess" class="ct-btn" kendoButton [primary]="true" [disabled]="btnDisable"
+                (click)="createKri()" [icon]="'plus'">
+                {{ 'itrisk.management.common.create' | translate }}
+            </button>
+            <button *ngIf="editable && hasWriteAccess" class="ct-btn" kendoButton [primary]="true" [disabled]="btnDisable"
+                (click)="updateKri()" [icon]="'refresh'">
+                {{ 'itrisk.management.common.update' | translate }}
+            </button>
+        </div>
+        <div class="show-buttons-large" *ngIf="viewPage">
+            <button class="ct-btn" kendoButton [primary]="false" (click)="cancel()" [icon]="'error'">
+                {{ 'itrisk.management.common.cancel' | translate }}
+            </button>
+            <button *ngIf="!editable && hasWriteAccess" class="ct-btn" kendoButton [primary]="true" [icon]="'edit'"
+                [disabled]="btnDisable" (click)="editRisk()">
+                {{ 'itrisk.management.common.edit' | translate }}
+            </button>
+        </div>
+    </div>
+
+    <div [formGroup]="kriCreationForm">
+        <!-- <button *ngIf="viewPage " class="ct-btn" kendoButton [icon]="'edit'" (click)="editRisk()"
+            style="margin-left: auto;">{{
+            'itrisk.management.common.edit' | translate }}</button>
+        <button *ngIf="viewPage" class="ct-btn" kendoButton [icon]="'arrow-left'" (click)="viewGrid()"
+            style="margin-left: auto;">{{ 'itrisk.management.common.back' | translate }}</button> -->
+        <div class="main-divider">
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.monitoring.KRIname' | translate }}</div>
+                    <div class="ews-field-value">{{kri.kriName}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'itrisk.management.risk.monitoring.KRIname' | translate }} *"
+                    class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="kriName" />
+                <kendo-formerror>
+                    <div
+                        *ngIf="kriCreationForm.controls.kriName.touched && kriCreationForm.controls.kriName.errors?.required">
+                        {{ 'itrisk.management.risk.monitoring.KRInamisrequired' | translate }}</div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.monitoring.natureofKRI' | translate }}</div>
+                    <div class="ews-field-value">{{kri.natureOfKri}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'itrisk.management.risk.monitoring.natureofKRI' | translate }}"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist *ngIf="!viewPage" [data]="kriNatureValues" [valuePrimitive]="true"
+                    [textField]="'natureOfKri'" [valueField]="'kriNatureDesc'" formControlName="natureOfKri">
+                </kendo-dropdownlist>
+                <!-- <kendo-formerror>
+                    <div
+                        *ngIf="kriCreationForm.controls.natureOfKri.touched && kriCreationForm.controls.natureOfKri.errors?.required">
+                        {{ 'itrisk.management.risk.monitoring.natureofKRIisrequired' | translate }}</div>
+                </kendo-formerror> -->
+            </div>
+
+        </div>
+
+        <div class="main-divider">
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.monitoring.riskindicatortype' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{kri.riskIndicatorType}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage"
+                    text="{{ 'itrisk.management.risk.monitoring.riskindicatortype' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist *ngIf="!viewPage" [data]="riskIndicatorTypeValues" [valuePrimitive]="true"
+                    [textField]="'riskIndicatorType'" [valueField]="'riskIndicatorDesc'"
+                    formControlName="riskIndicatorType">
+                </kendo-dropdownlist>
+                <kendo-formerror>
+                    <div
+                        *ngIf="kriCreationForm.controls.riskIndicatorType.touched && kriCreationForm.controls.riskIndicatorType.errors?.required">
+                        {{ 'itrisk.management.risk.monitoring.KRItypeisrequired' | translate }}</div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.monitoring.enterpriseKI' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{kri.enterpriseKi}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'itrisk.management.risk.monitoring.enterpriseKI' | translate }}"
+                    class="field-label"></kendo-label>
+                <!-- <kendo-dropdownlist *ngIf="!viewPage" [data]="enterpriseKiValues" [valuePrimitive]="true"
+                    [textField]="'enterpriseKi'" [valueField]="'enterpriseKiDesc'" formControlName="enterpriseKi">
+                </kendo-dropdownlist> -->
+                <kendo-switch [(ngModel)]="enterpriseKiChecked" [ngModelOptions]="{standalone: true}" name="epKri"
+                    *ngIf="!viewPage" onLabel="Yes" offLabel="No" (valueChange)="onChange($event)"></kendo-switch>
+                <!-- <kendo-formerror>
+                    <div
+                        *ngIf="kriCreationForm.controls.enterpriseKi.touched && kriCreationForm.controls.enterpriseKi.errors?.required">
+                        {{ 'itrisk.management.risk.monitoring.enterpriseKIisrequired' | translate }}</div>
+                </kendo-formerror> -->
+            </div>
+
+            <span *ngIf="!editable">
+                <div class="divider">
+                    <div *ngIf="viewPage">
+                        <div class="ews-field-label">{{ 'itrisk.management.risk.monitoring.KRIID' | translate }}</div>
+                        <div class="ews-field-value">{{kri.kriUniqueId}}</div>
+                    </div>
+                </div>
+            </span>
+
+        </div>
+
+        <div class="main-divider">
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.common.description' | translate }}</div>
+                    <div class="ews-field-value height-150-scroll textSpacing">{{kri.kriDesc}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'itrisk.management.common.description' | translate }} *"
+                    class="field-label"></kendo-label>
+                <textarea *ngIf="!viewPage" kendoTextArea formControlName="kriDesc" class="textareaSizing"></textarea>
+                <kendo-formerror>
+                    <div
+                        *ngIf="kriCreationForm.controls.kriDesc.touched && kriCreationForm.controls.kriDesc.errors?.required">
+                        {{ 'itrisk.management.risk.monitoring.KRIdescriptionisrequired' | translate }}</div>
+                </kendo-formerror>
+            </div>
+
+
+        </div>
+
+
+
+        <div *ngIf="!viewPage" class="show-buttons-small">
+            <button class="ct-btn" kendoButton [primary]="false" (click)="cancel()" style="margin-right: 16px;">
+                {{ 'itrisk.management.common.cancel' | translate }}
+            </button>
+            <button *ngIf="!editable && hasWriteAccess" class="ct-btn" kendoButton [primary]="true"
+                (click)="createKri()" style="margin-right: 16px;">
+                {{ 'itrisk.management.common.create' | translate }}
+            </button>
+            <button *ngIf="editable && hasWriteAccess" class="ct-btn" kendoButton [primary]="true" (click)="updateKri()"
+                style="margin-right: 16px;">
+                {{ 'itrisk.management.common.save' | translate }}
+            </button>
+        </div>
+    </div>
+
+</kendo-card>

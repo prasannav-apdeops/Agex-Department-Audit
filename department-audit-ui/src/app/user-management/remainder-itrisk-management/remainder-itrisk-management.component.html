@@ -1,0 +1,40 @@
+<div>
+    <h3 class="page-header">
+        {{ 'remainder.notification.remainder.before' | translate }}
+    </h3>
+    <span>Days</span>
+    <div [formGroup]="remainderPolicy">
+        <kendo-numerictextbox [format]="'n0'" (keyup)="remainderValueChange('1')" [autoCorrect]="true"
+            formControlName="remainderDay1" [max]="maxNumber" [min]="minNumber" [maxlength]="maxlength">
+        </kendo-numerictextbox>
+        <kendo-numerictextbox class="m-l-r-10px" [format]="'n0'" (keyup)="remainderValueChange('2')" [autoCorrect]="true" formControlName="remainderDay2"
+            [max]="maxNumber" [min]="minNumber" [disabled]="remainderDueDay2" [maxlength]="maxlength">
+        </kendo-numerictextbox>
+        <kendo-numerictextbox [format]="'n0'"  [disabled]="remainderDueDay3" [autoCorrect]="true" (keyup)="remainderValueChange('3')" formControlName="remainderDay3" [max]="maxNumber"
+            [min]="minNumber" [maxlength]="maxlength">
+        </kendo-numerictextbox>
+        <kendo-switch [ngModelOptions]="{standalone: true}" [disabled]="isDisable" [(ngModel)]="isDueDate" class="m-l-50"
+           (valueChange)="remainderDueChange($event)"
+            onLabel="{{ 'remainder.notification.switch.on' | translate }}"
+            offLabel="{{ 'remainder.notification.switch.off' | translate }}" style="width: 75px;"></kendo-switch>
+    </div>
+</div>
+<div>
+    <h3 class="page-header"> {{ 'remainder.notification.overdue' | translate }} </h3>
+    <span>Days</span>
+    <div [formGroup]="remainderOverDue">
+        <kendo-numerictextbox [format]="'n0'" (keyup)="remainderValueChangeOver('1')" [autoCorrect]="true"
+            formControlName="remainderDay1" [max]="maxNumber" [min]="minNumber" [maxlength]="maxlength">
+        </kendo-numerictextbox>
+        <kendo-numerictextbox class="m-l-r-10px" [format]="'n0'" (keyup)="remainderValueChangeOver('2')" [autoCorrect]="true" formControlName="remainderDay2"
+            [max]="maxNumber" [min]="minNumber" [disabled]="remainderOverDueDay2" [maxlength]="maxlength">
+        </kendo-numerictextbox>
+        <kendo-numerictextbox [format]="'n0'"  [disabled]="remainderOverDueDay3" [autoCorrect]="true" (keyup)="remainderValueChangeOver('3')" formControlName="remainderDay3" [max]="maxNumber"
+            [min]="minNumber" [maxlength]="maxlength">
+        </kendo-numerictextbox>
+        <kendo-switch [ngModelOptions]="{standalone: true}" [disabled]="isDisableOver" [(ngModel)]="isOverDue" class="m-l-50"
+           (valueChange)="remainderOverDueChange($event)"
+            onLabel="{{ 'remainder.notification.switch.on' | translate }}"
+            offLabel="{{ 'remainder.notification.switch.off' | translate }}" style="width: 75px;"></kendo-switch>
+    </div>
+</div>

@@ -1,0 +1,269 @@
+<kendo-card class="create-user-card">
+    <div>
+        <div style="float: left;margin-bottom: 15px;">
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header">{{title}}</span>
+            </kendo-splitter-pane>
+        </div>
+        <div class="show-buttons-large" *ngIf="!viewPage">
+            <button class="ct-btn" kendoButton [primary]="false" (click)="cancel()">
+                Cancel
+            </button>
+            <button *ngIf="!editable && hasWriteAccess" class="ct-btn" kendoButton [primary]="true"
+                [disabled]="btnDisable" (click)="createDepartmentMapping()">
+                Map
+            </button>
+        </div>
+    </div>
+
+    <hr kendoCardSeparator class="card-seperator" />
+
+    <div [formGroup]="departmentCreateForm">
+
+        <!-- First Row -->
+        <div class="main-divider">
+            <div class="divider">
+                <kendo-label *ngIf="!viewPage" text="Organization Name *"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="organizationName" readonly />
+            </div>
+            <div class="divider">
+                <kendo-label *ngIf="!viewPage" text="Department Name *" class="field-label"></kendo-label>
+                <kendo-multiselect *ngIf="!viewPage" formControlName="departmentName" [data]="allDept"
+                    [textField]="'departmentName'" [valueField]="'departmentId'" style="width: 256px;"
+                    (removeTag)="onRemoveTag($event)">
+                </kendo-multiselect>
+                <kendo-formerror>
+                    <div
+                        *ngIf="departmentCreateForm.controls.departmentName.touched && departmentCreateForm.controls.departmentName.errors?.required">
+                        Department Name is required
+                    </div>
+                    <div *ngIf="showCustomError1">
+                        {{customError1}}
+                    </div>
+                </kendo-formerror>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-container" *ngIf="showOrgDepartmentGrid">
+        <div class="title controls">Organization Mapped Departments</div><br>
+        <kendo-grid [kendoGridBinding]="OrgDepartmentGridData" [resizable]="true" [loading]="loading" [pageable]="true"
+            [pageSize]="pageSize" [reorderable]="true" [ngStyle]="{'max-width':maxGridWidth}"
+            (remove)="removeHandlerOgrDepartment($event)">
+            <kendo-grid-column title="Sr No" width="80" [includeInChooser]="false">
+                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                    {{rowIndex+1}}
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="orgDepartmentId" title="org DepartmentId Id" width="75" hidden=true
+                [includeInChooser]="false">
+            </kendo-grid-column>
+            <kendo-grid-column field="departmentId" title="Department Id" width="150">
+            </kendo-grid-column>
+            <kendo-grid-column field="departmentName" title="Department Name" width="250">
+            </kendo-grid-column>
+            <kendo-grid-column field="activeFlag" title="status" width="80">
+                <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                    <span *ngIf="dataItem.activeFlag=='N'">Inactive</span>
+                    <span *ngIf="dataItem.activeFlag=='Y'">Active</span>
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-command-column title="Take Actions" width="140" [includeInChooser]="false">
+                <!-- <ng-template kendoGridCellTemplate let-dataItem>
+                    <button kendoGridRemoveCommand [icon]="'delete'"
+                        [disabled]="dataItem.activeFlag=='N'">Deactivate</button>
+                </ng-template> -->
+                <ng-template kendoGridCellTemplate let-dataItem>
+                    <button kendoGridRemoveCommand [icon]="'delete'" *ngIf="hasWriteAccess"
+                        [disabled]="dataItem.activeFlag=='N'">Deactivate</button>
+                </ng-template>
+            </kendo-grid-command-column>
+            <kendo-grid-column field="remarks" title="Remarks" width="150"></kendo-grid-column>
+        </kendo-grid>
+    </div>
+
+    <!--dialog for delete-->
+    <kendo-dialog title="Please confirm" *ngIf="showDeleteConfirmationDialog" (close)="closeDeleteConfirmationDialog()"
+        [minWidth]="250" [width]="450" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+
+        <div [formGroup]="deleteForm" style="margin-left: 25px;">
+            <div class="main-divider">
+                <div class="divider">
+                    <kendo-label *ngIf="!viewPage" text="Remarks "></kendo-label>
+                    <textarea *ngIf="!viewPage" kendoTextArea formControlName="remarks"
+                        class="textareaSizing"></textarea>
+                    <kendo-formerror>
+                        <div
+                            *ngIf="deleteForm.controls.remarks.touched && deleteForm.controls.remarks.errors?.required">
+                            Remarks is required
+                        </div>
+                    </kendo-formerror>
+                </div>
+            </div>
+            <div class="floating-btn">
+                <button *ngIf="!showBtn" class="ct-btn" kendoButton [primary]="true"
+                    (click)="cancelDelete()">Cancel</button>
+                <button *ngIf="!showBtn && hasWriteAccess" class="ct-btn" kendoButton [primary]="true"
+                    [disabled]="btnDisable" (click)="removeOrganizationDept()">Deactivate</button>
+
+            </div>
+        </div>
+    </kendo-dialog>
+    <!--dialog for delete-->
+
+    <br>
+    <br>
+
+    <!--Controls grid container div-->
+    <div class="grid-container" *ngIf="showSubsidiaryGrid">
+        <div class="title controls">Subsidiary</div>
+        <kendo-grid [kendoGridBinding]="SubsidiarygridData" [resizable]="true" [loading]="loading" [reorderable]="true"
+            [ngStyle]="{'max-width':maxGridWidth}" (edit)="mapHandler($event)" [pageable]="true" [pageSize]="pageSize">
+            <kendo-grid-column title="Sr No" width="80" [includeInChooser]="false">
+                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                    {{rowIndex+1}}
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="subsidiaryId" title="Subsidiary Id" width="75" hidden=true
+                [includeInChooser]="false">
+            </kendo-grid-column>
+            <kendo-grid-column field="subsidiaryName" title="Subsidiary Name" width="250">
+            </kendo-grid-column>
+            <kendo-grid-command-column title="Take Actions" width="140" [includeInChooser]="false">
+                <ng-template kendoGridCellTemplate let-dataItem>
+                    <button kendoGridEditCommand [icon]="'edit'" *ngIf="hasWriteAccess">Map</button>
+                    <button kendoButton [icon]="'preview'" (click)="viewHandler(dataItem)">View</button>
+                </ng-template>
+            </kendo-grid-command-column>
+        </kendo-grid>
+    </div>
+
+    <!--Department dialog for subsidiry grid container div-->
+    <div>
+        <kendo-dialog title="Map Department" (close)="closeSubsidiryDialog()" *ngIf="showSubsidiryDialog"
+            [minWidth]="250" [width]="550" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+
+            <div [formGroup]="SubsidirydepartmentCreateForm" style="margin-left: 25px;">
+                <div class="main-divider">
+                    <div class="divider">
+                        <kendo-label *ngIf="!viewPage" text="Department Name *" class="field-label"></kendo-label>
+                        <kendo-multiselect *ngIf="!viewPage" formControlName="departmentName" [data]="allDept"
+                            [textField]="'departmentName'" [valueField]="'departmentId'" style="width: 256px;"
+                            (removeTag)="onRemoveTagSub($event)">
+                        </kendo-multiselect>
+                        <kendo-formerror>
+                            <div
+                                *ngIf="SubsidirydepartmentCreateForm.controls.departmentName.touched && SubsidirydepartmentCreateForm.controls.departmentName.errors?.required">
+                                Department Name is required
+                            </div>
+                            <div *ngIf="showCustomError2">
+                                {{customError2}}
+                            </div>
+                        </kendo-formerror>
+                    </div>
+                </div>
+                <div class="floating-btn-sub">
+                    <button *ngIf="!showBtn && hasWriteAccess" class="cancel-btn" kendoButton [primary]="true"
+                        [disabled]="btnDisable" (click)="createSubsidiryMapping()">Map</button>
+                </div>
+            </div>
+            <br><br>
+
+            <div class="grid-container" *ngIf="showSubDepartmentGrid">
+                <div class="title controls">Subsidiry Mapped Departments</div>
+                <kendo-grid [kendoGridBinding]="SubDepartmentGridData" [resizable]="true" [loading]="loading"
+                    [reorderable]="true" [ngStyle]="{'max-width':maxGridWidth}" [pageable]="true" [pageSize]="pageSize"
+                    (remove)="removeHandlerSubDepartment($event)">
+                    <kendo-grid-column title="Sr No" width="80" [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                            {{rowIndex+1}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="orgDepartmentId" title="org DepartmentId Id" width="75" hidden=true
+                        [includeInChooser]="false">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="departmentName" title="Department Name" width="200">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="activeFlag" title="status" width="80">
+                        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                            <span *ngIf="dataItem.activeFlag=='N'">Inactive</span>
+                            <span *ngIf="dataItem.activeFlag=='Y'">Active</span>
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-command-column title="Take Actions" width="130" [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-dataItem>
+                            <button kendoGridRemoveCommand [icon]="'delete'" [disabled]="dataItem.activeFlag=='N'"
+                                *ngIf="hasWriteAccess">Deactivate</button>
+                        </ng-template>
+                    </kendo-grid-command-column>
+                    <kendo-grid-column field="remarks" title="Remarks" width="150"></kendo-grid-column>
+                </kendo-grid>
+            </div>
+        </kendo-dialog>
+
+        <!--dialog for delete department under subsidiary-->
+
+
+        <kendo-dialog title="Please confirm" *ngIf="showDeleteConfirmationDialogSub"
+            (close)="closeDeleteConfirmationDialogSub()" [minWidth]="250" [width]="450"
+            style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+
+            <div [formGroup]="deleteForm" style="margin-left: 25px;">
+                <div class="main-divider">
+                    <div class="divider">
+                        <kendo-label *ngIf="!viewPage" text="Remarks "></kendo-label>
+                        <textarea *ngIf="!viewPage" kendoTextArea formControlName="remarks"
+                            class="textareaSizing"></textarea>
+                        <kendo-formerror>
+                            <div
+                                *ngIf="deleteForm.controls.remarks.touched && deleteForm.controls.remarks.errors?.required">
+                                Remarks is required
+                            </div>
+                        </kendo-formerror>
+                    </div>
+                </div>
+                <div class="floating-btn">
+                    <button *ngIf="!showBtn" class="ct-btn" kendoButton [primary]="true"
+                        (click)="cancelDelete()">Cancel</button>
+                    <button *ngIf="!showBtn" class="ct-btn" kendoButton [primary]="true" (click)="removeSubDepartment()"
+                        [disabled]="btnDisable">Deactivate</button>
+                </div>
+            </div>
+        </kendo-dialog>
+
+    </div>
+
+    <!--Department dialog for subsidiry View container div-->
+    <div>
+        <kendo-dialog title="View Department" (close)="closeSubsidiryDialogView()" *ngIf="showSubsidiryDialogView"
+            [minWidth]="250" [width]="550" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+
+            <div class="grid-container" *ngIf="showSubDepartmentGrid">
+                <div class="title controls">Subsidiry Mapped Departments</div>
+                <kendo-grid [kendoGridBinding]="SubDepartmentGridData" [resizable]="true" [loading]="loading"
+                    [reorderable]="true" [ngStyle]="{'max-width':maxGridWidth}" [pageable]="true" [pageSize]="pageSize"
+                    (remove)="removeHandlerSubDepartment($event)">
+                    <kendo-grid-column title="Sr No" width="80" [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                            {{rowIndex+1}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="orgDepartmentId" title="org DepartmentId Id" width="75" hidden=true
+                        [includeInChooser]="false">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="departmentName" title="Department Name" width="200">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="activeFlag" title="status" width="80">
+                        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                            <span *ngIf="dataItem.activeFlag=='N'">Inactive</span>
+                            <span *ngIf="dataItem.activeFlag=='Y'">Active</span>
+                        </ng-template>
+                    </kendo-grid-column>
+                </kendo-grid>
+            </div>
+            <div *ngIf="errorMsgBlock">
+                {{emptyMsg}}
+            </div>
+        </kendo-dialog>
+    </div>
+</kendo-card>

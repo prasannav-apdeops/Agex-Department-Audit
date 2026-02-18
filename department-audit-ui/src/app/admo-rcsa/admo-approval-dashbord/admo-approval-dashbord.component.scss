@@ -1,0 +1,92 @@
+::ng-deep.k-expander-indicator {
+    float: right !important;
+    bottom: 30px;
+    right: 15px;
+}
+
+::ng-deep.k-expander-title {
+    font-weight: 500;
+    font-size: 16px;
+    padding: 10px;
+}
+
+.full-width-card-admo-expander {
+    width: 100% !important;
+    margin-top: 10px;
+}
+
+.expand-separator-line {
+    display: block;
+    overflow: hidden;
+    border-style: inset;
+    border-width: 1px;
+    border-top: #00000014;
+}
+
+.wrapper-triple-expander {
+    margin-top: 10px;
+    border-radius: 2px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.wrapper-two-expander {
+    margin-top: 10px;
+    border-radius: 2px;
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.admo-expander-content {
+    padding: 10px 15px 15px 15px;
+}
+
+.expander-column {
+    background: #fff;
+    align-items: start;
+    box-sizing: border-box;
+    min-width: 0;
+    overflow: hidden;
+    box-shadow: rgba(0, 0, 0, 0.0196078431) 0px 1px 3px 0px, rgba(0, 0, 0, 0.0392156863) 0px 0px 0px 1px;
+    border-radius: 2px;
+}
+
+::ng-deep.admo-expand-grid .k-grid-header {
+    padding: 0 !important;
+    font-weight: 600;
+    background-color: #e4e4e4;
+    color: #626262;
+}
+
+::ng-deep.k-grid-content {
+    overflow: auto !important;
+}
+
+
+.expander-title {
+    font-weight: 500;
+    font-size: 16px;
+    margin: 10px;
+}
+
+
+
+::ng-deep div.k-grid-footer {
+    padding: 0 !important;
+
+}
+
+::ng-deep.k-grid-footer td {
+    border-width: 0 0 0 0px;
+}
+
+.admo-export-excel {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+    
+}

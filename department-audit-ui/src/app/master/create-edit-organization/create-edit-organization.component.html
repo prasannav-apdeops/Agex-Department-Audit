@@ -1,0 +1,142 @@
+<kendo-card class="create-user-card">
+    <div>
+        <div style="float: left;margin-bottom: 15px;">
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header">{{title | translate}}</span>
+            </kendo-splitter-pane>
+        </div>
+        <div class="show-buttons-large" *ngIf="!viewPage">
+            <button class="ct-btn border-radius-4px" kendoButton [primary]="false" (click)="cancel()">
+                {{ 'master.common.cancel' | translate }}
+            </button>
+            <button *ngIf="!editable && hasWriteAccess" class="ct-btn border-radius-4px" kendoButton [primary]="true" (click)="createOrganization('save')"
+                [disabled]="isCreateEditBtn || showCustomError">
+                {{ 'itrisk.management.common.create' | translate }}
+            </button>
+            <button *ngIf="editable && hasWriteAccess" class="ct-btn border-radius-4px" kendoButton [primary]="true" (click)="createOrganization('update')"
+                [disabled]="isCreateEditBtn ||showCustomError">
+                {{ 'itrisk.management.common.update' | translate }}
+            </button>
+        </div>
+    </div>
+
+    <hr kendoCardSeparator class="card-seperator" />
+    <div [formGroup]="orgCreateForm">
+        <button *ngIf="viewPage && hasWriteAccess" class="ct-btn" kendoButton [icon]="'edit'" (click)="editControl()"
+            style="margin-left: auto;">{{ 'itrisk.management.common.edit' | translate }}</button>
+        <button *ngIf="viewPage" class="ct-btn" kendoButton [icon]="'arrow-left'" (click)="viewGrid()"
+            style="margin-left: auto;">{{ 'itrisk.management.common.back' | translate }}</button>
+        <!-- First Row -->
+        <div class="main-divider">
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'master.common.country.organization.name' | translate }}</div>
+                    <div class="ews-field-value">{{organization.organizationName}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'master.common.country.organization.name' | translate }} *"
+                    class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="organizationName" 
+                (focusout)="changeOrganization()"
+                    (keyup)="duplicateCheck($event)" />
+                <kendo-formerror>
+                    <div
+                        *ngIf="orgCreateForm.controls.organizationName.touched && orgCreateForm.controls.organizationName.errors?.required">
+                        {{ 'master.common.country.organization.name.req' | translate }}
+                    </div>
+                    <div *ngIf="showCustomError">
+                        {{customError}}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label"> {{ 'master.common.organization.address1' | translate }}</div>
+                    <div class="ews-field-value">{{organization.addressOne}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'master.common.organization.address1' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-textarea *ngIf="!viewPage" kendoTextArea formControlName="addressOne"
+                    placeholder="{{ 'master.common.organization.address1' | translate }}" class="textareaSizing"
+                    [maxlength]="address1maxlength">
+                </kendo-textarea>
+                <kendo-formerror>
+                    <div
+                        *ngIf="orgCreateForm.controls.addressOne.touched && orgCreateForm.controls.addressOne.errors?.required">
+                        {{ 'master.common.organization.address1' | translate }}
+                    </div>
+                </kendo-formerror>
+            </div>
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label"> {{ 'master.common.organization.address2' | translate }}</div>
+                    <div class="ews-field-value">{{organization.addressTwo}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="  {{ 'master.common.organization.address2' | translate }} "
+                    class="field-label"></kendo-label>
+                <kendo-textarea *ngIf="!viewPage" kendoTextArea formControlName="addressTwo"
+                    placeholder="{{ 'master.common.organization.address2' | translate }}" class="textareaSizing"
+                    [maxlength]="address2maxlength">
+                </kendo-textarea>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label"> {{ 'master.common.organization.address3' | translate }}</div>
+                    <div class="ews-field-value">{{organization.addressThree}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="  {{ 'master.common.organization.address3' | translate }} "
+                    class="field-label"></kendo-label>
+                <kendo-textarea *ngIf="!viewPage" kendoTextArea formControlName="addressThree"
+                    placeholder="{{ 'master.common.organization.address3' | translate }}" class="textareaSizing"
+                    [maxlength]="address3maxlength">
+                </kendo-textarea>
+            </div>
+        </div>
+
+        <!-- Second Row -->
+        <div class="main-divider">
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'master.common.organization.city' | translate }}</div>
+                    <div class="ews-field-value">{{organization.orgCity}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'master.common.organization.city' | translate }}"
+                    class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="orgCity" />
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'master.common.organization.state' | translate }}</div>
+                    <div class="ews-field-value">{{organization.orgState}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'master.common.organization.state' | translate }}"
+                    class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="orgState" />
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'master.common.organization.country' | translate }}</div>
+                    <div class="ews-field-value">{{organization.orgCountry}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'master.common.organization.country' | translate }}"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist *ngIf="!viewPage" [data]="countryDetails" [textField]="'countryName'"
+                    [valueField]="'countryName'" [valuePrimitive]="true" formControlName="orgCountry">
+                </kendo-dropdownlist>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'master.common.organization.zipcode' | translate }}</div>
+                    <div class="ews-field-value">{{organization.orgZipCode}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'master.common.organization.zipcode' | translate }}"
+                    class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="orgZipCode" />
+            </div>
+        </div>
+    </div>
+</kendo-card>

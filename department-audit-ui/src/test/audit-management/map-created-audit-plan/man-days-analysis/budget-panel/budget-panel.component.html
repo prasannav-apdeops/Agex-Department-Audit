@@ -1,0 +1,180 @@
+<kendo-card class="create-user-card">
+    <div>
+        <span class="user-details">{{ 'admo.master.management.audit.budgetoutsource' | translate}}</span>
+        <span class="ct-btn">
+            <kendo-dropdownbutton class="export-dropdown" [data]="exportBtn" (itemClick)="onExportItemClick($event)"
+                [popupSettings]="{align: 'right',popupClass:'export-grid-menu '}" [disabled]="exportDisable"
+                [buttonClass]="'export-grid-menu-btn border-radius-4px'">
+                <span>{{ 'itrisk.management.common.exportas' | translate }}</span>
+                <span class="k-icon k-i-arrow-60-down down-arrow-dropdown"></span>
+                <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                    <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                    <span>{{ updateLang(dataItem.text) }}</span>
+                </ng-template>
+            </kendo-dropdownbutton>
+            <button kendoButton *ngIf="isEditable" [primary]="true" (click)="saveAP()" [icon]="'save'"
+                style="margin-left: auto;">{{
+                'Save' |
+                translate }}</button>
+            <button kendoButton *ngIf="!isEditable && (isAuditMakerR || isAuditMakerW)"
+                [disabled]="exportDisable || auditPlanData.status == 'APPROVED'" [primary]="true" (click)="onEdit()"
+                [icon]="'edit'" style="margin-left: auto;">{{
+                'Edit' |
+                translate }}</button>
+            <button kendoButton *ngIf="isEditable" class="custom-icon-btn" [primary]="false" (click)="onCancel()"
+                [icon]="'error'" style="margin-left: 10px;">{{
+                'Cancel' |
+                translate }}</button>
+        </span>
+    </div>
+
+
+
+
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+
+            <kendo-grid [kendoGridBinding]="gridData" class="kendo-grid-table" [resizable]="true" [loading]="loading"
+                [pageable]="true" [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="false"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: false }" [sort]="sort"
+                (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid"
+                [selectable]="true" (selectedKeysChange)="onSelectedKeysChange($event)"
+                [kendoGridSelectBy]="rowSelectionKey" [selectedKeys]="rowSelection"
+                (excelExport)="onExcelExport($event)">
+
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="80"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="aeid" title="{{ 'admo.master.management.audit.AEid' | translate }}"
+                    width="100"></kendo-grid-column>
+
+                <kendo-grid-column field="auditableString"
+                    title="{{ 'admo.master.management.auditable.entity' | translate}}" width="300">
+                    <ng-template kendoGridFooterTemplate>
+                        Total
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="consultant" title="Man-Days" width="120">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <span>{{dataItem.consultant}}</span>
+                    </ng-template>
+                    <ng-template kendoGridFooterTemplate>
+                        {{ getTotal('consultant') }}
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="rate" title="Rate(AED)" width="120">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <kendo-numerictextbox *ngIf="isEditable" [(ngModel)]="dataItem.rate" [format]="'n0'" [min]="0"
+                            (keydown)="preventNegativeInput($event)" [spinners]="true"
+                            (valueChange)="updateEstAmt(dataItem)" style="width: 7em;"></kendo-numerictextbox>
+                        <span *ngIf="!isEditable" class="cell-content">{{dataItem.rate}}</span>
+                    </ng-template>
+                    <ng-template kendoGridFooterTemplate>
+                        {{ getTotal('rate') }}
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="estimateAmount" title="Estimated Amount(AED)" width="120">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <div>{{dataItem.estimateAmount}}</div>
+                    </ng-template>
+
+                    <ng-template kendoGridFooterTemplate>
+                        {{ getTotal('estimateAmount') }}
+                    </ng-template>
+                </kendo-grid-column>
+
+                <!-- ............................................ -->
+
+                <!--Excel Grid-->
+                <kendo-grid-excel [fetchData]="allData" fileName="Budget-for-Outsourcing-List.xlsx">
+                </kendo-grid-excel>
+                <!--PDF Grid-->
+                <kendo-grid-pdf fileName="Budget-for-Outsourcing-List.pdf" paperSize="A0" [allPages]="true"
+                    [repeatHeaders]="true">
+                    <ng-template kendoGridPDFTemplate let-pageNum="pageNum" let-totalPages="totalPages">
+                        <div class="page-template-pdf">
+                            <div class="pdf-header-flex">
+                                <div class="pdf-header-flex-one">
+                                    <img [src]="headerImageUrl" alt="" width="400" height="150">
+                                </div>
+                                <div class="pdf-header-flex-two">
+                                    <h1>{{ 'pdf.title.masteraudit.budgetforoutsource.list' | translate }}</h1>
+                                </div>
+                                <div class="pdf-header-flex-three">
+                                    <p>{{ 'pdf.reported.by' | translate }} : {{profileName}}</p>
+                                    <p>{{ 'pdf.created.on' | translate }} : {{today | date: 'dd-MM-yyyy
+                                        HH:mm:ss':'UTC+4'}}</p>
+                                </div>
+                            </div>
+                            <div class="header-border-lulu"></div>
+                            <div class="footer-pdf">
+                                <div class="footer-content">{{ 'pdf.bottom.page' | translate }} {{ pageNum }} {{
+                                    'pdf.bottom.page.of' | translate }} {{ totalPages }} </div>
+                            </div>
+                        </div>
+                    </ng-template>
+                    <kendo-grid-pdf-margin top="6cm" left="1cm" right="1cm" bottom="2cm"></kendo-grid-pdf-margin>
+                    <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="80"
+                        [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                            {{rowIndex+1}}
+                        </ng-template>
+                    </kendo-grid-column>
+
+                    <kendo-grid-column field="aeid" title="{{ 'admo.master.management.audit.AEid' | translate }}"
+                        width="100"></kendo-grid-column>
+
+                    <kendo-grid-column field="auditableString"
+                        title="{{ 'admo.master.management.auditable.entity' | translate}}" width="300">
+                        <ng-template kendoGridFooterTemplate>
+                            Total
+                        </ng-template>
+                    </kendo-grid-column>
+
+                    <kendo-grid-column field="consultant" title="Man-Days" width="120">
+                        <ng-template kendoGridCellTemplate let-dataItem>
+                            <span>{{dataItem.consultant}}</span>
+                        </ng-template>
+                        <ng-template kendoGridFooterTemplate>
+                            {{ getTotal('consultant') }}
+                        </ng-template>
+                    </kendo-grid-column>
+
+                    <kendo-grid-column field="rate" title="Rate(AED)" width="120">
+                        <ng-template kendoGridCellTemplate let-dataItem>
+                            <kendo-numerictextbox *ngIf="isEditable" [(ngModel)]="dataItem.rate" [format]="'n0'"
+                                [min]="0" [spinners]="true" (valueChange)="updateEstAmt(dataItem)"
+                                style="width: 7em;"></kendo-numerictextbox>
+                            <span *ngIf="!isEditable" class="cell-content">{{dataItem.rate}}</span>
+                        </ng-template>
+                        <ng-template kendoGridFooterTemplate>
+                            {{ getTotal('rate') }}
+                        </ng-template>
+                    </kendo-grid-column>
+
+                    <kendo-grid-column field="estimateAmount" title="Estimated Amount(AED)" width="120">
+                        <ng-template kendoGridCellTemplate let-dataItem>
+                            <div>{{dataItem.estimateAmount}}</div>
+                        </ng-template>
+
+                        <ng-template kendoGridFooterTemplate>
+                            {{ getTotal('estimateAmount') }}
+                        </ng-template>
+                    </kendo-grid-column>
+                </kendo-grid-pdf>
+            </kendo-grid>
+        </div>
+    </div>
+</kendo-card>

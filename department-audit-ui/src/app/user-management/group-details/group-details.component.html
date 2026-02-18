@@ -1,0 +1,202 @@
+<kendo-card class="create-user-card-width-admo mr0">
+    <div class="header-container-admo-group">
+        <span class="user-details-header">{{ 'user.management.group.details' | translate }}</span>
+        <div class="show-buttons-large-admo">
+            <kendo-dropdownbutton class="export-admo" [data]="exportBtn" [disabled]="exportDisable" (itemClick)="onExportItemClick($event)"
+                [popupSettings]="{align: 'right',popupClass:'export-grid-menu'}">
+                <span>{{ 'itrisk.management.common.exportas' | translate }}</span>
+                <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+                <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                    <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                    <span>{{ updateLang(dataItem.text) }}</span>
+                </ng-template>
+            </kendo-dropdownbutton>
+            <button kendoButton [primary]="true" *ngIf="hasWriteAccess" [routerLink]="['/side-navbar', 'create-group']"
+                [icon]="'plus'" class="grid-create-btn">
+                {{ 'user.management.group.create' | translate }}
+            </button>
+        </div>
+    </div>
+
+    <!--group details grid-->
+    <hr kendoCardSeparator class="card-seperator" />
+
+
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+            <kendo-grid class="kendo-grid-table" [kendoGridBinding]="gridData" [resizable]="true" [loading]="loading"
+                [pageable]="true" [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="true"
+                (edit)="editHandler($event)" [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}"
+                (remove)="removeHandler($event)" [sortable]="true"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid">
+                <kendo-grid-column title="{{ 'master.common.srno' | translate }}" width="80" [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="groupId" title="{{ 'user.management.group.id' | translate }}" width="100">
+                </kendo-grid-column>
+                <kendo-grid-column field="groupName" title="{{ 'user.management.group.name' | translate }}" width="300">
+                </kendo-grid-column>
+                <kendo-grid-column field="createdBy" title="{{ 'itrisk.management.bem.createdby' | translate }}"
+                    width="140">
+                </kendo-grid-column>
+                <!--Created On-->
+                <kendo-grid-column field="createdDate" title="{{ 'user.management.created.on' | translate }}"
+                    width="180" filter="date">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        {{dataItem.createdDate | date: 'MM/dd/yyyy'}}
+                    </ng-template>
+
+                    <ng-template kendoGridFilterMenuTemplate let-filter let-column="column"
+                        let-filterService="filterService">
+
+                        <ews-date-time-filter [field]="column.field" [filter]="filter" [filterService]="filterService">
+                        </ews-date-time-filter>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <!--Last Updated-->
+                <kendo-grid-column field="modifiedBy" title="{{ 'user.management.modified.by' | translate }}"
+                    width="140">
+                </kendo-grid-column>
+                <kendo-grid-column field="modifiedDate" title="{{ 'user.management.modified.date' | translate }}"
+                    width="180" filter="date">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        {{dataItem.modifiedDate | date: 'MM/dd/yyyy'}}
+                    </ng-template>
+                    <ng-template kendoGridFilterMenuTemplate let-filter let-column="column"
+                        let-filterService="filterService">
+
+                        <ews-date-time-filter [field]="column.field" [filter]="filter" [filterService]="filterService">
+                        </ews-date-time-filter>
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-command-column title="{{ 'master.common.take.action' | translate }}" width="200">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <button kendoButton [icon]="'preview'" class="border-radius-50 eye-background"
+                            (click)="viewHandler(dataItem)"></button>
+                        <button *ngIf="hasWriteAccess && dataItem.groupId !==1" kendoGridEditCommand [icon]="'edit'"
+                            class="border-radius-50 pencil-background m-r-l-5px"></button>
+                        <!-- <button *ngIf="hasWriteAccess && dataItem.groupId !==1"  [disabled]="isDeleteBtn" class="border-radius-50 delete-background" kendoGridRemoveCommand [icon]="'delete'"></button> -->
+                        <kendo-switch *ngIf="hasWriteAccess && dataItem.groupId !==1" class="switch-85"
+                            [(ngModel)]="dataItem.isActiveSwitch"
+                            [onLabel]="getOnLabel(dataItem.isActiveSwitch) | translate"
+                            [offLabel]="getOffLabel(dataItem.isActiveSwitch) | translate"
+                            (valueChange)="accountActiveChnageHandler(dataItem)">
+                        </kendo-switch>
+                    </ng-template>
+                </kendo-grid-command-column>
+
+                <!--Excel Grid-->
+                
+                <!--PDF Grid-->
+                <kendo-grid-pdf fileName="Group Details.pdf" paperSize="A0" [allPages]="true" [repeatHeaders]="true">
+                   
+                     <ng-template kendoGridPDFTemplate let-pageNum="pageNum" let-totalPages="totalPages">
+                        <div class="page-template-pdf">
+                            <div class="pdf-header-flex">
+                                <div class="pdf-header-flex-one">
+                                    <p>{{ 'pdf.reported.by' | translate }} : {{profileName}}</p>
+                                    <p>{{ 'pdf.created.on' | translate }} : {{dateTime}}</p>
+                                </div>
+                                <div class="pdf-header-flex-two">
+                                    <h1>{{ 'user.management.group.details' | translate }}</h1>
+                                </div>
+                                <div class="pdf-header-flex-three">
+                                    <img [src]="headerImageUrl" alt="" width="380" height="100">
+                                </div>
+                            </div>
+                            <div class="header-border-lulu"></div>
+                            <div class="footer-pdf">
+                                <div class="footer-content">{{ 'pdf.bottom.page' | translate }} {{ pageNum }} {{
+                                    'pdf.bottom.page.of' | translate }} {{ totalPages }} </div>
+                            </div>
+                        </div>
+                    </ng-template>
+                    <kendo-grid-pdf-margin top="6cm" left="1cm" right="1cm" bottom="2cm"></kendo-grid-pdf-margin>
+                    <kendo-grid-column title="{{ 'master.common.srno' | translate }}" width="80"
+                        [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                            {{rowIndex+1}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="groupId" title="{{ 'user.management.group.id' | translate }}" width="100">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="groupName" title="{{ 'user.management.group.name' | translate }}"
+                        width="300">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="createdBy" title="{{ 'itrisk.management.bem.createdby' | translate }}"
+                        width="140">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="createdDate" title="{{ 'user.management.created.on' | translate }}"
+                        width="180" filter="date">
+                        <ng-template kendoGridCellTemplate let-dataItem>
+                            {{dataItem.createdDate | date: 'MM-dd-yyyy'}}
+                        </ng-template>
+                        <ng-template kendoGridFilterMenuTemplate let-filter let-column="column"
+                            let-filterService="filterService">
+                            <ews-date-time-filter [field]="column.field" [filter]="filter"
+                                [filterService]="filterService">
+                            </ews-date-time-filter>
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="createdBy" title="{{ 'user.management.modified.by' | translate }}"
+                        width="140">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="modifiedDate" title="{{ 'user.management.modified.date' | translate }}"
+                        width="180" filter="date">
+                        <ng-template kendoGridCellTemplate let-dataItem>
+                            {{dataItem.modifiedDate | date: 'MM-dd-yyyy'}}
+                        </ng-template>
+                        <ng-template kendoGridFilterMenuTemplate let-filter let-column="column"
+                            let-filterService="filterService">
+                            <ews-date-time-filter [field]="column.field" [filter]="filter"
+                                [filterService]="filterService">
+                            </ews-date-time-filter>
+                        </ng-template>
+                    </kendo-grid-column>
+                </kendo-grid-pdf>
+            </kendo-grid>
+        </div>
+    </div>
+
+    <!--confirmation dialog for delete-->
+
+</kendo-card>
+
+<kendo-dialog  title="{{ dialogBoxTitle | translate }}" *ngIf="showDeleteConfirmationDialog" (close)="cancelDelete()" [minWidth]="250"
+    [width]="450" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+    <div class="main-divider" [formGroup]="deleteLevelForm">
+        <div class="m-b-10">
+            {{activeDeactiveMessage | translate }}
+        </div>
+        <div class="divider">
+            <kendo-label class="field-label" text="{{ 'master.common.remarks' | translate }} *"></kendo-label>
+            <div>
+                <kendo-textarea (blur)="checkTrim()" formControlName="comment" kendoTextArea
+                    placeholder="{{ 'master.common.remarks' | translate }}" class="delete-popup-content">
+                </kendo-textarea>
+                <kendo-formerror>
+                    <div
+                        *ngIf="deleteLevelForm.controls.comment.touched && deleteLevelForm.controls.comment.errors?.required">
+                        {{ 'master.common.remarks.required' | translate }}
+                    </div>
+                </kendo-formerror>
+            </div>
+        </div>
+    </div>
+    <div class="floating-btn">
+        <button class="btn-right border-radius-4px" kendoButton [primary]="true" [disabled]="isDeleteDisable" 
+            (click)="deleteLevel()">{{
+            'master.popup.confirm' | translate }}</button>
+        <button class="btn-right cancelButton border-radius-4px" kendoButton [primary]="false"
+            (click)="cancelDelete()">{{ 'master.common.cancel'
+            | translate }}</button>
+    </div>
+</kendo-dialog>

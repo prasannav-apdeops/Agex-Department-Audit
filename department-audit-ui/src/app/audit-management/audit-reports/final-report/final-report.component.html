@@ -1,0 +1,141 @@
+<div>
+    <span class="user-details">{{ 'admo.risk.observation.final.header' | translate}}</span>
+    <span class="ct-btn">
+        <kendo-dropdownbutton class="export-dropdown" [data]="exportBtn" (itemClick)="onExportItemClick($event)"
+            [popupSettings]="{align: 'right',popupClass:'export-grid-menu '}" [disabled]="exportDisable"
+            [buttonClass]="'export-grid-menu-btn border-radius-4px'">
+            <span>{{ 'itrisk.management.common.exportas' | translate }}</span>
+            <span class="k-icon k-i-arrow-60-down down-arrow-dropdown"></span>
+            <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                <span>{{ updateLang(dataItem.text) }}</span>
+            </ng-template>
+        </kendo-dropdownbutton>
+        <!-- <button kendoButton [primary]="true" class="ft-right" (click)="submit_review('submit')" *ngIf="roleMaker"
+            [disabled]="!(current_tab_status == 'DECLINED' || current_tab_status == 'PENDING_FOR_REVIEW') || current_tab_status == 'SUBMITTED_FOR_REVIEW'">
+            Submit For IAD Approval</button> -->
+        <button kendoButton [primary]="true" [icon]="'save'" class="ft-right" style="margin-right: 8px;"
+            (click)="submit_review('submit')" *ngIf="current_tab_status == 'PENDING_FOR_REVIEW'">
+            Generate Final Report
+        </button>
+        <button kendoButton [primary]="true" [icon]="'hyperlink-open-sm'" class="ft-right" style="margin-right: 8px;"
+            (click)="publishFinalReport()"
+            *ngIf="(current_tab_status == 'FINAL_PDF_GENERATED' || current_tab_status == 'FINAL_PDF_PUBLISHED') && roleApprover "
+            [disabled]="current_tab_status == 'FINAL_PDF_PUBLISHED'">
+            Publish Report
+        </button>
+        <button kendoButton [primary]="true" [icon]="'eye'" class="ft-right" style="margin-right: 8px;"
+            (click)="viewFinalReport()"
+            *ngIf="current_tab_status == 'FINAL_PDF_GENERATED' || current_tab_status == 'FINAL_PDF_PUBLISHED'">
+            View Final Report
+        </button>
+        <!-- <button kendoButton [primary]="true" [icon]="'close'" class="ft-right" style="margin-right: 8px;"
+            (click)="acceptFinalReport('Reject')" *ngIf="roleApprover"
+            [disabled]="(current_tab_status == 'DECLINED' || current_tab_status == 'APPROVED' || current_tab_status == 'PENDING_FOR_REVIEW')">
+            Reject
+        </button>
+        <button kendoButton [primary]="true" [icon]="'check'" class="ft-right" style="margin-right: 8px;"
+            (click)="acceptFinalReport('Approve')" *ngIf="roleApprover"
+            [disabled]="(current_tab_status == 'DECLINED' || current_tab_status == 'APPROVED' || current_tab_status == 'PENDING_FOR_REVIEW')">
+            Approve
+        </button> -->
+    </span>
+</div>
+<div class="comp-name">
+    <div class="mb-4">
+        <label style="font-size: 10px;">Company Name</label>
+        <!-- <kendo-dropdownlist [data]="companyList" textField="name" valueField="id" [(ngModel)]="selectedCompany"
+            style="width: 300px" [disabled]="(current_tab_status == 'COMPLETED' || current_tab_status == 'APPROVED')">
+        </kendo-dropdownlist> -->
+        <ng-container>
+            <div class="readonly-title">
+                {{ selectedCompany }}
+            </div>
+        </ng-container>
+    </div>
+</div>
+<kendo-grid class="kendo-grid-table" [kendoGridBinding]="displayData" #myGrid kendoGridSelectBy="id" [resizable]="true"
+    [pageable]="true" [pageSize]="10" [ngStyle]="{'max-width':maxGridWidth}" [selectable]="{ mode: 'multiple', drag: false, 
+    multipleRanges: false,checkboxOnly: true }" [(selectedKeys)]="mySelection" [loading]="loading">
+    <ng-template kendoGridToolbarTemplate>
+
+        <div class="legend">
+            <div class="legend-item">
+                <span class="dot approved"></span> Approved
+            </div>
+
+            <div class="legend-item">
+                <span class="dot completed"></span> Completed
+            </div>
+            <div class="legend-item">
+                <span class="dot rejected"></span> Rejected / Declined
+            </div>
+            <div class="legend-item">
+                <span class="dot submitted"></span> Submitted
+            </div>
+            <div class="fg-2">
+            </div>
+        </div>
+
+    </ng-template>
+
+    <!-- S.NO -->
+    <kendo-grid-column title="S.NO." width="70">
+        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem>
+            <ng-container>
+                {{ rowIndex + 1 }}
+            </ng-container>
+        </ng-template>
+    </kendo-grid-column>
+
+    <!-- Name -->
+    <kendo-grid-column title="Name">
+        <ng-template kendoGridCellTemplate let-dataItem>
+            <!-- Read mode -->
+            <ng-container *ngIf="!dataItem.isNew && !dataItem.isEdit">
+                {{ dataItem.name }}
+            </ng-container>
+        </ng-template>
+    </kendo-grid-column>
+
+    <!-- Designation -->
+    <kendo-grid-column title="Designation">
+        <ng-template kendoGridCellTemplate let-dataItem>
+            <ng-container *ngIf="!dataItem.isNew && !dataItem.isEdit">
+                {{ dataItem.designation }}
+            </ng-container>
+        </ng-template>
+    </kendo-grid-column>
+
+    <!-- Department -->
+    <kendo-grid-column title="Auditable Entity">
+        <ng-template kendoGridCellTemplate let-dataItem>
+            <!-- Read mode -->
+            <ng-container *ngIf="!dataItem.isNew && !dataItem.isEdit">
+                {{ dataItem.auditableEntity }}
+            </ng-container>
+        </ng-template>
+    </kendo-grid-column>
+</kendo-grid>
+<div class="top">
+    <div class="divider">
+        <kendo-label style="font-size: 10px;" text="{{ 'admo.risk.observation.draft.auditMessage' | translate }} ">
+        </kendo-label>
+        <ng-container>
+            <div class="readonly-text">
+                {{ auditMessage }}
+            </div>
+        </ng-container>
+    </div>
+    <div class="divider-2">
+        <kendo-label style="font-size: 10px;" text="{{ 'admo.risk.observation.draft.executiveSummary' | translate }} ">
+        </kendo-label>
+        <ng-container>
+            <div class="readonly-text">
+                {{ executiveSummary }}
+            </div>
+        </ng-container>
+
+    </div>
+</div>
+<div kendoDialogContainer></div>

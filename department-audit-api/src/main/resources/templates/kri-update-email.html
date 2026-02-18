@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<title>KRI Update Reminder</title>
+</head>
+
+<body>
+	<p>Dear Sir/Madam,</p>
+	<p>There  <span th:text="${kriCount > 1 ? 'are' : 'is'}"></span> <span th:text="${kriCount}"></span> KRI(s) due on <span th:text="${dueDate}"></span> for update. <span th:text="${promptText}"></span></p>
+	<p>Please find details of the KRI(s) to be updated in the table below.</p>
+	<p><b>Owner:</b> <span th:text="${owner}"></span></p>
+	
+	<p><a th:href="${rt360url}">Click Here to Login</a></p>
+		
+	
+	<table border="1">
+		<thead>
+			<tr>
+				<th>Sr. No</th>
+				<th>KRI ID</th>
+				<th>KRI Name</th>
+				<th>Description</th>
+				<th>Nature of KRI</th>
+				<th>KRI Type</th>
+				<th>Enterprise KRI</th>
+				<th>Department</th>
+				<th>Risk Owner</th>
+				<th>Financial Year</th>	
+				<th>Financial Period</th>				
+				<th>Due Date</th>
+
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:each="kri, stat : ${kris}">
+				<td th:text="${stat.index + 1}"></td>
+				<td th:text="${kri.uniqueId}"></td>
+				<td th:text="${kri.kriName}"></td>
+				<td th:text="${kri.kriDesc}"></td>
+				<td th:text="${kri.natureOfKri}"></td>
+				<td th:text="${kri.riskIndicatorType}"></td>
+				<td th:text="${kri.enterpriseKi}"></td>
+				<td th:text="${kri.kriMapCategory.department}"></td>
+				<td th:text="${kri.kriMapCategory.owner}"></td>			
+
+				<!-- to be determined -->
+				<td th:text="${kri.activeKriMetricsUpdate?.financialYear}"></td>
+				<td th:text="${kri.activeKriMetricsUpdate?.frequency}"></td>
+				<td th:text="${kri.activeKriOtherDetails?.getDueDateString()}"></td>
+			</tr>
+		</tbody>
+	</table>
+	<p>Regards,<br />Risk Team<br />Lulu Exchange</p>
+	<p><small>This is a system-generated alert. Kindly do not respond to this.</small></p>
+</body>
+
+</html>

@@ -1,0 +1,311 @@
+<kendo-card class="create-user-card">
+    <div>
+        <div style="float: left;margin-bottom: 15px;">
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header">{{title}}</span>
+            </kendo-splitter-pane>
+        </div>
+        <div class="show-buttons-large" *ngIf="!viewPage">
+            <button class="ct-btn" kendoButton [primary]="false" (click)="cancel()">
+                Cancel
+            </button>
+            <button *ngIf="!editable && hasWriteAccess" class="ct-btn" kendoButton [primary]="true" (click)="createOrganization('save')"
+                [disabled]="showCustomError">
+                Create
+            </button>
+            <button *ngIf="editable && hasWriteAccess" class="ct-btn" kendoButton [primary]="true" (click)="createOrganization('update')"
+                [disabled]="showCustomError">
+                Update
+            </button>
+        </div>
+
+    </div>
+
+    <hr kendoCardSeparator class="card-seperator" />
+
+    <div [formGroup]="orgCreateForm">
+
+        <button *ngIf="viewPage && hasWriteAccess" class="ct-btn" kendoButton [icon]="'edit'" (click)="editControl()"
+            style="margin-left: auto;">Edit</button>
+        <button *ngIf="viewPage" class="ct-btn" kendoButton [icon]="'arrow-left'" (click)="viewGrid()"
+            style="margin-left: auto;">Back</button>
+
+        <!-- First Row -->
+        <div class="main-divider">
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">Organization Name</div>
+                    <div class="ews-field-value">{{organization.organizationName}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="Organization Name *" class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="organizationName"
+                    (keyup)="duplicateCheck($event)" />
+                <kendo-formerror>
+                    <div
+                        *ngIf="orgCreateForm.controls.organizationName.touched && orgCreateForm.controls.organizationName.errors?.required">
+                        Organization Name is required
+                    </div>
+                    <div *ngIf="showCustomError">
+                        {{customError}}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">Address 1</div>
+                    <div class="ews-field-value">{{organization.addressOne}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="Address 1 *" class="field-label"></kendo-label>
+                <textarea *ngIf="!viewPage" kendoTextArea formControlName="addressOne"
+                    class="textareaSizingNormal"></textarea>
+                <kendo-formerror>
+                    <div
+                        *ngIf="orgCreateForm.controls.addressOne.touched && orgCreateForm.controls.addressOne.errors?.required">
+                        Address 1 is required
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">Address 2</div>
+                    <div class="ews-field-value">{{organization.addressTwo}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="Address 2 " class="field-label"></kendo-label>
+                <textarea *ngIf="!viewPage" kendoTextArea formControlName="addressTwo"
+                    class="textareaSizingNormal"></textarea>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">Address 3</div>
+                    <div class="ews-field-value">{{organization.addressThree}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="Address 3 " class="field-label"></kendo-label>
+                <textarea *ngIf="!viewPage" kendoTextArea formControlName="addressThree"
+                    class="textareaSizingNormal"></textarea>
+            </div>
+
+        </div>
+
+        <!-- Second Row -->
+        <div class="main-divider">
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">City</div>
+                    <div class="ews-field-value">{{organization.orgCity}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="City *" class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="orgCity" />
+                <kendo-formerror>
+                    <div
+                        *ngIf="orgCreateForm.controls.orgCity.touched && orgCreateForm.controls.orgCity.errors?.required">
+                        City is required
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">State</div>
+                    <div class="ews-field-value">{{organization.orgState}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="State *" class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="orgState" />
+                <kendo-formerror>
+                    <div
+                        *ngIf="orgCreateForm.controls.orgState.touched && orgCreateForm.controls.orgState.errors?.required">
+                        State is required
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">Country</div>
+                    <div class="ews-field-value">{{organization.orgCountry}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="Country *" class="field-label"></kendo-label>
+                <kendo-dropdownlist *ngIf="!viewPage" [data]="listCountry" textField="name" valueField="name"
+                    [valuePrimitive]="true" formControlName="orgCountry">
+                </kendo-dropdownlist>
+                <!-- <input *ngIf="!viewPage" kendoTextBox formControlName="orgCountry" /> -->
+                <kendo-formerror>
+                    <div
+                        *ngIf="orgCreateForm.controls.orgCountry.touched && orgCreateForm.controls.orgCountry.errors?.required">
+                        Country is required
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">Zip Code</div>
+                    <div class="ews-field-value">{{organization.orgZipCode}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="Zip Code *" class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="orgZipCode" />
+                <kendo-formerror>
+                    <div
+                        *ngIf="orgCreateForm.controls.orgZipCode.touched && orgCreateForm.controls.orgZipCode.errors?.required">
+                        Zip Code is required
+                    </div>
+                </kendo-formerror>
+            </div>
+
+        </div>
+
+        <div class="main-divider">
+            <div class="divider">
+                <button *ngIf="showSubsideryBtn && hasWriteAccess" class="ct-btn" kendoButton [primary]="true" (click)="showSubsidery()">
+                    Add Subsidiary
+                </button>
+            </div>
+        </div>
+    </div>
+</kendo-card>
+
+<kendo-card class="create-user-card" *ngIf="subsidiaryBlock">
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" tooltipWidth="400" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="500">
+            <kendo-grid [data]="gridData" (cancel)="cancelHandler($event)" (remove)="removeHandler($event)"
+                (save)="saveHandler($event)" (add)="addHandler($event)" (edit)="editHandler($event)"
+                [ngStyle]="{'max-width':maxGridWidth}" [resizable]="true" [sortable]="true" [pageable]="true"
+                [reorderable]="true" [pageSize]="pageSize">
+
+                <!-- *ngIf="hasWriteAccess" -->
+                <ng-template kendoGridToolbarTemplate>
+                    <button kendoGridAddCommand [primary]="true" [disabled]="showBtm"  style="float: right;">Add
+                        Subsidiary</button>
+                </ng-template>
+
+                <kendo-grid-column title="Sr No" width="80" [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="subsidiaryName" title="Subsidiary Name *" width="150">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input #subsidiaryName class="k-textbox" [formControl]="formGroup.get(column.field)"
+                        (keyup)="duplicateCheckSub($event)" >
+                        <kendo-popup [anchor]="subsidiaryName"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            Subsidiary Name is required
+                        </kendo-popup>
+                        <kendo-popup [anchor]="subsidiaryName"
+                            *ngIf="showCustomErrorSub"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            Subsidiary already exists
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="addressOne" title="Address 1 *" width="150">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input #addressOne class="k-textbox" [formControl]="formGroup.get(column.field)">
+                        <kendo-popup [anchor]="addressOne"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            Address One is required
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="addressTwo" title="Address 2" width="150">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input #addressTwo class="k-textbox" [formControl]="formGroup.get(column.field)">
+
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="addressThree" title="Address 3" width="150">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input #addressThree class="k-textbox" [formControl]="formGroup.get(column.field)">
+
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="subsidiaryCity" title="City *" width="150">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input #subsidiaryCity class="k-textbox" [formControl]="formGroup.get(column.field)">
+                        <kendo-popup [anchor]="subsidiaryCity"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            City is required
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="subsidiaryState" title="State *" width="150">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input #subsidiaryState class="k-textbox" [formControl]="formGroup.get(column.field)">
+                        <kendo-popup [anchor]="subsidiaryState"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            State is required
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="subsidiaryCountry" title="Country *" width="150">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <kendo-dropdownlist [data]="listCountry" textField="name" valueField="name"
+                            [valuePrimitive]="true" [formControl]="formGroup.get(column.field)" #subsidiaryCountry>
+                        </kendo-dropdownlist>
+                        <kendo-popup [anchor]="subsidiaryCountry"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            Country is required
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+
+
+                <kendo-grid-column field="subsidiaryZipCode" title="ZipCode *" width="150">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input #subsidiaryZipCode class="k-textbox" [formControl]="formGroup.get(column.field)">
+                        <kendo-popup [anchor]="subsidiaryZipCode"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            ZipCode is required
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-command-column title="Action" width="150">
+                    <ng-template kendoGridCellTemplate let-isNew="isNew">
+                        <button kendoGridEditCommand [primary]="true">Edit</button>
+                        <button kendoGridRemoveCommand>Remove</button>
+                        <button kendoGridSaveCommand [disabled]="formGroup?.invalid">{{ isNew ? 'Add' : 'Update'
+                            }}</button>
+                        <button kendoGridCancelCommand>{{ isNew ? 'Discard' : 'Cancel' }}</button>
+                    </ng-template>
+                </kendo-grid-command-column>
+
+            </kendo-grid>
+        </div>
+    </div>
+
+    <!-- <div class="floating-btn">
+        <button class="update-btn" kendoButton [primary]="true" (click)="updateSubsidery()" style="float: right;">
+            Save
+        </button>
+    </div> -->
+
+</kendo-card>

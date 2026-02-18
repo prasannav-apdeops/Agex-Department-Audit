@@ -1,0 +1,26 @@
+  .legend {
+        display: flex;
+        gap: 20px;
+        
+        align-items: center;
+        justify-content: flex-end;
+      }
+    
+      .legend-item {
+        display: flex;
+        align-items: center;
+        
+        gap: 6px;
+      }
+      .per_mon{
+        color: #ffff00;
+      }
+      .con_rew{
+        color:#FF9800;
+      }
+      .major_con{
+        color:#4CAF50;
+      }
+      .act_mgmt{
+        color:#f72916;
+      }

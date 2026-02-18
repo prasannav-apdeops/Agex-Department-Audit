@@ -1,0 +1,63 @@
+<kendo-card class="create-user-card-width">
+    <div>
+        <span class="user-details-header">{{ 'itrisk.EWRA.category.weightage.subHeading' | translate }}</span>
+        <span *ngIf="isWeightageMessage" class="danger-text"> ({{ 'itrisk.EWRA.category.total.risk.sub.category.weightage.new.update' | translate }})    </span>
+        <span class="btn-right">
+            <button *ngIf="hasWriteAccess" kendoButton class="add-information-btn border-radius-4px"  [disabled]="isSaveSubCategory" (click)="SaveData()"[primary]="true">
+                {{ 'Save' | translate }}
+            </button>
+        </span>
+    </div>
+
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+            <kendo-grid class="kendo-grid-table" [kendoGridBinding]="gridData" [resizable]="true" 
+                [pageable]="true" [pageSize]="pageSize" [skip]="skip"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }" [sort]="sort"
+                (sortChange)="onSortChange($event)" #grid="kendoGrid">
+
+                <kendo-grid-column title="{{ 'master.common.srno' | translate }}" width="20" [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex + 1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="riskCategory"
+                    title="{{ 'itrisk.management.risk.library.riskcategory' | translate }}"
+                    width="50"></kendo-grid-column>
+                <kendo-grid-column width="50" title="{{ 'master.risk.sub.category' | translate }}">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <div *ngFor="let order of dataItem.riskSubCategory" class="subcategory">
+                            {{ order.riskSubCategory }}
+                        </div>
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column width="50" title="{{ 'itrisk.EWRA.category.Weightage' | translate }}">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <div *ngFor="let order of dataItem.riskSubCategory" style="margin-bottom: 5px;">
+                            <ng-container>
+                                <kendo-numerictextbox [(ngModel)]="order.weightage" [min]="1" [max]="100"
+                                    (valueChange)="onSubCategoryWeightageChange(order)">
+                                </kendo-numerictextbox>
+                            </ng-container>
+                        </div>
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column width="50"
+                    title="{{ 'itrisk.EWRA.category.total.risk.subcategory.weightage' | translate }}">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <span [ngClass]="getWeightageClass(dataItem.totalWeightageForRow)">{{
+                            dataItem.totalWeightageForRow | number:'1.0-0' }}%</span>
+                    </ng-template>
+                </kendo-grid-column>
+            </kendo-grid>
+        </div>
+    </div>
+
+</kendo-card>
+
+<grc-loading *ngIf="isLoading"></grc-loading>

@@ -1,0 +1,132 @@
+{
+    "secondaryReasonSource": [
+        {
+            "id": "f22a7aeb-9814-4ba0-bc8b-98ae90a88498",
+            "secondarySourceName": "RiskTwo",
+            "secondarySourceDesc": "RiskTwoDesc"
+        },
+        {
+            "id": "177fdb38-0716-4079-a101-515634f0932e",
+            "secondarySourceName": "Economic/Market",
+            "secondarySourceDesc": "Economic/Market"
+        },
+        {
+            "id": "f945fa16-4f80-4b35-8fc8-79fd05914f96",
+            "secondarySourceName": "Deliberate attemp",
+            "secondarySourceDesc": "Deliberate attemp"
+        },
+        {
+            "id": "43faf39d-bed4-4609-9f20-fd2c9d59cc63",
+            "secondarySourceName": "Not mapped properly",
+            "secondarySourceDesc": "Not mapped properly"
+        },
+        {
+            "id": "80a33109-4235-4e72-8831-a1974045b318",
+            "secondarySourceName": "Training",
+            "secondarySourceDesc": "Training"
+        },
+        {
+            "id": "b736b04d-4fcc-4a39-b4d1-d3d3b4312238",
+            "secondarySourceName": "Wrong capitalization",
+            "secondarySourceDesc": "Wrong capitalization"
+        },
+        {
+            "id": "e574ae73-79fb-4a8a-85e4-58b6cf61fed2",
+            "secondarySourceName": "No physical audit",
+            "secondarySourceDesc": "No physical audit"
+        },
+        {
+            "id": "2faa66b4-6aad-4395-a87c-1804ea2d0ad9",
+            "secondarySourceName": "Change in scope",
+            "secondarySourceDesc": "Change in scope"
+        }
+    ],
+    "primaryReasonSource": [
+        {
+            "id": "40f5b336-f73c-400f-9282-5dcf3bced206",
+            "primarySourceName": "Financial",
+            "primarySourceDesc": "Financial"
+        },
+        {
+            "id": "fe2abc4d-db8a-4aeb-9a72-01e4cd15ada4",
+            "primarySourceName": "Data entry error",
+            "primarySourceDesc": "Data entry error"
+        },
+        {
+            "id": "8148f9e5-4a4f-44e8-a397-cd917ed34def",
+            "primarySourceName": "No barcode available",
+            "primarySourceDesc": "No barcode available"
+        },
+        {
+            "id": "e5f86129-da3f-431e-b85e-c960ea2bda0e",
+            "primarySourceName": "Password policies",
+            "primarySourceDesc": "Password policies"
+        },
+        {
+            "id": "04eefaaa-a37d-4f82-a3ce-edafca31d3d2",
+            "primarySourceName": "Lack of institutional supp",
+            "primarySourceDesc": "Lack of institutional supp"
+        },
+        {
+            "id": "c2429006-7863-4bc9-9684-7fe208eba392",
+            "primarySourceName": "Lack of proper asset",
+            "primarySourceDesc": "Lack of proper asset"
+        },
+        {
+            "id": "4c03493e-4eca-4350-a2e0-45718a8fcd3d",
+            "primarySourceName": "No proper governance stream",
+            "primarySourceDesc": "No proper governance stream"
+        },
+        {
+            "id": "e438d9b1-947c-4a3a-a021-2f66327cc16e",
+            "primarySourceName": "Security",
+            "primarySourceDesc": "Security"
+        }
+    ],
+    "riskCategory": [
+        {
+            "id": "a8e87837-93f5-404e-b42d-d3a4c005b072",
+            "riskCategoryeName": "Financial",
+            "riskCategoryDesc": "Financial"
+        },
+        {
+            "id": "969cb7de-5fd2-41cb-80c1-08d4e2907bb1",
+            "riskCategoryeName": "Non Financial",
+            "riskCategoryDesc": "Non Financial"
+        }
+    ],
+    "riskEventType": [
+        {
+            "id": "5dacc12b-f0a2-40ae-8681-b82d85d5bd65",
+            "riskEventTypeName": "Internal",
+            "riskEventTypeDesc": "Internal"
+        },
+        {
+            "id": "2d8afbf4-a31b-4eb3-9874-0c53a6747a1e",
+            "riskEventTypeName": "External",
+            "riskEventTypeDesc": "External"
+        }
+    ],
+    "risktype": [
+        {
+            "id": "c8d693d0-a4c5-49c6-bc0b-35f66ff38fe6",
+            "riskTypeName": "Fraud",
+            "riskTypeDesc": "Fraud"
+        },
+        {
+            "id": "e773607a-e8c4-4382-8e5b-8aa4b8ad0a6f",
+            "riskTypeName": "Not Fraud",
+            "riskTypeDesc": "Not Fraud"
+        },
+        {
+            "id": "38f74146-385f-46b8-ba01-e73848d760c7",
+            "riskTypeName": "Threat",
+            "riskTypeDesc": "Threat"
+        },
+        {
+            "id": "56af1b52-54d2-413d-a567-6e3123e996ad",
+            "riskTypeName": "Reputational",
+            "riskTypeDesc": "Reputational"
+        }
+    ]
+}

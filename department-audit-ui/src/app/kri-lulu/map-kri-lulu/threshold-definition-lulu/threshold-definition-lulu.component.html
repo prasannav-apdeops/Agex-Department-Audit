@@ -1,0 +1,157 @@
+<div [formGroup]="thresholdForm" class="main-wrapper">
+    <div class="floating-btn" *ngIf="viewPage && hasWriteAccess">
+        <button class="add-risk-btn" kendoButton [primary]="true" (click)="editThreshold()">
+            Edit
+        </button>
+    </div>
+
+    <div class="main-divider">
+
+        <div class="divider">
+            <div *ngIf="viewPage" style="margin-top: 20px;">
+                <div class="erm-field-label">Data Collection</div>
+                <div class="erm-field-value">{{thresholdDefinition?.dataCollection}}</div>
+            </div>
+
+            <kendo-label *ngIf="!viewPage" text="Data Collection" class="field-label"></kendo-label>
+            <kendo-dropdownlist *ngIf="!viewPage" [data]="kriThresholdDataCollection" [valuePrimitive]="true"
+                [textField]="'dataCollectionName'" [valueField]="'dataCollectionName'" formControlName="dataCollection">
+            </kendo-dropdownlist>
+            <kendo-formerror>
+                <div
+                    *ngIf="thresholdForm.controls.dataCollection.touched && thresholdForm.controls.dataCollection.errors?.required">
+                    Data Collection is required
+                </div>
+            </kendo-formerror>
+
+        </div>
+     
+
+        <div class="divider">
+            <div *ngIf="viewPage" style="margin-top: 20px;">
+                <div class="erm-field-label">Measuring Scale</div>
+                <div class="erm-field-value">{{thresholdDefinition?.measuringScale}}</div>
+            </div>
+
+            <kendo-label *ngIf="!viewPage" text="Measuring Scale*" class="field-label"></kendo-label>
+            <kendo-dropdownlist *ngIf="!viewPage" [data]="kriThresholdMeasuringScaleValues" [valuePrimitive]="true"
+                [textField]="'measuringScaleName'" [valueField]="'measuringScaleName'" formControlName="measuringScale">
+            </kendo-dropdownlist>
+            <kendo-formerror>
+                <div
+                    *ngIf="thresholdForm.controls.measuringScale.touched && thresholdForm.controls.measuringScale.errors?.required">
+                    Measuring Scale is required
+                </div>
+            </kendo-formerror>
+        </div>
+
+        <div class="divider">
+            <div *ngIf="viewPage" style="margin-top: 20px;">
+                <div class="erm-field-label">Measurement Description</div>
+                <div class="erm-field-value textSpacing">{{thresholdDefinition?.measurementDesc}}</div>
+            </div>
+
+            <kendo-label *ngIf="!viewPage" text="Measurement Description*" class="field-label"></kendo-label>
+            <textarea *ngIf="!viewPage" kendoTextArea formControlName="measurementDesc"
+                class="textareaSizing"></textarea>
+            <kendo-formerror>
+                <div
+                    *ngIf="thresholdForm.controls.measurementDesc.touched && thresholdForm.controls.measurementDesc.errors?.required">
+                    Measurement Description is required
+                </div>
+            </kendo-formerror>
+
+        </div>
+
+
+
+
+    </div>
+
+    <div class="main-divider">
+
+        <div class="divider">
+            <div *ngIf="viewPage" style="margin-top: 20px;">
+                <div class="erm-field-label">Threshold</div>
+                <div class="erm-field-value">{{thresholdDefinition?.threshold}}</div>
+            </div>
+
+            <kendo-label *ngIf="!viewPage" text="Threshold*" class="field-label"></kendo-label>
+            <kendo-dropdownlist *ngIf="!viewPage" [data]="kriThresholdTypeValues" [valuePrimitive]="true"
+                [textField]="'thresholdTypeName'" [valueField]="'thresholdTypeName'" formControlName="threshold"
+                (valueChange)="valueChangeThreshold($event)">
+            </kendo-dropdownlist>
+            <kendo-formerror>
+                <div
+                    *ngIf="thresholdForm.controls.threshold.touched && thresholdForm.controls.threshold.errors?.required">
+                    Threshold is required
+                </div>
+            </kendo-formerror>
+        </div>
+
+        <div class="divider">
+            <div *ngIf="viewPage" style="margin-top: 20px;">
+                <div class="erm-field-label">Warning Level (Amber)</div>
+                <div class="erm-field-value">{{thresholdDefinition?.warningLevel}}</div>
+            </div>
+
+            <kendo-label *ngIf="!viewPage" text="Warning Level (Amber)*" class="field-label"></kendo-label>
+            <kendo-textbox *ngIf="!viewPage" class="qnt-impact" formControlName="warningLevel"></kendo-textbox>
+            <kendo-formerror>
+                <div
+                    *ngIf="thresholdForm.controls.warningLevel.touched && thresholdForm.controls.warningLevel.errors?.required">
+                    Warning Level is required
+                </div>
+                
+                <div *ngIf="thresholdForm.controls.warningLevel.errors?.pattern">
+                    Warning Level accepts only number
+                </div>
+            </kendo-formerror>
+        </div>
+
+        <div class="divider">
+            <div *ngIf="viewPage" style="margin-top: 20px;">
+                <div class="erm-field-label">Escalation Level (Red)</div>
+                <div class="erm-field-value">{{thresholdDefinition?.escalationLevel}}</div>
+            </div>
+
+            <kendo-label *ngIf="!viewPage" text="Escalation Level (Red)*" class="field-label"></kendo-label>
+            <kendo-textbox *ngIf="!viewPage" class="qnt-impact" formControlName="escalationLevel"
+                (valueChange)="valueChange($event)"></kendo-textbox>
+            <kendo-formerror>
+                <div
+                    *ngIf="thresholdForm.controls.escalationLevel.touched && thresholdForm.controls.escalationLevel.errors?.required">
+                    Escalation Level is required
+                </div>
+                <div *ngIf="thresholdForm.controls.escalationLevel.errors?.pattern">
+                    Escalation Level accepts only number
+                </div>
+                <div *ngIf="showCustomError">
+                    {{customError}}
+                </div>
+            </kendo-formerror>
+        </div>
+
+
+
+    </div>
+
+    <div *ngIf="!viewPage">
+        <div class="floating-btn">
+            <button class="cancel-btn" kendoButton [primary]="false" (click)="onCanceBtnClick()">
+                Cancel
+            </button>
+            <button *ngIf="!showBtn && hasWriteAccess" class="cancel-btn" kendoButton [primary]="true" (click)="saveThreshold('save')"
+                [disabled]="btnDisable">
+                Save
+            </button>
+            <button *ngIf="showBtn && hasWriteAccess" class="cancel-btn" kendoButton [primary]="true" [disabled]="btnDisable"
+                (click)="saveThreshold('update')">
+                Update
+            </button>
+        </div>
+    </div>
+
+
+
+</div>

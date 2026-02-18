@@ -1,0 +1,26 @@
+::ng-deep.k-tooltip {
+    width: 250px !important;
+    padding: 10px !important;
+}
+.placeholder-active {
+    background-color: #0000;
+    border: none;
+    box-shadow: none;
+    outline: none !important;
+  }
+  .border-none{
+    border: none !important;
+    outline: none !important;
+    background: transparent;
+    box-shadow: none !important;
+  }
+
+  .border-none:hover{
+    border: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+    background: transparent;
+  }
+
+
+  

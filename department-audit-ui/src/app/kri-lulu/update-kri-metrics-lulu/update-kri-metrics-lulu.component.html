@@ -1,0 +1,127 @@
+<kendo-card class="create-user-card">
+    
+    <div>
+        <div>
+            <span class="user-details">{{ 'itrisk.management.risk.monitoring.updateKRImetrics' | translate }}</span>
+            <span style="float: right;margin-bottom: 10px;">
+                <kendo-dropdownbutton  class="export" [data]="exportBtn" (itemClick)="onExportItemClick($event)"
+                    [popupSettings]="{align: 'right',popupClass:'export-grid-menu'}" [buttonClass]="'export-grid-menu-btn'">
+                    <span>{{ 'itrisk.management.common.exportas' | translate }}</span>
+                    <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+                    <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                        <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                        <span>{{ updateLang(dataItem.text) }}</span>
+                    </ng-template>
+                </kendo-dropdownbutton>
+            </span>
+    
+        </div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+            <!--group details grid-->
+            <kendo-grid [kendoGridBinding]="gridData" [resizable]="true" [loading]="loading" [pageable]="true"
+                [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="true"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }" [sort]="sort"
+                (filterChange)="onFilterChange($event)" (excelExport)="onExcelExport($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid">
+               
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="85"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="kriId" title="{{ 'itrisk.management.risk.monitoring.KRIID' | translate }}"
+                    width="150" hidden=true [includeInChooser]="false"></kendo-grid-column>
+                <kendo-grid-column field="kriUniqueId"
+                    title="{{ 'itrisk.management.risk.monitoring.KRIID' | translate }}" width="120"></kendo-grid-column>
+                <kendo-grid-column field="kriName" title="{{ 'itrisk.management.risk.monitoring.KRIname' | translate }}"
+                    width="180"></kendo-grid-column>
+                <kendo-grid-column field="kriDesc" title="{{ 'itrisk.management.common.description' | translate }}"
+                    width="180"></kendo-grid-column>
+                <kendo-grid-column field="natureOfKri"
+                    title="{{ 'itrisk.management.risk.monitoring.natureofKRI' | translate }}"
+                    width="140"></kendo-grid-column>
+                <kendo-grid-column field="riskIndicatorType"
+                    title="{{ 'itrisk.management.risk.kri.riskindicatortype' | translate }}"
+                    width="120"></kendo-grid-column>
+                <kendo-grid-column field="enterpriseKi"
+                    title="{{ 'itrisk.management.risk.kri.enterpriseKRI' | translate }}"
+                    width="140"></kendo-grid-column>
+               
+                <kendo-grid-command-column
+                    title="{{ 'itrisk.management.common.takeactions' | translate }}" width="180"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        
+                           <!--  <button  kendoButton (click)="viewHandler(dataItem)" [primary]="true"
+                            >Update KRI</button> -->
+
+                            <button *ngIf="hasWriteAccess" class="ct-btn-1 border-radius-4px" kendoButton [primary]="true" (click)="viewHandler(dataItem)">
+                            {{ 'master.common.update' | translate }}
+                            </button>
+
+                    </ng-template>
+                </kendo-grid-command-column>
+                 <!--Excel Grid-->
+                 <kendo-grid-excel [fetchData]="allData" fileName="KRI Metrics List.xlsx">
+                </kendo-grid-excel>
+
+                <!--PDF Grid-->
+                <kendo-grid-pdf fileName="Update-KRI-List.pdf" paperSize="A0" [allPages]="true" [repeatHeaders]="true">
+                    <ng-template kendoGridPDFTemplate let-pageNum="pageNum" let-totalPages="totalPages">
+                        <div class="page-template-pdf">
+                            <div class="pdf-header-flex">
+                                <div class="pdf-header-flex-one">
+                                    <img [src]="headerImageUrl" alt="" width="400" height="150">
+                                </div>
+                                <div class="pdf-header-flex-two">
+                                    <h1>{{ 'pdf.title.KRI.list' | translate }}
+                                    </h1>
+                                </div>
+                                <div class="pdf-header-flex-three">
+                                    <p>{{ 'pdf.reported.by' | translate }} : {{profileName}}</p>
+                                    <p>{{ 'pdf.created.on' | translate }} : {{today | date: 'dd-MM-yyyy HH:mm:ss':'UTC+4'}}</p>
+                                </div>
+                            </div>
+                            <div class="header-border-lulu"></div>
+                            <div class="footer-pdf">
+                                <div class="footer-content">{{ 'pdf.bottom.page' | translate }} {{ pageNum }} {{
+                                    'pdf.bottom.page.of' | translate }} {{ totalPages }} </div>
+                            </div>
+                        </div>
+                    </ng-template>
+                    <kendo-grid-pdf-margin top="6cm" left="1cm" right="1cm" bottom="2cm"></kendo-grid-pdf-margin>
+                    <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="80" [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                            {{rowIndex+1}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="kriId" title="{{ 'itrisk.management.risk.monitoring.KRIID' | translate }}"
+                    width="150" hidden=true [includeInChooser]="false"></kendo-grid-column>
+                <kendo-grid-column field="kriUniqueId"
+                    title="{{ 'itrisk.management.risk.monitoring.KRIID' | translate }}" width="120"></kendo-grid-column>
+                <kendo-grid-column field="kriName" title="{{ 'itrisk.management.risk.monitoring.KRIname' | translate }}"
+                    width="180"></kendo-grid-column>
+                <kendo-grid-column field="kriDesc" title="{{ 'itrisk.management.common.description' | translate }}"
+                    width="180"></kendo-grid-column>
+                <kendo-grid-column field="natureOfKri"
+                    title="{{ 'itrisk.management.risk.monitoring.natureofKRI' | translate }}"
+                    width="140"></kendo-grid-column>
+                <kendo-grid-column field="riskIndicatorType"
+                    title="{{ 'itrisk.management.risk.kri.riskindicatortype' | translate }}"
+                    width="120"></kendo-grid-column>
+                <kendo-grid-column field="enterpriseKi"
+                    title="{{ 'itrisk.management.risk.kri.enterpriseKRI' | translate }}"
+                    width="140"></kendo-grid-column>
+               
+               
+                </kendo-grid-pdf>
+            </kendo-grid>
+        </div>
+    </div>
+</kendo-card>

@@ -1,0 +1,130 @@
+:host ::ng-deep .k-splitter-flex .k-splitbar {
+    visibility: hidden;
+}
+
+.ews-field-label {
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.ews-field-value {
+    color: rgba(0, 0, 0, 0.87);
+}
+
+.page-header {
+    font-size: 14px;
+    color: black;
+    font-weight: bold;
+}
+
+.create-user-card {
+    width: 100% !important;
+    margin-right: 50px;
+    padding: 20px 20px;
+}
+
+.ct-btn {
+    margin-right: 16px;
+    margin-bottom: 10px;
+}
+
+.divider {
+    display: inline-block;
+    width: 24%;
+    vertical-align: top;
+}
+
+.main-divider {
+    margin-bottom: 25px;
+}
+
+.show-buttons-small {
+    display: none;
+}
+
+.show-buttons-large {
+    display: block;
+    float: right;
+}
+
+.textareaSizing {
+    width: 510px;
+}
+
+.field,
+.field-label {
+    display: block;
+}
+
+.field {
+    width: 66%;
+}
+
+@media screen and (max-width: 770px) {
+    .create-user-card {
+        width: 100% !important;
+        padding: 20px 20px;
+    }
+
+    .divider {
+        display: block;
+        margin-bottom: 15px;
+    }
+
+    .main-divider {
+        display: block;
+    }
+
+    .show-buttons-small {
+        display: block;
+        margin-top: 16px;
+    }
+
+    .show-buttons-large {
+        display: none;
+    }
+}
+
+@media screen and (max-width: 420px) {
+    .create-user-card {
+        width: 90% !important;
+        padding: 20px 20px;
+    }
+
+    .divider {
+        display: block;
+        margin-bottom: 15px;
+    }
+
+    .main-divider {
+        display: block;
+    }
+
+    .show-buttons-small {
+        display: block;
+    }
+
+    .show-buttons-large {
+        display: none;
+    }
+
+    .textareaSizing {
+        width: 200px;
+    }
+}
+
+::ng-deep .k-splitter {
+    border-style: none;
+}
+
+.grid-header {
+    margin-bottom: 20px;
+}
+.textareaSizingNormal{
+    width: 490px;
+}
+.divider-two-column{   
+    display: inline-block;
+    width: 48%;
+    vertical-align: top;
+}

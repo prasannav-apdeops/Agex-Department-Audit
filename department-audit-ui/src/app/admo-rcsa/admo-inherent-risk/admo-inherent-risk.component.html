@@ -1,0 +1,92 @@
+<div>
+    <div style="margin-top: 5px;">
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="250">
+            <kendo-grid [kendoGridBinding]="gridInherentList" [resizable]="true" [loading]="loading" filterable="menu"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid">
+                <ng-template kendoGridToolbarTemplate>
+                    <button kendoButton *ngIf="isIAManager && hasWriteAccess" [disabled]="isIAManagerDisabled"
+                        class="border-radius-4px assign-privilege-admo" [primary]="true" (click)="addSumbitWorkflow()">
+                        {{ 'admo.risk.assessment.submit.ia.manager.workflow' | translate }}
+                    </button>
+                    <button kendoButton *ngIf="isBusinessOwner && hasWriteAccess" class="border-radius-4px assign-privilege-admo"
+                        [primary]="true" (click)="addSumbitWorkflow()" [disabled]="isIAManagerDisabled">
+                        {{ 'admo.risk.assessment.submit.business.manager.workflow' | translate }}
+                    </button>
+                </ng-template>
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="90"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="aeRiskId" title="{{ 'admo.master.management.RiskId' | translate }}"
+                    width="180">
+                </kendo-grid-column>
+                <kendo-grid-column field="aeActivity" title="{{ 'admo.risk.assessment.activity' | translate }}"
+                    width="250">
+                </kendo-grid-column>
+                <kendo-grid-column field="aeObjective" title="{{ 'admo.risk.assessment.objective' | translate }}"
+                    width="250">
+                </kendo-grid-column>
+                <kendo-grid-column field="riskScenarioTitle"
+                    title="{{ 'admo.risk.assessment.riskScenarioTitle' | translate }}" width="250">
+                </kendo-grid-column>
+                <kendo-grid-column field="riskDescription"
+                    title="{{ 'admo.risk.assessment.riskDescriptionStatement' | translate }}" width="250">
+                </kendo-grid-column>
+                <kendo-grid-column field="rootCause" title="{{ 'admo.risk.assessment.rootcause' | translate }}"
+                    width="250">
+                </kendo-grid-column>
+                <kendo-grid-column field="consequences" title="{{ 'admo.risk.assessment.consequences' | translate }}"
+                    width="250">
+                </kendo-grid-column>
+                <kendo-grid-column field="riskType" title="{{ 'admo.master.management.Risk.category' | translate }}"
+                    width="250">
+                </kendo-grid-column>
+                <kendo-grid-column field="riskClassification" title="{{ 'admo.risk.classification' | translate }}"
+                    width="250">
+                </kendo-grid-column>
+                <kendo-grid-column field="riskOwner" title="{{ 'Risk Owner' | translate }}" width="250">
+                </kendo-grid-column>
+
+                <kendo-grid-command-column title="{{ 'admo.risk.assessment.perform.risk.inherent' | translate }}"
+                    width="150" [includeInChooser]="false">
+                    <ng-template style="text-align: center;" kendoGridCellTemplate let-dataItem>
+                        <span class="add-view-txt"
+                            *ngIf="(dataItem.inherentFlag ==='N'  || dataItem.inherentFlag ===null) && hasWriteAccess"
+                            (click)="inherentRiskFormControl(dataItem)">
+                            {{'admo.risk.assessment.ae.add' | translate }}</span>
+                        <span class="add-view-txt" *ngIf="dataItem.inherentFlag ==='Y' && hasWriteAccess"
+                            (click)="inherentRiskFormControl(dataItem)">
+                            {{'itrisk.management.common.view' | translate }}</span>
+                    </ng-template>
+                </kendo-grid-command-column>
+                <kendo-grid-column field="status" title="{{ 'admo.master.management.status' | translate }}" width="150">
+                </kendo-grid-column>
+                <kendo-grid-column field="aeRemarks" title="{{ 'admo.risk.details.risk.remarks' | translate }}"
+                    width="250">
+                </kendo-grid-column>
+                <kendo-grid-column field="aeAttachmentLink"
+                    title="{{ 'admo.risk.details.risk.attachment.link' | translate }}" width="250">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <a *ngIf="dataItem.aeAttachmentLink" [href]="dataItem.aeAttachmentLink"
+                            class="under-link-attachment" target="_blank" rel="noopener noreferrer">
+                            {{ dataItem.aeAttachmentLink }}
+                        </a>
+                    </ng-template>
+                </kendo-grid-column>
+            </kendo-grid>
+        </div>
+    </div>
+</div>
+
+<kendo-dialog title="{{ dialogBoxTitle | translate }}" *ngIf="isInherentFormControl" (close)="cancelInherentRisk()"
+    [minWidth]="250" [width]="1000" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+    <grc-admo-inherent-risk-form></grc-admo-inherent-risk-form>
+</kendo-dialog>

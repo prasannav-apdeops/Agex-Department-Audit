@@ -1,0 +1,591 @@
+<kendo-card class="create-user-card">
+
+    <div>
+        <div class="show-buttons-large" *ngIf="isApprove && !isPeriodicFlow">
+            <button kendoButton class="add-information-btn border-radius-4px" (click)="riskAnalysisAdd()"
+                [primary]="true" *ngIf="hasWriteAccess" [disabled]="isActionPlan">
+                {{ addEditStatus | translate }}
+            </button>
+            <button *ngIf="isCancelBtn || isPeriodicFlow" (click)="cancel()" kendoButton
+                class="add-information-btn cancel-Btn border-radius-4px" [primary]="false">
+                {{ 'master.common.cancel' | translate }}
+            </button>
+        </div>
+        <div *ngIf="isPeriodicFlow">
+            <span class="font-weight-bold" *ngIf="isPerviousResponseClassification">{{ 'Current Response' | translate }}
+            </span>
+            <span class="font-weight-bold" *ngIf="!isPerviousResponseClassification">{{ 'Previous Response' | translate
+                }} </span>
+            <button kendoButton class="add-information-btn border-radius-4px" (click)="addAssess()" [primary]="true">
+                {{ 'Assess' | translate }}
+            </button>
+        </div>
+        <div *ngIf="isPreviousApprove">
+            <span class="font-weight-bold" *ngIf="isPerviousResponseClassification">{{ 'Current Response' | translate }} </span>
+        </div>
+    </div>
+    <hr kendoCardSeparator class="card-seperator" *ngIf="isApprove ||isPerviousResponseClassification" />
+    <div [formGroup]="riskAnalysisClassification">
+        <div class="main-divider">
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.classification.risk.mitigation' | translate
+                        }} *
+                    </div>
+                    <div class="ews-field-value">{{analysisClassificationDetails?.riskMitigation}} </div>
+                </div>
+                <kendo-label *ngIf="!viewPage"
+                    text="{{ 'itrisk.management.risk.classification.risk.mitigation' | translate }} *"
+                    class="field-label">
+                </kendo-label>
+                <kendo-dropdownlist formControlName="riskMitigation" *ngIf="!viewPage" [data]="riskMitigation"
+                    textField="riskMitigationName" valueField="riskMitigationDesc" [valuePrimitive]="true">
+                </kendo-dropdownlist>
+                <kendo-formerror>
+                    <div
+                        *ngIf="riskAnalysisClassification.controls.riskMitigation.touched && riskAnalysisClassification.controls.riskMitigation.errors?.required">
+                        {{ 'itrisk.management.risk.classification.risk.mitigation.req' | translate }}
+                    </div>
+                </kendo-formerror>
+            </div>
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.classification.risk.control.effective' |
+                        translate }} *
+                    </div>
+                    <div class="ews-field-value">{{analysisClassificationDetails?.riskControlEffectiveness}} </div>
+                </div>
+                <kendo-label *ngIf="!viewPage"
+                    text="{{ 'itrisk.management.risk.classification.risk.control.effective' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist formControlName="riskControlEffectiveness" *ngIf="!viewPage"
+                    (valueChange)="riskControl($event)" [data]="riskControlEffectiveness"
+                    textField="riskControlEffectivenessName" valueField="riskControlEffectivenessDesc"
+                    [valuePrimitive]="true">
+                </kendo-dropdownlist>
+                <kendo-formerror>
+                    <div
+                        *ngIf="riskAnalysisClassification.controls.riskControlEffectiveness.touched && riskAnalysisClassification.controls.riskControlEffectiveness.errors?.required">
+                        {{ 'itrisk.management.risk.classification.risk.control.effective.req' | translate }}
+                    </div>
+                </kendo-formerror>
+            </div>
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.register.residualriskrating' | translate }} *
+                    </div>
+                    <div class="ews-field-value">
+                        <span *ngIf="viewPage" [class.greenText]="residualRiskRating=='Low'"
+                            [class.yellowText]="residualRiskRating=='Medium'"
+                            [class.amberText]="residualRiskRating=='Medium High'"
+                            [class.redText]="residualRiskRating=='High'"> {{residualRiskRating}}
+                        </span>
+                    </div>
+                </div>
+                <kendo-label *ngIf="!viewPage"
+                    text="{{ 'itrisk.management.register.residualriskrating' | translate }} *"
+                    class="field-label"></kendo-label>
+                <span *ngIf="!viewPage" [class.greenText]="residualRiskRating=='Low'"
+                    [class.yellowText]="residualRiskRating=='Medium'"
+                    [class.amberText]="residualRiskRating=='Medium High'" [class.redText]="residualRiskRating=='High'">
+                    {{residualRiskRating}}
+                </span>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.ResidualRiskClass' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{analysisClassificationDetails?.residualRiskClass}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage"
+                    text="{{ 'itrisk.management.risk.assessment.ResidualRiskClass' | translate }} "
+                    class="field-label"></kendo-label>
+                <span *ngIf="!viewPage"> {{residualRiskClassValue}}</span>
+            </div>
+
+        </div>
+
+
+        <div class="main-divider mt-20">
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{
+                        'itrisk.management.risk.classification.risk.control.response.residual' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{analysisClassificationDetails?.responseToResidualRisk}} </div>
+                </div>
+                <kendo-label *ngIf="!viewPage"
+                    text="{{ 'itrisk.management.risk.classification.risk.control.response.residual' | translate }} "
+                    class="field-label">
+                </kendo-label>
+                <input *ngIf="!viewPage" formControlName="responseToResidualRisk" kendoTextBox />
+                <!-- <kendo-formerror>
+                    <div
+                        *ngIf="riskAnalysisClassification.controls.responseToResidualRisk.touched && riskAnalysisClassification.controls.responseToResidualRisk.errors?.required">
+                        {{ 'itrisk.management.risk.classification.risk.control.response.residual.req' | translate }}
+                    </div>
+                </kendo-formerror> -->
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{
+                        'itrisk.management.risk.classification.risk.control.deadline.implementation' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{analysisClassificationDetails?.deadlineForImplementation }}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage"
+                    text="{{ 'itrisk.management.risk.classification.risk.control.deadline.implementation' | translate }}"
+                    class="field-label">
+                </kendo-label>
+                <kendo-datepicker *ngIf="!viewPage" formControlName="deadlineForImplementation"></kendo-datepicker>
+            </div>
+            <div class="divider-74">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{
+                        'itrisk.management.risk.classification.risk.control.additional.control' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{analysisClassificationDetails?.additonalControlRequired}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage"
+                    text="{{ 'itrisk.management.risk.classification.risk.control.additional.control' | translate }}"
+                    class="field-label">
+                </kendo-label>
+                <kendo-textarea *ngIf="!viewPage" kendoTextArea formControlName="additonalControlRequired">
+                    <kendo-textarea-suffix class="custom-styling">
+                    </kendo-textarea-suffix>
+                </kendo-textarea>
+            </div>
+        </div>
+
+        <div class="table-content" *ngIf="isControlEffectiveTesting">
+            <div class="ctrlHeading">
+                {{ 'itrisk.control.testing' | translate }}
+            </div>
+            <ng-template #template let-anchor>
+                <span>{{ anchor.nativeElement.innerText }}</span>
+            </ng-template>
+            <div>
+                <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+                    (mouseover)="showTooltip($event)" tooltipWidth="400">
+                    <kendo-grid [resizable]="true" [pageSize]="pageSize" [reorderable]="true" [data]="gridDataReduce"
+                        (edit)="editHandler($event)" (cancel)="cancelHandler($event)" (save)="saveHandler($event)"
+                        (remove)="removeHandler($event)" (add)="addHandler($event)"
+                        [ngStyle]="{'max-width':maxGridWidth}">
+                        <ng-template kendoGridToolbarTemplate>
+                            <button [disabled]="isViewTreatment || isPeriodicFlow" *ngIf="hasWriteAccess"
+                                kendoGridAddCommand [primary]="true">{{
+                                'itrisk.management.risk.register.it.risk.action.add.controls' | translate }}
+                            </button>
+                        </ng-template>
+                        <kendo-grid-column field="controlId"
+                            title="{{ 'itrisk.management.common.controlID' | translate }}" width="150">
+                            <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup"
+                                let-isNew="isNew">
+                                <span readonly name="control" [disabled]=true
+                                    [formControl]="formGroup.get(column.field)">
+                                </span>
+                                <!-- <input #ap class="k-textbox" readonly  [disabled]=true [formControl]="formGroup.get(column.field)"> -->
+                                <!-- <kendo-popup [anchor]="ap"
+                                    *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                                    popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                                    <span class="k-icon k-i-warning"></span>
+                                    {{ 'itrisk.management.common.controlID.req' | translate }}
+                                </kendo-popup> -->
+                            </ng-template>
+                        </kendo-grid-column>
+                        <kendo-grid-column field="mitigationControl"
+                            title="{{ 'itrisk.management.risk.classification.Current.contrl' | translate }}"
+                            width="250">
+                            <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup"
+                                let-isNew="isNew">
+                                <input name="mitigation" #justification class="k-textbox"
+                                    [formControl]="formGroup.get(column.field)">
+                                <kendo-popup [anchor]="justification"
+                                    *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                                    popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                                    <span class="k-icon k-i-warning"></span>
+                                    {{ 'itrisk.management.risk.classification.Current.contrl.req' | translate }}
+                                </kendo-popup>
+                            </ng-template>
+                        </kendo-grid-column>
+                        <kendo-grid-column field="partiesResponsible"
+                            title="{{ 'itrisk.management.risk.register.it.risk.parties' | translate }}" width="150">
+                            <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup"
+                                let-isNew="isNew">
+                                <input #parties name="parties" class="k-textbox"
+                                    [formControl]="formGroup.get(column.field)">
+                                <kendo-popup [anchor]="parties"
+                                    *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                                    popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                                    <span class="k-icon k-i-warning"></span>
+                                    {{ 'itrisk.management.risk.register.tab.risk.parties.req' | translate }}
+                                </kendo-popup>
+                            </ng-template>
+                        </kendo-grid-column>
+                        <kendo-grid-column field="remarks" title="{{ 'itrisk.management.common.remarks' | translate }}"
+                            width="150">
+                            <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup"
+                                let-isNew="isNew">
+                                <input #parties name="remarks" class="k-textbox"
+                                    [formControl]="formGroup.get(column.field)">
+                                <!-- <kendo-popup [anchor]="parties"
+                                    *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                                    popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                                    <span class="k-icon k-i-warning"></span>
+                                    {{ 'itrisk.management.common.remarksisrequired' | translate }}
+                                </kendo-popup> -->
+                            </ng-template>
+                        </kendo-grid-column>
+
+                        <kendo-grid-column hidden=true field="controlTestingEffectivenessId"
+                            title="{{ 'itrisk.management.common.remarks' | translate }}" width="150">
+                            <ng-template name="controlTestingEffectivenessId" kendoGridEditTemplate let-column="column"
+                                let-formGroup="formGroup" let-isNew="isNew">
+                                <input class="k-textbox" [formControl]="formGroup.get(column.field)">
+
+                            </ng-template>
+                        </kendo-grid-column>
+
+                        <kendo-grid-column hidden=true field="riskAnalysisClassificationId"
+                            title="{{ 'itrisk.management.common.remarks' | translate }}" width="150">
+                            <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup"
+                                let-isNew="isNew">
+                                <input class="k-textbox" name="riskAnalysisClassificationId"
+                                    [formControl]="formGroup.get(column.field)">
+
+                            </ng-template>
+                        </kendo-grid-column>
+
+                        <kendo-grid-command-column
+                            title="{{ 'itrisk.management.risk.register.it.risk.actions' | translate }}" width="200">
+                            <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem *ngIf="hasWriteAccess">
+                                <div *ngIf="!isContorlEffectiveAssessBtn">
+                                    <button [disabled]="isViewTreatment ||isPeriodicFlow" kendoGridEditCommand
+                                        [primary]="true">{{
+                                        'itrisk.management.common.edit' | translate }}</button>
+                                    <button [disabled]="isViewTreatment ||isPeriodicFlow" kendoGridRemoveCommand>
+                                        {{ 'itrisk.management.common.remove' | translate }}
+                                    </button>
+                                    <button [disabled]="isViewTreatment ||isPeriodicFlow" kendoGridSaveCommand
+                                        [disabled]="formGroup?.invalid">{{isNew ?
+                                        'Add' : 'Update'}}
+                                    </button>
+                                    <button [disabled]="isViewTreatment || isPeriodicFlow" kendoGridCancelCommand>{{
+                                        isNew ? 'Discard'
+                                        :'Cancel'}}
+                                    </button>
+                                    <button [disabled]="isViewTreatment || isPeriodicFlow" *ngIf="dataItem.controlId"
+                                        class="k-button k-icon-button" (click)="viewControlDetails(dataItem)">
+                                        <span>{{'itrisk.management.common.comments' | translate }}</span>
+                                    </button>
+                                </div>
+                                <div *ngIf="isContorlEffectiveAssessBtn">
+                                    <button kendoButton [icon]="'preview'" class="border-radius-50 eye-background"
+                                        *ngIf="dataItem.effecctiveEvzluztionStatus==='Completed'"
+                                        (click)="assessControlEffectivenessView(dataItem)"></button>
+
+                                    <button class="ct-btn border-radius-4px" kendoButton
+                                        *ngIf="dataItem.effecctiveEvzluztionStatus!='Completed'"
+                                        (click)="assessControlEffectiveness(dataItem)" [primary]="true">
+                                        {{'itrisk.management.common.assess' | translate }}
+                                    </button>
+                                </div>
+                            </ng-template>
+                        </kendo-grid-command-column>
+                    </kendo-grid>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
+    <kendo-dialog title="{{ 'Control Information' | translate }}" *ngIf="isControlResponse" [minWidth]="250"
+        (close)="cancelPopup()" [width]="450" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+        <div [formGroup]="controlResponseForm">
+            <div class="main-divider">
+                <div class="divider">
+                    <kendo-label text="{{ 'policy.management.custom.message.comments' | translate }}"
+                        class="field-label"></kendo-label>
+                    <textarea kendoTextArea formControlName="remarks"></textarea>
+                </div>
+            </div>
+        </div>
+        <kendo-dialog-actions>
+            <button kendoButton (click)="cancelPopup()">{{ 'itrisk.management.common.cancel' | translate }}</button>
+            <button kendoButton primary="true" [disabled]="isControlRiskResponseDiabled"
+                (click)="saveControlResponse()">{{'itrisk.management.common.save' |
+                translate }}</button>
+        </kendo-dialog-actions>
+    </kendo-dialog>
+
+    <kendo-dialog title="{{ 'itrisk.risk.analysis.control.assessment' | translate }}" [width]="930"
+        *ngIf="isControlEffectiveInformation" [minWidth]="250" (close)="cancelControlPopup()"
+        style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+
+        <div *ngIf="isControlEffectiveView" [formGroup]="controlEffectiveForm">
+            <div class="main-divider">
+                <div class="divider">
+                    <kendo-label text="{{ 'itrisk.management.register.documentsexamined' | translate }} "
+                        class="field-label"></kendo-label>
+                    <textarea kendoTextArea rows="3" formControlName="documentExamined"></textarea>
+                </div>
+                <div class="divider" style="margin-left: 60px;">
+                    <kendo-label text="{{ 'itrisk.management.register.controleffectiveness' | translate }} *"
+                        class="field-label"></kendo-label>
+                    <kendo-dropdownlist formControlName="controlEffectiveness" [data]="riskControlEffectiveness"
+                        textField="riskControlEffectivenessName" valueField="riskControlEffectivenessDesc"
+                        [valuePrimitive]="true">
+                    </kendo-dropdownlist>
+                    <kendo-formerror>
+                        <div
+                            *ngIf="controlEffectiveForm.controls.controlEffectiveness.touched && controlEffectiveForm.controls.controlEffectiveness.errors?.required">
+                            {{ 'itrisk.management.register.controleffectiveness.req' | translate }}
+                        </div>
+                    </kendo-formerror>
+                </div>
+                <div class="divider" style="margin-left: 60px;">
+                    <kendo-label text="{{ 'itrisk.management.common.reason' | translate }} "
+                        class="field-label"></kendo-label>
+                    <textarea kendoTextArea rows="3" formControlName="reason"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="!isControlEffectiveView" class="main-divider">
+            <div>
+                <div class="divider-33">
+                    <div class="ews-field-label">{{'itrisk.management.register.documentsexamined' | translate }}
+                    </div>
+                    <div class="ews-field-value height-375">{{contorlEffectiveAssessDetails?.documentExamined}} </div>
+                </div>
+
+                <div class="divider-28">
+                    <div class="ews-field-label">{{'itrisk.management.register.controleffectiveness' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{contorlEffectiveAssessDetails?.controlEffectiveness}} </div>
+                </div>
+
+                <div class="divider-33">
+                    <div class="ews-field-label">{{'itrisk.management.common.reason' | translate }}
+                    </div>
+                    <div class="ews-field-value height-375">{{contorlEffectiveAssessDetails?.reason}} </div>
+                </div>
+            </div>
+        </div>
+        <div class="main-divider">
+            <div class="divider-two-column" *ngIf="isControlEffectiveView">
+                <kendo-label text="{{ 'itrisk.management.risk.assessment.attachment' | translate }} "
+                    class="field-label"></kendo-label>
+                <kendo-upload #upload [saveUrl]="uploadSaveUrl" [removeUrl]="uploadRemoveUrl" [withCredentials]="false"
+                    [autoUpload]="false" [multiple]="true" (select)="onSelectEvent($event)"
+                    (upload)="onUploadEvent($event)" (remove)="onRemoveEvent($event, upload)"
+                    (error)="onFileUploadError($event)" (success)="successEventHandler($event)"
+                    (success)="onFileUploadSuccess($event)">
+                </kendo-upload>
+            </div>
+            <div class="divider" *ngIf="showFileDiv">
+                <kendo-label text="{{ 'itrisk.management.risk.assessment.attachment.details' | translate }} "
+                    class="field-label"></kendo-label>
+                <div class="table-container">
+                    <table id="fileDetails">
+                        <tr>
+                            <th>{{ 'itrisk.management.common.filename' | translate }}</th>
+                            <th style="padding:0px 30px;">{{ 'itrisk.management.common.action' | translate }}</th>
+                        </tr>
+                        <tr *ngFor="let file of uploadedFiles; let lastIndex = last;">
+                            <td class="file-download-link">{{file.docName}}</td>
+                            <td>
+                                <button kendoButton *ngIf="hasWriteAccess && isControlEffectiveView"
+                                    [disabled]="isDelete" class="border-radius-50 delete-background"
+                                    (click)="deleteFile(file)" [icon]="'delete'"></button>
+                                <button kendoButton *ngIf="hasWriteAccess" [disabled]="isDownload"
+                                    class="border-radius-50 eye-background m-l-10px" (click)="downloadFile(file)"
+                                    [icon]="'download'"></button>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="submit-btn">
+            <button kendoButton (click)="cancelControlPopup()">
+                {{ 'itrisk.management.common.cancel' | translate }}</button>
+            <button kendoButton class="add-information-btn border-radius-4px" primary="true"
+                [disabled]="isSaveUpdateBtn" (click)="saveControlEffectivess()">
+                {{saveUpdateBtn | translate }}</button>
+        </div>
+    </kendo-dialog>
+
+
+
+
+
+    <div *ngIf="isPerviousResponseClassification">
+        <div>
+            <span class="font-weight-bold">{{ 'Previous Response' | translate }} </span>
+            <hr kendoCardSeparator class="card-seperator" />
+        </div>
+        <div class="main-divider">
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.classification.risk.mitigation' |
+                        translate}}
+                    </div>
+                    <div class="ews-field-value">{{riskAnalysisClassificationHistory?.riskMitigation}} </div>
+                </div>
+            </div>
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.classification.risk.control.effective'
+                        |translate }}
+                    </div>
+                    <div class="ews-field-value">{{riskAnalysisClassificationHistory?.riskControlEffectiveness}} </div>
+                </div>
+            </div>
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.register.residualriskrating' | translate }}
+                    </div>
+                    <div class="ews-field-value">
+                        <span [class.greenText]="riskAnalysisClassificationHistory?.residualRiskRating=='Low'"
+                            [class.yellowText]="riskAnalysisClassificationHistory?.residualRiskRating=='Medium'"
+                            [class.amberText]="riskAnalysisClassificationHistory?.residualRiskRating=='Medium High'"
+                            [class.redText]="riskAnalysisClassificationHistory?.residualRiskRating=='High'">
+                            {{riskAnalysisClassificationHistory?.residualRiskRating}}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.ResidualRiskClass' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{riskAnalysisClassificationHistory?.residualRiskClass}}</div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="main-divider mt-20">
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{
+                        'itrisk.management.risk.classification.risk.control.response.residual' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{riskAnalysisClassificationHistory?.responseToResidualRisk}} </div>
+                </div>
+            </div>
+
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{
+                        'itrisk.management.risk.classification.risk.control.deadline.implementation' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{riskAnalysisClassificationHistory?.deadlineForImplementation }}</div>
+                </div>
+            </div>
+            <div class="divider-74">
+                <div>
+                    <div class="ews-field-label">{{
+                        'itrisk.management.risk.classification.risk.control.additional.control' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{riskAnalysisClassificationHistory?.additonalControlRequired}}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- <div *ngIf="showControlDiv"> -->
+         <div *ngIf="isCOntrolEffectivenessHistory" class="m-t-10px">
+        <div>
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header"> {{ 'itrisk.control.testing' | translate }}
+                </span>
+            </kendo-splitter-pane>
+        </div>
+        <hr kendoCardSeparator class="card-seperator" />
+        <div>
+            <ng-template #template let-anchor>
+                <span>{{ anchor.nativeElement.innerText }}</span>
+            </ng-template>
+            <div>
+                <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+                    (mouseover)="showTooltip($event)" tooltipWidth="400">
+                    <kendo-grid [resizable]="true" [pageSize]="pageSize" [reorderable]="true"
+                        [data]="controlEffectivenessHistoryList" [ngStyle]="{'max-width':maxGridWidth}">
+                        <kendo-grid-column title="Sr No" width="50" [includeInChooser]="false">
+                            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                                {{rowIndex+1}}
+                            </ng-template>
+                        </kendo-grid-column>
+                        <kendo-grid-column field="controlId"
+                            title="{{ 'itrisk.management.common.controlID' | translate }}" width="100">
+                        </kendo-grid-column>
+                        <kendo-grid-column field="mitigationControl"
+                            title="{{ 'itrisk.management.risk.classification.Current.contrl' | translate }}" width="80">
+                        </kendo-grid-column>
+                        <kendo-grid-column field="partiesResponsible"
+                            title="{{ 'itrisk.management.risk.register.it.risk.parties' | translate }}" width="150">
+                        </kendo-grid-column>
+                        <kendo-grid-column field="remarks" title="{{ 'itrisk.management.common.remarks' | translate }}"
+                            width="150">
+                        </kendo-grid-column>
+                    </kendo-grid>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+    <!-- </div> -->
+   
+</kendo-card>
+
+<kendo-card class="create-user-card" *ngIf="isControlRiskResponse">
+    <div>
+        <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+            <span class="page-header">{{ 'itrisk.management.risk.identification.risk.response.update' | translate }}
+            </span>
+        </kendo-splitter-pane>
+    </div>
+    <hr kendoCardSeparator class="card-seperator" />
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div>
+            <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+                (mouseover)="showTooltip($event)" tooltipWidth="400">
+                <kendo-grid [resizable]="true" [pageSize]="pageSize" [reorderable]="true"
+                    [data]="controlRiskReposneDetails" [ngStyle]="{'max-width':maxGridWidth}">
+                    <kendo-grid-column title="Sr No" width="50" [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                            {{rowIndex+1}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="controlId" title="{{ 'itrisk.management.common.controlID' | translate }}"
+                        width="100">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="createdBy" title="{{ 'itrisk.management.bem.createdby' | translate }}"
+                        width="80">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="createdDate"
+                        title="{{ 'itrisk.management.risk.identification.date&time' | translate }}" width="100">
+                        <ng-template kendoGridCellTemplate let-dataItem>
+                            {{dataItem.createdDate | date: 'dd/MM/yyyy'}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="controlRemarks"
+                        title="{{ 'itrisk.management.common.remarks' | translate }}" width="150">
+                    </kendo-grid-column>
+
+                </kendo-grid>
+            </div>
+        </div>
+    </div>
+</kendo-card>

@@ -1,0 +1,217 @@
+<div class="audit-charter-custom-panel">
+  <!-- Dropdown -->
+
+  <kendo-card class="full-width-card-admo custom-audit-card">
+    <kendo-card-header class="custom-header">
+      <div class="header-content">
+        <h3 class="title">Risk Assessment</h3>
+        <div class="button-box">
+          <ng-container *ngIf="!isCreated && userGroup === 'Maker'">
+            <div class="show-buttons-large">
+              <button class="border-radius-4px" [icon]="'file-add'" kendoButton [primary]="true">
+                Bulk Upload
+              </button>
+            </div>
+            <div class="show-buttons-large">
+              <button class="border-radius-4px" [icon]="'plus'" kendoButton [primary]="true"
+                [disabled]="!isAllSelected()" (click)="onCreateRisk()">
+                Create Risk
+              </button>
+            </div>
+          </ng-container>
+          <ng-container *ngIf="isCreated">
+            <div class="show-buttons-large">
+              <button class="border-radius-4px" [icon]="'plus-outline'" kendoButton [primary]="true"
+                (click)="onRiskAddInfo()">
+                Add Additional Information
+              </button>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+    </kendo-card-header>
+    <kendo-card-body>
+      <div class="dropdown-grid-box">
+        <div class="dropdown-box">
+          <kendo-label text="Financial Year  *"></kendo-label>
+          <kendo-dropdownlist [data]="financialYears" [(ngModel)]="selectedFinancialYear"
+            [disabled]="userGroup !== 'Maker' || (isCreated && !!currentRiskAssessmentId)"
+            [filterable]="false"></kendo-dropdownlist>
+        </div>
+        <div class="dropdown-box">
+          <kendo-label text="Financial Period  *"></kendo-label>
+          <kendo-dropdownlist [data]="financialPeriods" [(ngModel)]="selectedFinancialPeriod"
+            [disabled]="userGroup !== 'Maker' || (isCreated && !!currentRiskAssessmentId)"
+            [filterable]="false"></kendo-dropdownlist>
+        </div>
+        <div class="dropdown-box">
+          <kendo-label text="Department *"></kendo-label>
+          <kendo-dropdownlist [data]="departmentsOptions" textField="name" valueField="id"
+            [disabled]="userGroup !== 'Maker' || (isCreated && !!currentRiskAssessmentId)"
+            [(ngModel)]="selectedDepartment" [valuePrimitive]="false">
+          </kendo-dropdownlist>
+        </div>
+        <div class="dropdown-box">
+          <kendo-label text="Approver *"></kendo-label>
+          <kendo-dropdownlist [data]="approversOptions" textField="name" valueField="id" [(ngModel)]="selectedApprover"
+            [disabled]="userGroup !== 'Maker' || (isCreated && !!currentRiskAssessmentId)" [valuePrimitive]="false">
+          </kendo-dropdownlist>
+        </div>
+        <div class="dropdown-box" *ngIf="isCreated && currentRiskAssessmentId">
+          <kendo-label text="Risk Assessment Id  *"></kendo-label>
+          <kendo-label class="risk-value">{{currentRiskAssessmentId}}</kendo-label>
+        </div>
+      </div>
+    </kendo-card-body>
+  </kendo-card>
+
+
+
+  <!-- Grid -->
+  <kendo-card class="full-width-card-admo custom-audit-card">
+    <kendo-card-header class="custom-header">
+      <div class="header-content">
+        <h3 class="title">Resume Risk Assessment</h3>
+        <ng-container *ngIf="userGroup === 'Maker'">
+          <div class="button-box">
+            <kendo-dropdownbutton class="export-btn"
+              [data]="[{ text: 'Excel', icon: 'excel' }]"
+              [popupSettings]="{ align: 'right', popupClass: 'export-grid-menu' }"
+              [buttonClass]="'export-grid-menu-btn'" (itemClick)="onExportClick($event)">
+              <div class="button-expo">
+                <span class="k-icon k-i-download"></span>
+                <span class="export-text">Export As</span>
+                <span class="k-icon k-i-arrow-60-down k-i-arrow-chevron-down" style=" color: #272D37;"></span>
+              </div>
+            </kendo-dropdownbutton>
+            <div class="show-buttons-large" *ngIf="isSelected">
+              <button class="border-radius-4px" [icon]="'pause-sm'" kendoButton [primary]="true"
+                (click)="onResumeAssessment()">
+                Resume Assessment
+              </button>
+            </div>
+            <!-- <div class="show-buttons-large" *ngIf="isSelected">
+            <button class="border-radius-4px" [icon]="'trash'" kendoButton [primary]="true" (click)="onDeleteClick()">
+              Delete
+            </button>
+          </div> -->
+          </div>
+        </ng-container>
+      </div>
+    </kendo-card-header>
+    <kendo-card-body>
+      <kendo-grid [kendoGridBinding]="riskAssessmentData" [skip]="skip" [pageSize]="pageSize" [pageable]="{
+    buttonCount: buttonCount,
+    info: info,
+    type: type,
+    previousNext: previousNext,
+    position: position
+  }" class="report-grid" [resizable]="true" (pageChange)="onPageChange($event)"
+        [ngStyle]="{ 'max-width': maxGridWidth }" [filterable]="true" [sortable]="true" [reorderable]="true"
+        (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)">
+
+        <ng-container *ngFor="let header of riskHeader; let i = index">
+          <kendo-grid-column [field]="header.fieldName" [width]="header.width"
+            [filterable]="header.fieldName !== 'sno' && header.fieldName !== 'isChecked' && header.fieldName !== 'takeAction'">
+            <!-- Header Template -->
+            <ng-template kendoGridHeaderTemplate>
+              <ng-container *ngIf="header.fieldName === 'sno'; else normalHeader">
+                <div class="d-flex gap-6 align-items-center">
+                  <span>{{ header.displayName }}</span>
+                  <div class="k-icon k-i-arrow-down"></div>
+                </div>
+              </ng-container>
+              <ng-template #normalHeader>
+                {{ header.displayName }}
+              </ng-template>
+            </ng-template>
+
+            <!-- Cell Template -->
+            <ng-template let-dataItem="dataItem" let-rowIndex="rowIndex" kendoGridCellTemplate>
+              <div [class]="header?.className || ''" [ngClass]="{ 'disabled-row': !dataItem.isActive}"
+                [style]="header?.style || ''">
+                <!-- Checkbox Column -->
+                <ng-container *ngIf="header.fieldName === 'isChecked'">
+                  <input type="checkbox" [checked]="dataItem.isChecked" (change)="onCheckboxChange($event, dataItem)"  [disabled]="dataItem.status !== 'Initiated'" />
+                </ng-container>
+
+                <!-- Serial No -->
+                <ng-container *ngIf="header.fieldName === 'sno'">
+                  {{ rowIndex + 1 + skip }}
+                </ng-container>
+
+                <!-- Action Buttons -->
+                <ng-container *ngIf="header.fieldName === 'takeAction'">
+                  <div class="status-button">
+                    <div class="pencil-wrapper">
+                      <button kendoButton [icon]="'preview'" class="eye-background"
+                        [disabled]="!dataItem.isActive || userGroup !== 'Maker'"
+                        (click)="$event.stopPropagation(); onAction(dataItem, 'view')"></button>
+                    </div>
+                    <div class="pencil-wrapper">
+                      <button kendoButton [icon]="'pencil'" class="pencil-background"
+                        [disabled]="!dataItem.isActive || dataItem.status === 'Review Accepted' || dataItem.status === 'Approved' || dataItem.status === 'Submitted for Review' || userGroup !== 'Maker'"
+                        (click)="$event.stopPropagation(); onAction(dataItem, 'edit')"></button>
+                    </div>
+                    <div class="d-flex">
+                      <label class="toggle">
+                        <input type="checkbox" (click)="$event.stopPropagation()"
+                          (change)="onToggleChange($event, dataItem)" [checked]="dataItem.isActive"
+                          [disabled]="dataItem.status === 'Review Accepted' || dataItem.status === 'Approved' || dataItem.status === 'Submitted for Review' || userGroup !== 'Maker'" />
+                        <span class="slider"></span>
+                      </label>
+                    </div>
+                  </div>
+                </ng-container>
+
+                <!-- Normal Field -->
+                <ng-container
+                  *ngIf="header.fieldName !== 'sno' && header.fieldName !== 'takeAction' && header.fieldName !== 'isChecked'">
+                  <span [class.text-muted]="!dataItem.isActive">
+                    {{
+                    header.pipeFormat
+                    ? (dataItem[header.fieldName] | date : header.pipeFormat)
+                    : dataItem[header.fieldName]
+                    }}
+                  </span>
+                </ng-container>
+              </div>
+            </ng-template>
+          </kendo-grid-column>
+        </ng-container>
+      </kendo-grid>
+
+    </kendo-card-body>
+  </kendo-card>
+
+
+  <!-- Delete Dialogue -->
+
+  <kendo-dialog *ngIf="isShowDelete" (close)="onClose()" [width]="450">
+    <kendo-dialog-titlebar>
+      Delete
+    </kendo-dialog-titlebar>
+    <div class="delete-icon-box">
+      <div class="delete-dialog-icon-border">
+        <div class="delete-dialog-icon-circle">
+          <span class="k-icon k-i-trash delete-dialog-check-icon"></span>
+        </div>
+      </div>
+    </div>
+    <div class="delete-dialog-message">
+      <span>Are you sure you want to delete the selected row?</span>
+      <span>This action cannot be undone</span>
+    </div>
+    <div class="delete-footer">
+      <button kendoButton class="delete-footer-button" (click)="onClose()">
+        Cancel
+      </button>
+      <button kendoButton class="delete-footer-button" [primary]="true" (click)="onDeleteConfirm()" disabled="'true">
+        Confirm
+      </button>
+    </div>
+  </kendo-dialog>
+</div>
+<div class="overlay" *ngIf="isLoading">
+  <div class="loader"></div>
+</div>

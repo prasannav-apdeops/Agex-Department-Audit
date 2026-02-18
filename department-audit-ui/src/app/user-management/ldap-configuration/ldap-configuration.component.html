@@ -1,0 +1,68 @@
+<kendo-card class="config-card">
+    <div [formGroup]="ldapConfigForm">
+        <!--radio buttons-->
+        <div>
+            <span class="resource-label">Select Source :</span>
+            <label class="database-label" [for]="database">Database</label>
+            <input type="radio" name="resource" value="Database"  #database formControlName="resource" kendoRadioButton />
+
+            <label class="ldap-label" [for]="ldap">LDAP</label>
+            <input type="radio" name="resource" value="LDAP" #ldap formControlName="resource" kendoRadioButton />
+
+            <button class="save-btn" kendoButton [primary]="true" (click)="saveSelectedResource()">
+                Save
+            </button>
+        </div>
+        <div class="main-divider">        
+            <kendo-splitter-pane [collapsible]="true" [resizable]="false" size="20%" class="divider">
+                <kendo-floatinglabel text="Property Key*" class="field-container">
+                    <kendo-dropdownlist [data]="itemsList"
+                                        [textField]="'cnfgKey'"
+                                        [valueField]="'cnfgId'"
+                                        [(ngModel)]="selectedProperty"
+                                        (valueChange)="onSelectedPropertyChange($event)"
+                                        formControlName="cnfgKey">
+                    </kendo-dropdownlist>
+                </kendo-floatinglabel>
+            </kendo-splitter-pane>
+            <kendo-splitter-pane [collapsible]="true" [resizable]="false" size="20%" class="divider">
+                <kendo-floatinglabel text="Property Value*" class="field-container">
+                    <input kendoTextBox formControlName="cnfgValue" />
+                </kendo-floatinglabel>
+            </kendo-splitter-pane>
+
+            <kendo-splitter-pane [collapsible]="true" [resizable]="false" class="divider">
+                <button class="ct-btn" kendoButton [primary]="true" [disabled]="ldapConfigForm?.invalid" (click)="addProperties()">
+                    Add
+                </button>
+                <button class="ct-btn" kendoButton [primary]="true" (click)="cancel()">
+                    Cancel
+                </button>
+            </kendo-splitter-pane>
+        </div>
+    </div>
+
+    <hr kendoCardSeparator class="card-seperator" />
+
+    <div class="grid-header">{{selectedSource}} Properties</div>
+    <!--LDAP grid-->
+    <kendo-grid [data]="ldapGridData" 
+                [loading]="loading"
+                [resizable]="true" 
+                (edit)="editHandler($event)" 
+                (save)="saveHandler($event)"
+                [ngStyle]="{'min-height': minGridHeight}">
+
+        <kendo-grid-column title="Key" field="cnfgKey" [editable]="false" width="100">
+        </kendo-grid-column>
+        <kendo-grid-column title="Value" field="cnfgValue" width="100">
+        </kendo-grid-column>
+        <kendo-grid-command-column title="Actions" width="100">
+            <ng-template kendoGridCellTemplate let-dataItem>
+                <button kendoGridEditCommand [icon]="'edit'">Edit</button>
+                <button kendoGridSaveCommand [disabled]="formGroup?.invalid">Update</button>
+                <!-- <button kendoGridRemoveCommand [icon]="'delete'">Delete</button> -->
+            </ng-template>
+        </kendo-grid-command-column>
+    </kendo-grid>
+</kendo-card>

@@ -1,0 +1,90 @@
+<div class="create-user-card">
+    <div class="pes-page">
+        <div class="pes-wrapper">
+
+            <h1 class="pes-title">Post Engagement Survey</h1>
+
+            <section class="pes-info-box">
+                <h3>Thank you for helping us improve!</h3>
+                <p>Your feedback is valuable and will help us improve.</p>
+            </section>
+
+            <!-- Instructions & Average -->
+            <section class="pes-instructions">
+                <p>Please rate the questions based on your experience.</p>
+
+                <div class="pes-scale-row">
+                    <span>
+                        Scale : 1 = Strongly Disagree, 2= Disagree, 3 = Neutral, 4 = Agree, 5 = Strongly Agree
+                    </span>
+
+                    <span class="pes-header-average">
+                        Average - {{ averagePercentage | number:'1.0-0' }}%
+                    </span>
+                </div>
+            </section>
+
+            <!-- TABLE -->
+            <div class="pes-table-wrapper">
+                <table class="pes-table">
+                    <thead>
+                        <tr>
+                            <th class="pes-col-question">Questions</th>
+                            <th *ngFor="let s of scores">{{ s }}</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <ng-container *ngFor="let group of groupedQuestions">
+
+                            <!-- GROUP HEADER -->
+                            <tr class="pes-section-group-row">
+                                <td class="pes-section-header" colspan="6"><strong>{{ group.section }}</strong></td>
+                            </tr>
+
+                            <!-- QUESTIONS UNDER GROUP -->
+                            <tr *ngFor="let q of group.items; let i = index">
+
+                                <td class="pes-question-desc">
+                                    {{ q.description }}
+
+                                    <!-- validation -->
+                                    <div class="pes-error" *ngIf="q.showError">
+                                        ★ Please choose a rating
+                                    </div>
+                                </td>
+
+                                <td *ngFor="let score of scores" class="pes-rating-cell">
+                                    <label class="pes-radio-wrapper">
+                                        <input type="radio" class="pes-radio-input" [disabled]="isReadOnly"
+                                            [name]="group.section + '_' + i" [value]="score"
+                                            [checked]="q.rating === score" (change)="onRatingChange(q, score)" />
+                                        <span class="pes-radio-visual"></span>
+                                    </label>
+                                </td>
+
+                            </tr>
+
+                        </ng-container>
+
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Remarks -->
+            <section class="pes-remarks">
+                <label>Remarks</label>
+                <textarea rows="3" [(ngModel)]="remarks" [disabled]="isReadOnly"></textarea>
+            </section>
+
+            <!-- Submit -->
+            <div class="pes-actions" *ngIf="!isReadOnly">
+                <button type="button" (click)="onSubmit()" [disabled]="isReadOnly">
+                    Submit
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>

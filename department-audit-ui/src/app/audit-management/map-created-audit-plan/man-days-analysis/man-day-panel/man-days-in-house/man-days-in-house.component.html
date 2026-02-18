@@ -1,0 +1,319 @@
+<div>
+    <!-- <span class="user-details">{{ 'admo.master.audit.auditplan' | translate}}</span> -->
+    <span class="ct-btn">
+        <kendo-dropdownbutton class="export-dropdown" [data]="exportBtn" (itemClick)="onExportItemClick($event)"
+            [popupSettings]="{align: 'right',popupClass:'export-grid-menu '}" [disabled]="exportDisable"
+            [buttonClass]="'export-grid-menu-btn border-radius-4px'">
+            <span>{{ 'itrisk.management.common.exportas' | translate }}</span>
+            <span class="k-icon k-i-arrow-60-down down-arrow-dropdown"></span>
+            <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                <span>{{ updateLang(dataItem.text) }}</span>
+            </ng-template>
+        </kendo-dropdownbutton>
+        <button kendoButton *ngIf="isEditable" [disabled]="disSave" [primary]="true" (click)="saveAP()" [icon]="'save'"
+            style="margin-left: auto;">{{
+            'Save' |
+            translate }}</button>
+        <button kendoButton *ngIf="!isEditable && (isAuditMakerR || isAuditMakerW)"
+            [disabled]="auditPlanData.status == 'APPROVED'" [primary]="true" (click)="onEdit()" [icon]="'edit'"
+            style="margin-left: auto;">{{
+            'Edit' |
+            translate }}</button>
+        <button kendoButton *ngIf="isEditable" class="custom-icon-btn" [primary]="false" (click)="onCancel()"
+            [icon]="'error'" style="margin-left: 10px;">{{
+            'Cancel' |
+            translate }}</button>
+    </span>
+</div>
+
+
+
+
+<div>
+    <ng-template #template let-anchor>
+        <span>{{ anchor.nativeElement.innerText }}</span>
+    </ng-template>
+    <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td" (mouseover)="showTooltip($event)"
+        tooltipWidth="400">
+
+        <div style="margin-bottom: 10px;">
+            <button class="k-button k-primary" (click)="addParentRow()" *ngIf="isEditable">Add Parent Row</button>
+        </div>
+
+        <kendo-grid [kendoGridBinding]="gridData" class="kendo-grid-table" [resizable]="true" [loading]="loading"
+            [pageable]="true" [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="false"
+            [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+            [reorderable]="true" [resizable]="true" [sort]="sort" (filterChange)="onFilterChange($event)"
+            (sortChange)="onSortChange($event)" #grid="kendoGrid" [selectable]="true"
+            (selectedKeysChange)="onSelectedKeysChange($event)" [kendoGridSelectBy]="rowSelectionKey"
+            [selectedKeys]="rowSelection" (excelExport)="onExcelExport($event)">
+
+            <!-- <kendo-grid-checkbox-column [showSelectAll]="true" [width]="50" [columnMenu]="false">
+                </kendo-grid-checkbox-column> -->
+
+            <!-- <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="80"
+                [includeInChooser]="false">
+                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                    {{rowIndex+1}}
+                </ng-template>
+            </kendo-grid-column> -->
+
+            <!-- .......................... -->
+            <kendo-grid-column field="snroValue" title="S.NO." width="80">
+                <ng-template kendoGridCellTemplate let-dataItem let-column="column">
+                    <ng-container *ngIf="dataItem.desc !== 'Total Working Days Except Weekends';">
+                        <button *ngIf="!isSummaryRow(dataItem) && isEditable && isParentRow(dataItem)"
+                            (click)="addSubRow(dataItem)">+</button>
+                    </ng-container>
+                    <!-- <span [ngStyle]="isSummaryRow(dataItem) ? {'font-weight': 'bold'} : {}"> -->
+                    {{ dataItem.snroValue }}
+                    <!-- </span> -->
+
+                </ng-template>
+            </kendo-grid-column>
+
+            <kendo-grid-column field="desc" width="300">
+                <ng-template kendoGridHeaderTemplate>
+                    <div class="flex items-center justify-between">
+                        <span>Description</span> &nbsp;
+                        <button *ngIf="isEditable" (click)="openAddColumnDialog()">+</button>
+                    </div>
+                </ng-template>
+                <ng-template kendoGridCellTemplate let-dataItem>
+                    <input *ngIf="!isSummaryRow(dataItem) && isEditable && !isNonEditableRow(dataItem) "
+                        [(ngModel)]="dataItem.desc" class="k-input k-textbox" style="width: 100%;" />
+                    <span *ngIf="!isEditable || isSummaryRow(dataItem) || isNonEditableRow(dataItem)"
+                        [ngStyle]="isSummaryRow(dataItem) || isNonEditableRow(dataItem) ? {'font-weight': 'bold'} : {}">{{
+                        dataItem.desc }}</span>
+                </ng-template>
+                <ng-template kendoGridFooterTemplate>
+                    Estimated Required Man-Days for the {{this.fy}} IA Plan <br>
+                    <hr>
+                    Effort Gap in Terms of Man-Days to be Co-Sourced
+                </ng-template>
+
+            </kendo-grid-column>
+
+            <!-- <kendo-grid-column field="iad" title="IAD (Days)" width="120">
+                <ng-template kendoGridCellTemplate let-dataItem let-column="column">
+                    <ng-container *ngIf="dataItem.desc !== 'Non-Audit Time'; else emptyCell">
+                        <input *ngIf="!isSummaryRow(dataItem) && isEditable" type="number" [(ngModel)]="dataItem.iad"
+                            [min]="0" (keydown)="preventNegativeInput($event)"
+                            (blur)="onCellClose({dataItem: dataItem, rowIndex: rowIndex, column: column})"
+                            class="k-input k-textbox" style="width: 100%;" />
+                        <span *ngIf="!isEditable || isSummaryRow(dataItem)"
+                            [ngStyle]="isSummaryRow(dataItem) ? {'font-weight': 'bold'} : {}">{{
+                            dataItem.iad }}</span>
+                    </ng-container>
+                    <ng-template #emptyCell>
+                    </ng-template>
+
+                </ng-template>
+            </kendo-grid-column>
+
+            <kendo-grid-column field="ias" title="IAS (Days)" width="120">
+                <ng-template kendoGridCellTemplate let-dataItem let-column="column">
+                    <ng-container *ngIf="dataItem.desc !== 'Non-Audit Time'; else emptyCell">
+                        <input *ngIf="!isSummaryRow(dataItem) && isEditable" type="number" [(ngModel)]="dataItem.ias"
+                            [min]="0" (keydown)="preventNegativeInput($event)"
+                            (blur)="onCellClose({dataItem: dataItem, rowIndex: rowIndex, column: column})"
+                            class="k-input k-textbox" style="width: 100%;" />
+                        <span *ngIf="!isEditable || isSummaryRow(dataItem)"
+                            [ngStyle]="isSummaryRow(dataItem) ? {'font-weight': 'bold'} : {}">{{
+                            dataItem.ias }}</span>
+                    </ng-container>
+                    <ng-template #emptyCell>
+                        <!-- Empty cell or custom styling 
+                    </ng-template>
+
+                </ng-template>
+            </kendo-grid-column> -->
+
+            <!-- Dynamic columns with delete button -->
+            <kendo-grid-column *ngFor="let col of columns" [field]="col.field" [title]="col.title" width="120">
+                <ng-template kendoGridHeaderTemplate>
+                    <div class="flex items-center justify-between">
+                        <span>{{ col.title }}</span> &nbsp;
+                        <button *ngIf="isEditable && col.field !== 'iad' && col.field !== 'ias'" kendoButton
+                            [size]="'none'" [rounded]="'none'" [fillMode]="'outline'" [themeColor]="'base'" class="rm-s"
+                            (click)="removeColumn(col)">-</button>
+                    </div>
+                </ng-template>
+                <ng-template kendoGridCellTemplate let-dataItem let-column="column">
+                    <ng-container *ngIf="dataItem.desc !== 'Non-Audit Time'; else emptyCell">
+                        <input *ngIf="!isSummaryRow(dataItem) && isEditable" type="number"
+                            [(ngModel)]="dataItem[column.field]" [min]="0" (keydown)="preventNegativeInput($event)"
+                            (blur)="onCellClose({dataItem: dataItem, rowIndex: rowIndex, column: column})"
+                            class="k-input k-textbox" style="width: 100%;" />
+                        <span *ngIf="!isEditable || isSummaryRow(dataItem)"
+                            [ngStyle]="isSummaryRow(dataItem) ? {'font-weight': 'bold'} : {}">
+                            {{ dataItem[column.field] }}</span>
+                    </ng-container>
+                    <ng-template #emptyCell>
+                        <!-- Empty cell or custom styling -->
+                    </ng-template>
+
+                </ng-template>
+            </kendo-grid-column>
+
+            <kendo-grid-column title="Total" width="120">
+                <ng-template kendoGridCellTemplate let-dataItem let-column="column">
+                    <ng-container *ngIf="dataItem.desc !== 'Non-Audit Time'; else emptyCell">
+                        <span [ngStyle]="isSummaryRow(dataItem) ? {'font-weight': 'bold'} : {}">
+                            {{ getTotal(dataItem) }}
+                        </span>
+                    </ng-container>
+                    <ng-template #emptyCell>
+                        <!-- Empty cell or custom styling -->
+                    </ng-template>
+
+                </ng-template>
+
+                <ng-template kendoGridFooterTemplate>
+                    {{this.estimatedMandays}} <br>
+                    <hr>
+                    {{this.effortGap}}
+                </ng-template>
+            </kendo-grid-column>
+
+            <kendo-grid-column title="Actions" width="100">
+                <ng-template kendoGridCellTemplate let-dataItem let-column="column">
+                    <ng-container
+                        *ngIf="dataItem.desc !== 'Non-Audit Time' && dataItem.desc !== 'Total Working Days Except Weekends'; else emptyCell">
+                        <button class="bg" *ngIf="isEditable && !isSummaryRow(dataItem)" kendoButton icon="delete"
+                            look="flat" (click)="deleteRow(dataItem)" title="Delete"></button>
+                    </ng-container>
+                    <ng-template #emptyCell>
+                        <!-- Empty cell or custom styling -->
+                    </ng-template>
+                </ng-template>
+            </kendo-grid-column>
+
+
+            <!-- ............................................ -->
+
+            <!--Excel Grid-->
+            <kendo-grid-excel [fetchData]="allData" fileName="Man-Days-In-House-List.xlsx">
+            </kendo-grid-excel>
+            <!--PDF Grid-->
+            <kendo-grid-pdf fileName="Man-Days-In-House-List.pdf" paperSize="A0" [allPages]="true"
+                [repeatHeaders]="true">
+                <ng-template kendoGridPDFTemplate let-pageNum="pageNum" let-totalPages="totalPages">
+                    <div class="page-template-pdf">
+                        <div class="pdf-header-flex">
+                            <div class="pdf-header-flex-one">
+                                <img [src]="headerImageUrl" alt="" width="400" height="150">
+                            </div>
+                            <div class="pdf-header-flex-two">
+                                <h1>{{ 'pdf.title.masteraudit.manDaysInHousebreakup.list' | translate }}</h1>
+                            </div>
+                            <div class="pdf-header-flex-three">
+                                <p>{{ 'pdf.reported.by' | translate }} : {{profileName}}</p>
+                                <p>{{ 'pdf.created.on' | translate }} : {{today | date: 'dd-MM-yyyy
+                                    HH:mm:ss':'UTC+4'}}</p>
+                            </div>
+                        </div>
+                        <div class="header-border-lulu"></div>
+                        <div class="footer-pdf">
+                            <div class="footer-content">{{ 'pdf.bottom.page' | translate }} {{ pageNum }} {{
+                                'pdf.bottom.page.of' | translate }} {{ totalPages }} </div>
+                        </div>
+                    </div>
+                </ng-template>
+                <kendo-grid-pdf-margin top="6cm" left="1cm" right="1cm" bottom="2cm"></kendo-grid-pdf-margin>
+                <kendo-grid-column field="snroValue" title="S.NO." width="80">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <button *ngIf="!isSummaryRow(dataItem) && isEditable && isParentRow(dataItem)"
+                            (click)="addSubRow(dataItem)">+</button>
+                        <span [ngStyle]="isSummaryRow(dataItem) ? {'font-weight': 'bold'} : {}">
+                            {{ dataItem.snroValue }}
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="desc" title="Description" width="300">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <input *ngIf="!isSummaryRow(dataItem) && isEditable" [(ngModel)]="dataItem.desc"
+                            class="k-input k-textbox" style="width: 100%;" />
+                        <span *ngIf="!isEditable || isSummaryRow(dataItem)"
+                            [ngStyle]="isSummaryRow(dataItem) ? {'font-weight': 'bold'} : {}">{{ dataItem.desc }}</span>
+                    </ng-template>
+                    <ng-template kendoGridFooterTemplate>
+                        Estimated Required Man-Days for the {{this.fy}} IA Plan <br>
+                        <hr>
+                        Effort Gap in Terms of Man-Days to be Co-Sourced
+                    </ng-template>
+
+                </kendo-grid-column>
+
+                <kendo-grid-column *ngFor="let col of columns" [field]="col.field" [title]="col.title" width="120">
+                    <ng-template kendoGridHeaderTemplate>
+                        <div class="flex items-center justify-between">
+                            <span>{{ col.title }}</span> &nbsp;
+                            <button *ngIf="isEditable && col.field !== 'iad' && col.field !== 'ias'" kendoButton
+                                [size]="'none'" [rounded]="'none'" [fillMode]="'outline'" [themeColor]="'base'"
+                                class="rm-s" (click)="removeColumn(col)">-</button>
+                        </div>
+                    </ng-template>
+                    <ng-template kendoGridCellTemplate let-dataItem let-column="column">
+                        <ng-container *ngIf="dataItem.desc !== 'Non-Audit Time'; else emptyCell">
+                            <input *ngIf="!isSummaryRow(dataItem) && isEditable" type="number"
+                                [(ngModel)]="dataItem[column.field]" [min]="0" (keydown)="preventNegativeInput($event)"
+                                (blur)="onCellClose({dataItem: dataItem, rowIndex: rowIndex, column: column})"
+                                class="k-input k-textbox" style="width: 100%;" />
+                            <span *ngIf="!isEditable || isSummaryRow(dataItem)"
+                                [ngStyle]="isSummaryRow(dataItem) ? {'font-weight': 'bold'} : {}">
+                                {{ dataItem[column.field] }}</span>
+                        </ng-container>
+                        <ng-template #emptyCell>
+                            <!-- Empty cell or custom styling -->
+                        </ng-template>
+
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column title="Total" width="120">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <span [ngStyle]="isSummaryRow(dataItem) ? {'font-weight': 'bold'} : {}">
+                            {{ getTotal(dataItem) }}
+                        </span>
+                    </ng-template>
+
+                    <ng-template kendoGridFooterTemplate>
+                        {{this.estimatedMandays}} <br>
+                        <hr>
+                        {{this.effortGap}}
+                    </ng-template>
+                </kendo-grid-column>
+            </kendo-grid-pdf>
+        </kendo-grid>
+    </div>
+    <br>
+    <div>
+        <kendo-label text="Remarks" [ngStyle]="{'font-weight': 'bold'}">
+        </kendo-label>
+        <kendo-textarea placeholder="remarks..." [rows]="6" resizable="vertical" *ngIf="isEditable"
+            [(ngModel)]="remarks" style="width: 100%;font-weight: normal"></kendo-textarea>
+        <span *ngIf="!isEditable" [ngStyle]="{'font-weight': 'normal'}">
+            <br>
+            {{remarks }}
+        </span>
+    </div>
+</div>
+
+<kendo-dialog *ngIf="showAddColumnDialog" (close)="onAddColumnDialogClose()">
+    <kendo-dialog-titlebar>
+        Add New Column
+    </kendo-dialog-titlebar>
+
+    <div class="p-4">
+        <label for="columnName">Enter column name:</label>&nbsp;
+        <input id="columnName" class="k-textbox" [(ngModel)]="newColumnName" placeholder="e.g. IAD" />
+    </div>
+
+    <kendo-dialog-actions>
+        <button kendoButton (click)="onAddColumnDialogClose()">Cancel</button>
+        <button kendoButton [primary]="true" (click)="confirmAddColumn()">Add</button>
+    </kendo-dialog-actions>
+</kendo-dialog>

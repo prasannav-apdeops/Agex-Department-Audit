@@ -1,0 +1,40 @@
+<div>
+    <div style="float: left;">
+        <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+            <span class="page-header">Create Bulk Users</span>
+        </kendo-splitter-pane>
+    </div>
+    <div class="show-buttons-large">
+        <button class="ct-btn" kendoButton [primary]="false" (click)="clearFiles(upload)">
+            Cancel
+        </button>
+        <button class="ct-btn" kendoButton [primary]="true" (click)="createUsers(upload)">
+            Create
+        </button>
+    </div>
+</div>
+
+<kendo-card class="create-bulk-user-card">
+    <P>Upload Excel</P>
+    <kendo-upload   #upload [saveUrl]="uploadSaveUrl"
+                    [removeUrl]="uploadRemoveUrl"
+                    [saveField]="'file'"
+                    [withCredentials]="false"
+                    [autoUpload]="false"
+                    [multiple]="false"
+                    (select)="onSelectEvent($event)" 
+                    (upload)="onUploadEvent($event)"
+                    (remove)="onRemoveEvent($event, upload)"
+                    (success)="successEventHandler($event)"
+                    (error)="errorEventHandler($event)">
+    </kendo-upload>
+
+    <div class="show-buttons-small">
+        <button class="ct-btn" kendoButton [primary]="false" (click)="clearFiles(upload)">
+            Cancel
+        </button>
+        <button class="ct-btn" kendoButton [primary]="true" (click)="createUsers(upload)">
+            Create
+        </button>
+    </div>
+</kendo-card>

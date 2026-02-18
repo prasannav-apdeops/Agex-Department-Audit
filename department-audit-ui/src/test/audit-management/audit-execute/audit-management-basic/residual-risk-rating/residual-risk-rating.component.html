@@ -1,0 +1,99 @@
+<kendo-grid class="kendo-grid-table grid-x fieldWork" [data]="view" [pageable]="true"
+    [pageSize]="5" [resizable]="true">
+    <ng-template kendoGridToolbarTemplate>
+
+        <div class="legend">
+            <div class="legend-item">
+                Average Control Rating
+            </div>
+
+            <div class="legend-item">
+                <span class="dot completed"
+                [ngClass]="rr_rating=='No Major Concern'?'major_con':rr_rating=='Periodic Monitoring'?'per_mon':rr_rating=='Continuous Review'?'con_rew':'act_mgmt'"
+                 *ngIf="avg_ctrl_rating!=''">{{this.avg_ctrl_rating}}</span>
+            </div>
+            <div class="legend-item">
+                <span class="dot rejected"></span> Residual Risk Rating
+            </div>
+            <div class="legend-item">
+                <span class="dot submitted"
+                 [ngClass]="rr_rating=='No Major Concern'?'major_con':rr_rating=='Periodic Monitoring'?'per_mon':rr_rating=='Continuous Review'?'con_rew':'act_mgmt'"
+                  *ngIf="rr_rating!=''">{{this.rr_rating}}</span>
+            </div>
+            <div class="legend-item" *ngIf="!this.roleChecker && !this.roleApprover">
+                <button kendoButton [primary]="true" class="ft-right" (click)="onCalc()">Calculate</button>
+                
+
+            </div>
+            <div class="legend-item" *ngIf="!this.roleChecker && !this.roleApprover">
+                
+                <button kendoButton [primary]="true" *ngIf="avg_ctrl_rating!='' && rr_rating!='' " class="ft-right" (click)="onSave()">Save</button>
+
+            </div>
+        </div>
+</ng-template>
+        <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.Sno' | translate }}" width="40"
+            [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                {{rowIndex+1}}
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.ctrlid' | translate }}"
+            [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+                {{dataItem.cadUniqueId}}
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.ctrldesc' | translate }}"
+            [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem"
+                let-formGroup="formGroup">
+                {{dataItem.controlDesc}}
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.fnflabel' | translate }}"
+            [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem"
+                let-formGroup="formGroup">
+                {{dataItem.classification}}
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.ntrctrl' | translate }}"
+            [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem"
+                let-formGroup="formGroup">
+                {{dataItem.natureOfControl}}
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.ctrltype' | translate }}"
+            [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem"
+                let-formGroup="formGroup">
+                {{dataItem.controlType}}
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.ctrlfreq' | translate }}"
+            [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem"
+                let-formGroup="formGroup">
+                {{dataItem.frequency}}
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.irating' | translate }}"
+            [includeInChooser]="false" width="200">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem"
+                let-formGroup="formGroup">
+                
+                <kendo-dropdownlist class="dropdownclass" [data]="riskTypes" [textField]="'text'" [valueField]="'value'"
+                [readonly]="readonly"
+                    [valuePrimitive]="true" [(ngModel)]="dataItem.individualControlRating"
+                    (valueChange)="resetVal($event)"
+                    ></kendo-dropdownlist>
+            </ng-template>
+        </kendo-grid-column>
+</kendo-grid>
+
+       <div *ngIf="this.residualRisk && this.residualRisk['id']">
+    <kendo-label text="History:-"></kendo-label>
+<grc-audit-history [id]="this.residualRisk['id']" [tab]="'rr'"></grc-audit-history>
+</div>

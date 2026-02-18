@@ -1,0 +1,187 @@
+.page-wrapper{
+    border-radius: 3px;
+    border: solid 1px #ebebeb;
+    background-color: #ffffff;
+    padding: 22px 26px 24px 27px;
+}
+
+.floating-btn{
+    float: right;
+}
+
+.title {
+    font-size: 15px;
+    color: rgba(0, 0, 0, 0.87);
+    
+}
+.inner-title{
+    margin-top: 30px;
+    margin-bottom: 30px;
+}
+
+.controls{
+    margin-bottom: 15px;
+}
+
+.grid-container{
+    margin-top: 35px;
+}
+
+.btn-container{
+    margin-top: 5px;
+}
+
+.cancel-btn{
+    margin-right: 16px;
+}
+
+.tabs-container{
+    margin-top: 20px;
+}
+
+
+
+.hyper-link{
+    color:#2d73f5;
+    font-style: italic;
+    font-size: 12px;
+    text-decoration: none;
+}
+
+.left-arrow{
+    margin-bottom: 2px;
+}
+:host ::ng-deep .k-splitter-flex .k-splitbar {
+    visibility: hidden;
+}
+
+.ews-field-label{
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.ews-field-value{
+    color: rgba(0, 0, 0, 0.87);
+}
+.basic-details-splitter {
+    border-style: none;
+    background-color: transparent;
+    margin-top:15px;
+}
+
+.card-seperator{
+    margin-top: 30px;
+    margin-bottom: 30px;
+}
+
+.user-creation-header{
+    background-color: #f6f6f6 !important;
+    border-style: none;
+    margin-bottom: 10px;
+}
+
+.page-header {
+    font-size: 14px;
+    color:black;
+    font-weight: bold;
+}
+
+.create-user-card{
+    width: 100% !important;
+    padding: 20px 20px;
+}
+.ct-btn{
+    margin-right: 16px;
+    margin-bottom: 10px;
+}
+
+.divider{   
+    display: inline-block;
+    width: 25%;
+    vertical-align: top;
+}
+.main-divider{
+    margin-bottom: 25px;
+}
+
+.show-buttons-small{
+    display: none;
+}
+.show-buttons-large{
+    display: block;
+    float: right;
+}
+.textareaSizing{
+    width: 250px;
+}
+.field, .field-label{
+    display: block;
+}
+.field{
+    width: 66%;
+}
+.alert-msg{
+    color: red;
+    margin-top: 25px;
+}
+::ng-deep .k-upload .k-actions{
+    display: none !important;
+  }
+ 
+@media screen and (max-width: 770px) {
+    .create-user-card{
+        width: 100% !important;
+        padding: 20px 20px;
+    }
+    .divider{
+        display: block;
+        margin-bottom: 15px;
+    }
+    .main-divider{
+        display: block;
+    }
+    .show-buttons-small{
+        display: block;
+        margin-top: 16px;
+    }
+    .show-buttons-large{
+        display: none;        
+    }
+  }
+
+  @media screen and (max-width: 420px) {
+    .create-user-card{
+        width: 90% !important;
+        padding: 20px 20px;
+    }
+    .divider{
+        display: block;
+        margin-bottom: 15px;
+    }
+    .main-divider{
+        display: block;
+    }
+    .show-buttons-small{
+        display: block;
+    }
+    .show-buttons-large{
+        display: none;
+    }
+    .textareaSizing{
+        width: 150px !important;
+    }
+  }
+
+::ng-deep .k-splitter{
+    border-style: none;
+}
+
+.grid-header{
+    margin-bottom: 20px;
+}
+.file-download-link{
+    cursor:pointer;
+    color:blue;
+    text-decoration:underline;
+    width: 320px;
+}

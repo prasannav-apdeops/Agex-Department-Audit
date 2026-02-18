@@ -1,0 +1,183 @@
+.main-container{
+   background-color: #094e92;
+   overflow: hidden;
+   height: 48px;
+ }
+ .image-content{  
+   width: 40%;
+   float: left;
+ }
+ .menu-content{
+  display: inline;
+  text-align: end;
+  width: 60%;
+  float: right;
+ }
+ .items{
+   display: inline-block;
+   margin:10px 10px 10px 10px;
+ }
+ .fntClr{
+  color: white;
+  cursor: pointer;
+}
+ .email-icon, .notification-icon{
+  color: #ffffff;
+}
+.settings-icon{
+      border: none;
+      background: transparent;
+      color:#ffff;
+  }
+  .settings-menu{
+        width: 140px;
+        background-color: #1976d2;
+        color: #ffffff;
+    }
+    .wrapper {
+      width: 100%;
+      background: #ffffff;
+      margin-left: auto;
+      margin-right: auto;
+      padding-top: 10px;
+      padding-bottom: 10px
+    }    
+    .menu {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      justify-content: flex-start;
+      align-items: flex-start;
+    }        
+    .menu li {
+      text-align: center;
+      flex-grow: 1;
+      position: relative;
+      //border-right: 1px #000 solid;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: normal;  
+   }
+   .menu .title{
+    font-style: italic;
+   }
+   .bottom{
+    border-bottom: 2px solid steelblue;
+    padding-bottom: 5px;
+  }
+    .menu li:last-child {
+      border-right: none;
+    }
+    .fntClr{
+      color: white;
+      cursor: pointer;
+    }
+ @media screen and (max-width: 602px) {
+  .ews-logo {
+    width: 230px;
+    height: 36px;
+  }
+  .items{
+    display: inline-block;
+    margin:5px 5px 5px 5px;
+  }
+  .main-container{
+    background-color: #1976d2;
+    overflow: hidden;
+    height: 36px;
+  }
+}
+@media screen and (max-width: 420px) {
+  .ews-logo {
+    width: 230px;
+    height: 36px;
+  }
+  .items{
+    display: inline-block;
+    margin:5px 5px 5px 5px;
+  }
+  .main-container{
+    background-color: #1976d2;
+    overflow: hidden;
+    height: 36px;
+  }
+  .userProfile{
+    display: none;
+  }
+}
+@media screen and (max-width: 384px) {
+  .ews-logo {
+    width: 200px;
+    height: 36px;
+  }
+ .k-menu> .k-link .k-menu-link{
+      padding:6px 1px;
+    }
+}
+@media screen and (max-width: 360px) {
+  .ews-logo {
+    width: 190px;
+    height: 36px;
+  }
+ .k-menu> .k-link .k-menu-link{
+      padding:6px 1px;
+    }
+}
+
+@media screen and (max-width: 330px) {
+  .ews-logo {
+    width: 150px;
+    height: 36px;
+  }
+ .k-menu> .k-link .k-menu-link{
+      padding:6px 1px;
+    }
+}
+
+:host ::ng-deep .k-splitbar {
+    border-style: none;
+    background-color: transparent;
+}
+
+::ng-deep .main-header .k-menu-link{
+  padding-top:4px !important
+}
+
+.email-btn,.notification-btn{
+    color: #ffff;
+    background:transparent;
+    border-style: none;
+    padding-top: 0px;
+}
+
+
+ ::ng-deep .profile-menu{
+     /* width: 140px; */
+     background-color: #1976d2;
+     color: #ffffff;
+ }
+
+ :host ::ng-deep .profile-menu-btn{
+     border: none;
+     background: transparent;
+     color:#ffff;
+     padding-top: 2px !important;
+  } 
+
+  .down-arrow{
+     padding-left:10px;
+     font-size: 12px;
+  }
+
+  ::ng-deep .main-container .k-menu-expand-arrow {
+    color: #ffff;
+    font-size: 12px;
+  }
+
+  .settings-header{
+    display: flex;
+    position: absolute;
+    top: 10px;
+    right: 11rem;
+  }

@@ -1,0 +1,106 @@
+<!--chart title and export button-->
+<div class="row" *ngIf="from=='single'">
+
+    <!-- <span class="chart-title">{{chartDatas?.title}}</span> 
+    <div class="col-md-6"></div>
+    <div class="col-md-6">
+
+
+
+         <kendo-dropdownbutton class="export"
+                                [data]="exportOptions" 
+                                (itemClick)="exportChart($event,chartDatas?.title)"
+                                [popupSettings]="{align: 'right',popupClass:'export-chart-menu'}"
+                                [buttonClass]="'export-chart-menu'">
+                <span>Export</span>
+                <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+            </kendo-dropdownbutton> -->
+    <!-- <kendo-dropdownbutton class="ct-btn " [data]="exportOptions" (itemClick)="exportChart($event,chartDatas?.title)"
+            [popupSettings]="{align: 'right',popupClass:'export-chart-menu'}" [buttonClass]="'export-chart-menu-btn'">
+            <span>Download</span>
+            <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+        </kendo-dropdownbutton> 
+
+    </div> -->
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <kendo-chart #chart class="ews-chart" (seriesClick)="onSeriesClick($event)"
+            (render)="attachSurfaceHandlers($event)">
+            <ng-template kendoChartDonutCenterTemplate>
+                {{centerVal}}
+            </ng-template>
+            <kendo-chart-area>
+            </kendo-chart-area>
+            <kendo-chart-title [text]="chartDatas?.title">
+            </kendo-chart-title>
+
+
+            <kendo-chart-value-axis>
+                <kendo-chart-value-axis-item [title]="{ text: chartDatas?.valueAxisTitle }">
+                    <kendo-chart-value-axis-item-labels rotation="auto" [format]="'n0'">
+                    </kendo-chart-value-axis-item-labels>
+                </kendo-chart-value-axis-item>
+            </kendo-chart-value-axis>
+
+            <kendo-chart-category-axis>
+                <kendo-chart-category-axis-item [title]="{ text: chartDatas?.categoryAxisTitle }"
+                    [categories]="chartDatas?.categories"><!--removed labels="false"-->
+                    <kendo-chart-category-axis-item-labels [content]="labelContent" [visual]='visual' rotation="auto">
+                    </kendo-chart-category-axis-item-labels>
+                </kendo-chart-category-axis-item>
+            </kendo-chart-category-axis>
+
+            <kendo-chart-legend [visible]="false" position="bottom" orientation="horizontal"
+                [spacing]="20"></kendo-chart-legend>
+            <kendo-chart-tooltip *ngIf="chartType != 'pie'" format="{0}"></kendo-chart-tooltip>
+            <kendo-chart-tooltip *ngIf="chartType == 'pie'">
+                <ng-template kendoChartSeriesTooltipTemplate let-dataItem="dataItem">
+                    {{ dataItem.value }}
+                </ng-template>
+            </kendo-chart-tooltip>
+            <kendo-chart-series *ngIf="chartType!='donut' && chartType!='pie'">
+                <kendo-chart-series-item *ngFor="let item of chartDatas?.seriesData;let i = index" [gap]="2"
+                    [type]="chartType|lowercase" [data]="item.data" [name]="item.name" [color]="checkColor">
+                    <kendo-chart-series-item-labels position="outsideEnd" color="#000" [content]="labelContent">
+                    </kendo-chart-series-item-labels>
+                </kendo-chart-series-item>
+            </kendo-chart-series>
+            <kendo-chart-series *ngIf="chartType=='donut' || chartType=='pie'" (seriesClick)="onSeriesClick($event)">
+                <kendo-chart-series-item [highlight]="seriesHighlight" [type]="chartType"
+                    [data]="chartDatas?.seriesData" categoryField="field" field="value" [visual]="visualHandler"
+                    [colorField]="'colorString'" [border]="borderSettings">
+                    <kendo-chart-series-item-labels position="outsideEnd" color="#000" [content]="labelContent">
+                    </kendo-chart-series-item-labels>
+                </kendo-chart-series-item>
+            </kendo-chart-series>
+        </kendo-chart>
+    </div>
+</div>
+<ng-template #popupTemplate>
+    <div class="chart-popup k-tooltip">
+    </div>
+</ng-template>
+
+<!-- <kendo-chart style="height: 600px;" *ngIf="chartType=='donut'" (seriesClick)="onSeriesClick($event)">
+    <ng-template kendoChartDonutCenterTemplate>
+      <h6>{{centerVal}}</h6>
+    </ng-template>
+    <kendo-chart-series>
+        <kendo-chart-series-item
+        type="donut"
+        [data]="chartDatas?.seriesData"
+        categoryField="field"
+        field="value"
+        [visual]="visualHandler"
+      >
+            <kendo-chart-series-item-labels
+            position="outsideEnd"
+            color="#000"
+            [content]="labelContent"
+          >
+          </kendo-chart-series-item-labels>
+        </kendo-chart-series-item>
+    </kendo-chart-series>
+    <kendo-chart-legend [visible]="false"></kendo-chart-legend>
+  </kendo-chart> -->

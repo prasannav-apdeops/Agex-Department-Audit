@@ -1,0 +1,80 @@
+
+.create-user-card {
+    width: 100% !important;
+    padding: 20px 20px;
+    margin-top: 10px;
+}
+
+.page-header {
+    font-size: 14px;
+    color: black;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+.show-buttons-large {
+    display: block;
+    float: right;
+}
+
+.divider{   
+    display: inline-block;
+    width: 24%;
+    vertical-align: top;
+}
+.divider-two-column{   
+    display: inline-block;
+    width: 48%;
+    vertical-align: top;
+}
+
+.card-seperator{
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
+.show-buttons-large{
+    display: block;
+    float: right;
+}
+.ct-btn{
+    margin-right: 16px;
+    margin-bottom: 10px;
+}
+.field, .field-label{
+    display: block;
+}
+
+.width-80per kendo-dropdownlist ,kendo-textarea{
+    width: 85%;
+    margin-top: 5px;
+}
+.export-dropdown{
+    margin-left: 10px;
+}
+
+::ng-deep .k-grid .k-grid-content td {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  @media screen and (max-width: 770px) {
+    .k-grid {
+      width: 650px;
+      overflow-x: hidden;
+    }
+  }
+  
+  @media screen and (max-width: 420px) {
+    .k-grid {
+      width: 320px;
+      overflow-x: hidden;
+    }
+  }
+
+  :host ::ng-deep .export-grid-menu-btn {
+    background-color: #1976d2;
+    color: #ffffff;
+    border: none;
+    background: #1976d2;
+  }

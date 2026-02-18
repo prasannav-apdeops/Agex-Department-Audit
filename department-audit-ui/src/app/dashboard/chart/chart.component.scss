@@ -1,0 +1,43 @@
+.export-chart{
+    float: right;
+}
+.export{
+    float: right;
+}
+
+.ct-btn{
+    float: right;
+}
+::ng-deep .export-chart-menu-btn {
+    background-color: #1976d2;
+    color: #ffffff;
+    border: none;
+    background: #1976d2;
+}
+
+.ews-chart{
+    /* //height: 250px; */
+}
+
+.chart-title {
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.87);
+    font-weight: 500;
+}
+
+/* ::ng-deep .k-item .k-state-focused{
+    box-shadow: none;
+} */
+
+.chart-type {
+    margin-right: 20px;
+}
+
+.chart-dropdwn{
+    float: right;
+}
+
+.chart-popup {
+    width: max-content;
+    max-width: 300px;
+}

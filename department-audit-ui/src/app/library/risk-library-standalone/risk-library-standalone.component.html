@@ -1,0 +1,193 @@
+<kendo-card class="create-user-card">
+    <div class="header-container">
+        <div [ngStyle]="{'margin-bottom': viewPage? '15px' : '0px' }">
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header">{{title | translate}}</span>
+            </kendo-splitter-pane>
+        </div>
+        <div class="show-buttons-large" *ngIf="!viewPage">
+            <button class="ct-btn" kendoButton [primary]="false" (click)="cancel()">
+                {{ 'master.common.cancel' | translate }}
+            </button>
+            <button *ngIf="!editable && hasWriteAccess" class="ct-btn" kendoButton [primary]="true" [disabled]="btnDisable"
+                (click)="createRisk()">
+                {{ 'itrisk.management.common.create' | translate }}
+            </button>
+            <button *ngIf="editable && hasWriteAccess" class="ct-btn" kendoButton [primary]="true" [disabled]="btnDisable"
+                (click)="updateRisk()">
+                {{ 'itrisk.management.common.update' | translate }}
+            </button>
+        </div>
+    </div>
+
+    <div [formGroup]="riskCreationForm">
+        <button *ngIf="viewPage && hasWriteAccess" class="ct-btn" kendoButton [icon]="'edit'" (click)="editRisk()"
+            style="margin-left: auto;">{{ 'itrisk.management.common.edit' | translate }}</button>
+        <button *ngIf="viewPage" class="ct-btn" kendoButton [icon]="'arrow-left'" (click)="viewGrid()"
+            style="margin-left: auto;">{{ 'itrisk.management.common.back' | translate }}</button>
+        <div class="main-divider">
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.monitoring.financialyear' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{risk.financialYear}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage"
+                    text="{{ 'itrisk.management.risk.monitoring.financialyear' | translate }}"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist *ngIf="!viewPage" [data]="financialYearList" [textField]="'financialYear'"
+                    formControlName="financialYear" [valueField]="'financialYear'"
+                    [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'master.financialPeriod' | translate }}</div>
+                    <div class="ews-field-value">{{risk.financialPeriod}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'master.financialPeriod' | translate }}"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist *ngIf="!viewPage" [data]="financialPeriodList" [textField]="'financialPeriod'"
+                    formControlName="financialPeriod" [valueField]="'financialPeriod'"
+                    [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'policy.management.common.organization' | translate }}</div>
+                    <div class="ews-field-value">{{risk.organization}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'policy.management.common.organization' | translate }}"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist *ngIf="!viewPage" [data]="organizationList" [textField]="'organizationName'"
+                    formControlName="organization" [valueField]="'organizationName'"
+                    [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.register.department' | translate }}</div>
+                    <div class="ews-field-value">{{risk.department}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'itrisk.management.register.department' | translate }}"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist *ngIf="!viewPage" [data]="departmentList" [textField]="'departmentName'"
+                    formControlName="department" [valueField]="'departmentName'"
+                    [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+        </div>
+
+        <div class="main-divider">
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.register.riskowner' | translate }}</div>
+                    <div class="ews-field-value">{{risk.riskOwner}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'itrisk.management.register.riskowner' | translate }}"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist *ngIf="!viewPage" [data]="riskOwnerList" [textField]="'riskOwner'"
+                    formControlName="riskOwner" [valueField]="'riskOwner'" [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.library.riskcategory' | translate }}</div>
+                    <div class="ews-field-value">{{risk.riskCategory}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'itrisk.management.risk.library.riskcategory' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist *ngIf="!viewPage" [data]="riskCategoryList" (valueChange)="categoryList($event)"
+                    [textField]="'riskCategory'" formControlName="riskCategory" [valueField]="'riskCategory'"
+                    [valuePrimitive]="true"></kendo-dropdownlist>
+                <kendo-formerror>
+                    <div
+                        *ngIf="riskCreationForm.controls.riskCategory.touched && riskCreationForm.controls.riskCategory.errors?.required">
+                        {{ 'itrisk.management.risk.library.riskcategoryisrequired' | translate }}</div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{'master.risk.sub.category' | translate }}</div>
+                    <div class="ews-field-value">{{risk.riskSubCategory}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{'master.risk.sub.category' | translate }}"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist *ngIf="!viewPage" [data]="riskSubCategoryList" [textField]="'riskSubCategory'"
+                    formControlName="riskSubCategory" [valueField]="'riskSubCategory'"
+                    [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.library.source' | translate }}</div>
+                    <div class="ews-field-value">{{risk.source}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'itrisk.management.risk.library.source' | translate }}"
+                    class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="source" />
+            </div>
+
+        </div>
+
+
+        <div class="main-divider">
+            <div class="divider-two-column">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'it.risk.control.assessment.risk.opp.description' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{risk.riskDesc}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage"
+                    text="{{ 'it.risk.control.assessment.risk.opp.description' | translate }}"
+                    class="field-label"></kendo-label>
+                <textarea *ngIf="!viewPage" kendoTextArea formControlName="riskDesc"
+                    class="textareaSizingNormal"></textarea>
+            </div>
+
+            <div class="divider-two-column">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.common.reason' | translate }}</div>
+                    <div class="ews-field-value">{{risk.reason}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'itrisk.management.common.reason' | translate }}"
+                    class="field-label"></kendo-label>
+                <textarea *ngIf="!viewPage" kendoTextArea formControlName="reason"
+                    class="textareaSizingNormal"></textarea>
+            </div>
+
+
+
+        </div>
+        <div class="main-divider">
+            <div class="divider">
+                <span *ngIf="!editable">
+                    <div class="divider">
+                        <div *ngIf="viewPage">
+                            <div class="ews-field-label">{{ 'itrisk.management.risk.library.riskID' | translate }}</div>
+                            <div class="ews-field-value">{{risk.riskUniqueId}}</div>
+                        </div>
+                    </div>
+                </span>
+            </div>
+        </div>
+
+        <div *ngIf="!viewPage" class="show-buttons-small">
+
+            <button class="ct-btn" kendoButton [primary]="false" (click)="cancel()" style="margin-right: 16px;">
+                {{ 'itrisk.management.common.cancel' | translate }}
+            </button>
+            <button *ngIf="!editable && hasWriteAccess" class="ct-btn" kendoButton [primary]="true"
+                (click)="createRisk()" style="margin-right: 16px;">
+                {{ 'itrisk.management.common.create' | translate }}
+            </button>
+            <button *ngIf="editable && hasWriteAccess" class="ct-btn" kendoButton [primary]="true"
+                (click)="updateRisk()" style="margin-right: 16px;">
+                {{ 'itrisk.management.common.save' | translate }}
+            </button>
+        </div>
+
+
+    </div>
+
+</kendo-card>

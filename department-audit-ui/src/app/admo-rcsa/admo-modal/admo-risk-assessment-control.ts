@@ -1,0 +1,37 @@
+export class AdmoRiskAssessmentCreateDetails {
+    activeFlag: string;
+    aeRiskAssessmentId: number;
+    aeRiskSaveFlag: string;
+    aeRiskSubmitFlag: string;
+    aeRiskUniqueId: string;
+    approver: string;
+    auditableEntity: string;
+    auditableEntityString: string;
+    auditableEntityUniqueId: string;
+    businessOwner: string;
+    createdAt: string;
+    createdBy: string;
+    createdDate: string;
+    deleteFlag: string;
+    financialYear: string;
+    iaManager: string;
+    modifiedAt: string;
+    modifiedBy: string;
+    modifiedDate: string;
+    reason: string;
+    status: string;
+    poInherentSubmitFlag: string;
+    poResidualSubmitFlag: string;
+    iaInherentSubmitFlag: string;
+    iaResidualSubmitFlag: string;
+    finalApproverSubmitFlag: string;
+    finalApproverSubmitButtonFlag: string;
+    iaResidualSubmitButtonFlag: string;
+    poResidualSubmitButtonFlag: string;
+    iaInherentSubmitButtonFlag: string;
+    poInherentSubmitButtonFlag: string;
+    totalAverageInherent:string;
+    totalAverageInherentRating:string;
+    totalAverageResidual:string;
+    totalAverageResidualRating:string;
+}

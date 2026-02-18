@@ -1,0 +1,70 @@
+<kendo-card class="full-width-card" style="margin-top: 10px;">
+    <div>
+        <div style="float: left;">
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <div class="page-header">
+                    <p class="m-0 fg-1">{{'admo.detailed.audit.sumary.title'| translate}} </p>
+                    <button kendoButton iconClass="k-icon k-i-arrow-left" class="k-primary" (click)="redirect()">
+                        <!-- *ngIf="hasWriteAccess" -->
+                        Back
+                    </button>
+                </div>
+                <!-- {{gridData | json}} -->
+                <kendo-grid [kendoGridBinding]="gridData" class="kendo-grid-table">
+                    <kendo-grid-column field="aeid" title="{{ 'admo.master.management.audit.AEid' | translate }}"
+                        width="150"></kendo-grid-column>
+                    <kendo-grid-column field="auditableString"
+                        title="{{ 'admo.detailed.audit.scope.auditableentity' | translate }}"
+                        width="150"></kendo-grid-column>
+                    <kendo-grid-column field="residualRiskRating"
+                        title="{{ 'admo.detailed.audit.scope.residualriskrating' | translate }}" width="150">
+                        <!-- <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem>
+                        <span *ngIf="dataItem.residualRiskRating=='Active Management'" class="am">{{dataItem.residualRiskRating}}</span>
+                        <span *ngIf="dataItem.residualRiskRating=='Continuous Review'" class="cr">{{dataItem.residualRiskRating}}</span>
+                    </ng-template> -->
+                    </kendo-grid-column>
+                    <kendo-grid-column field="manDays" title="{{ 'admo.detailed.audit.scope.mandays' | translate }}"
+                        width="150"></kendo-grid-column>
+
+                </kendo-grid>
+            </kendo-splitter-pane>
+        </div>
+
+    </div>
+</kendo-card>
+
+<kendo-card class="full-width-card" style="margin-top: 10px;">
+    <div>
+
+        <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+            <div class="page-header">
+                <p class="m-0 fg-1">{{'admo.detailed.audit.sumary.create'| translate}} </p>
+                <button kendoButton iconClass="k-icon k-i-save" class="k-primary" [disabled]="disSave" (click)="save()">
+                    <!-- *ngIf="hasWriteAccess" -->
+                    Save
+                </button>
+
+            </div>
+            <div class="container c-w-200">
+                <div class="col left">
+                    <kendo-label>
+                        {{'admo.detailed.audit.sumary.label.keyRisk' | translate}}
+                    </kendo-label>
+                    <kendo-textarea kendoTextArea [rows]="10" [(ngModel)]="keyRisk" class="delete-popup-content">
+                    </kendo-textarea>
+                </div>
+                <div class="col right">
+                    <kendo-label>
+                        {{'admo.detailed.audit.sumary.label.pre' | translate}}
+                    </kendo-label>
+                    <kendo-textarea kendoTextArea [rows]="10" [(ngModel)]="preliminaryAuditScope"
+                        class="delete-popup-content">
+                    </kendo-textarea>
+                </div>
+            </div>
+        </kendo-splitter-pane>
+
+
+
+    </div>
+</kendo-card>

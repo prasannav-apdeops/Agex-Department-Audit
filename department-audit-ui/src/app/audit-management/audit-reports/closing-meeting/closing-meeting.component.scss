@@ -1,0 +1,90 @@
+.user-details {
+  font-size: 15px;
+  color: rgba(0, 0, 0, 0.87);
+  //float: left;
+}
+
+.ct-btn {
+  float: right;
+  margin-bottom: 10px;
+}
+
+.ft-right{
+  float: right;
+}
+
+.divider{
+    display: inline-grid;
+    width: 20%;
+    margin-right: 20px;
+}
+
+.divider-2{
+    display: inline-grid;
+    width: 30%;
+    margin-right: 20px;
+}
+
+.m-0{
+    margin: 0px;
+}
+
+.divider-3{
+    display: inline-grid;
+    width: 42%;
+    margin-right: 20px;
+}
+
+.divider-4{
+    display: inline-grid;
+    width: 43%;
+    margin-right: 20px;
+}
+
+.div-5 {
+    display: inline-grid;
+    width: 45%;
+    margin-left: 55px;
+}
+
+.div-6 {
+    display: inline-grid;
+    width: 65%;
+}
+
+.full {
+  width: 65%;
+}
+
+.top {
+  margin-top: 20px;
+  margin-bottom: 30px;
+}
+
+.nm-box {
+    height: 30px;
+    width: 100%;
+}
+
+.readonly-text {
+  padding: 0px 0px 0px 5px;
+  background-color: #f9f9f9;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  min-height: 30px;
+  max-height: 120px;
+  display: inline-grid;
+  align-items: center;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-y: auto; /* Scroll Settings */
+}
+
+::ng-deep .scrol-txt textarea {
+    word-break: break-word;
+    overflow-y: auto;
+}
+
+.k-dialog-wrapper {
+  position: absolute !important;
+}

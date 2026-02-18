@@ -1,0 +1,385 @@
+<kendo-card class="create-user-card">
+
+    <div style="float: right;">
+        <button class="ct-btn" kendoButton [primary]="true" (click)="saveRisk()" [icon]="'plus'" [disabled]="btnDisable"
+            *ngIf="hasWriteAccess">
+            Map KRI
+        </button>
+    </div>
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+
+            <kendo-grid [kendoGridBinding]="gridData" class="kendo-grid-table" [resizable]="true" [loading]="loading"
+                [pageable]="true" [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="true"
+                [sortable]="true" [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                #grid="kendoGrid" [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}"
+                [selectable]="selectableSettings" [kendoGridSelectBy]="rowSelectionKey" [selectedKeys]="rowSelection"
+                (selectedKeysChange)="onSelectedKeysChange($event)">
+
+                <kendo-grid-checkbox-column [width]="50" [columnMenu]="false"></kendo-grid-checkbox-column>
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="90"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <!-- <kendo-grid-column field="itriskUniqueId" title="{{ 'it.risk.control.risk.id' | translate }}"
+                    width="200">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <a class="link-style">
+                            {{ dataItem.itriskUniqueId }}
+                        </a>
+                    </ng-template>
+                </kendo-grid-column> -->
+                <kendo-grid-column field="itriskUniqueId" title="{{ 'it.risk.control.risk.id' | translate }}"
+                    width="200">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <a class="link-style" (click)="cellClickHandler(dataItem)">
+                            {{ dataItem.itriskUniqueId }}
+                        </a>
+                    </ng-template>
+                </kendo-grid-column>
+
+
+                <kendo-grid-column field="financialYear"
+                    title="{{ 'itrisk.management.risk.monitoring.financialyear' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="financialPeriod" title="{{ 'master.financialPeriod' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="organization"
+                    title="{{ 'itrisk.management.risk.register.assessment.organisation' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="department" title="{{ 'itrisk.management.register.department' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskOwner" title="{{ 'itrisk.management.register.riskowner' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskCategory"
+                    title="{{ 'itrisk.management.risk.library.riskcategory' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskSubCategory" title="{{ 'master.risk.sub.category' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskItem" title="{{ 'itrisk.management.itrisk.riskItem' | translate }}"
+                    width="180"></kendo-grid-column>
+                <kendo-grid-column field="riskOpportunityDesc"
+                    title="{{ 'it.risk.control.assessment.risk.opp.description' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="inherentRating"
+                    title="{{ 'itrisk.management.itrisk.inherent.rating' | translate }}" width="160">
+                    <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                        <span [class.greenText]="dataItem.inherentRating=='Low'"
+                            [class.yellowText]="dataItem.inherentRating=='Medium'"
+                            [class.amberText]="dataItem.inherentRating=='Medium High'"
+                            [class.redText]="dataItem.inherentRating=='High'">{{dataItem.inherentRating}}
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="residualRating"
+                    title="{{ 'itrisk.management.itrisk.residual.rating' | translate }}" width="160">
+                    <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                        <span [class.greenText]="dataItem.residualRating=='Low'"
+                            [class.yellowText]="dataItem.residualRating=='Medium'"
+                            [class.amberText]="dataItem.residualRating=='Medium High'"
+                            [class.redText]="dataItem.residualRating=='High'">{{dataItem.residualRating}}
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+
+            </kendo-grid>
+        </div>
+    </div>
+</kendo-card>
+<kendo-dialog title="{{ 'itrisk.assessment.details' | translate }}" [width]="930" [minWidth]="250"
+    (close)="cancelControlPopup()" *ngIf="isRiskAssessmentDetails"
+    style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+    <div>
+        <h3 class="header-text"> {{ 'it.risk.quantification' | translate }} </h3>
+        <div class="main-divider">
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.liklyhood' | translate }} </div>
+                    <div class="ews-field-value">{{riskQuantification?.likelihoodScore}}</div>
+                </div>
+            </div>
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.impact' | translate }} </div>
+                    <div class="ews-field-value">{{riskQuantification?.impactScore}}</div>
+                </div>
+            </div>
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.inherantRiskScore' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{riskQuantification?.riskScore}}</div>
+                </div>
+            </div>
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.inherantRiskRating' | translate
+                        }}</div>
+                    <div class="ews-field-value">
+                        <span [class.greenText]="riskQuantification?.inherentRiskLevel=='Low'"
+                            [class.yellowText]="riskQuantification?.inherentRiskLevel=='Medium'"
+                            [class.amberText]="riskQuantification?.inherentRiskLevel=='Medium High'"
+                            [class.redText]="riskQuantification?.inherentRiskLevel=='High'">
+                            {{riskQuantification?.inherentRiskLevel}}
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Second Row -->
+        <div class="main-divider">
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.inherantRiskClass' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{riskQuantification?.inherentRiskClass}}</div>
+                </div>
+            </div>
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.RiskAppetite' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{riskQuantification?.riskAppetite}}</div>
+                </div>
+            </div>
+
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.consequences' | translate }}
+                    </div>
+                    <div class="ews-field-value" style="width:90% !important">{{riskQuantification?.riskConsiquences}}
+                    </div>
+                </div>
+            </div>
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.owner' | translate }}</div>
+                    <div class="ews-field-value">{{riskQuantification?.riskOwner}}</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div>
+        <h3 class="header-text"> {{ 'itrisk.management.risk.register.it.risk.analysis.classification' | translate }}
+        </h3>
+        <div class="main-divider">
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.classification.risk.mitigation' |
+                        translate}}
+                    </div>
+                    <div class="ews-field-value">{{analysisClassificationDetails?.riskMitigation}} </div>
+                </div>
+
+            </div>
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.classification.risk.control.effective'
+                        |translate }}
+                    </div>
+                    <div class="ews-field-value">{{analysisClassificationDetails?.riskControlEffectiveness}} </div>
+                </div>
+
+            </div>
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.register.residualriskrating' | translate }}
+                    </div>
+                    <div class="ews-field-value">
+                        <span [class.greenText]="analysisClassificationDetails?.residualRiskRating=='Low'"
+                            [class.yellowText]="analysisClassificationDetails?.residualRiskRating=='Medium'"
+                            [class.amberText]="analysisClassificationDetails?.residualRiskRating=='Medium High'"
+                            [class.redText]="analysisClassificationDetails?.residualRiskRating=='High'">
+                            {{analysisClassificationDetails?.residualRiskRating}}
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.ResidualRiskClass' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{analysisClassificationDetails?.residualRiskClass}}</div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="main-divider mt-20">
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{
+                        'itrisk.management.risk.classification.risk.control.response.residual' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{analysisClassificationDetails?.responseToResidualRisk}} </div>
+                </div>
+
+            </div>
+
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{
+                        'itrisk.management.risk.classification.risk.control.deadline.implementation' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{analysisClassificationDetails?.deadlineForImplementation |
+                        date:'dd-MM-yyyy' }}</div>
+                </div>
+            </div>
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{
+                        'itrisk.management.risk.classification.risk.control.additional.control' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{analysisClassificationDetails?.additonalControlRequired}}</div>
+                </div>
+            </div>
+        </div>
+        <div>
+            <div class="table-content" *ngIf="isShowActionPlan">
+                <div class="ctrlHeading">
+                    {{ 'itrisk.control.testing' | translate }}
+                </div>
+                <ng-template #template let-anchor>
+                    <span>{{ anchor.nativeElement.innerText }}</span>
+                </ng-template>
+                <div>
+                    <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+                        (mouseover)="showTooltip($event)" tooltipWidth="400">
+                        <kendo-grid [resizable]="true" [pageSize]="pageSize" [reorderable]="true"
+                            [data]="gridDataReduce" [ngStyle]="{'max-width':maxGridWidth}">
+
+                            <kendo-grid-column field="controlId"
+                                title="{{ 'itrisk.management.common.controlID' | translate }}" width="150">
+                            </kendo-grid-column>
+                            <kendo-grid-column field="mitigationControl"
+                                title="{{ 'itrisk.management.risk.classification.Current.contrl' | translate }}"
+                                width="250">
+                            </kendo-grid-column>
+                            <kendo-grid-column field="partiesResponsible"
+                                title="{{ 'itrisk.management.risk.register.it.risk.parties' | translate }}" width="150">
+                            </kendo-grid-column>
+                            <kendo-grid-column field="remarks"
+                                title="{{ 'itrisk.management.common.remarks' | translate }}" width="150">
+                            </kendo-grid-column>
+                        </kendo-grid>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div>
+        <h3 class="header-text"> {{ 'it.risk.control.assessment.risk.containment.status' | translate }} </h3>
+        <div class="main-divider">
+            <div class="divider-two-column">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.contingency' | translate }}
+                    </div>
+                    <div class="ews-field-value width-90">{{riskContainmentStatus?.contingencyPlan}} </div>
+                </div>
+            </div>
+
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{
+                        'itrisk.management.risk.status.DeadlineforImplementingContingencyPlans' | translate }}
+                    </div>
+                    <div class="ews-field-value width-90">{{riskContainmentStatus?.contingencyPlansDeadline}} </div>
+                </div>
+            </div>
+
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.status.StatusOftheContingencyPlan' |
+                        translate }}
+                    </div>
+                    <div class="ews-field-value width-90">{{riskContainmentStatus?.contingencyPlanStatus}} </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Second Row -->
+        <div class="main-divider">
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.riskStatus' | translate }}
+                    </div>
+                    <div class="ews-field-value"> {{riskContainmentStatus?.riskStatus}}</div>
+                </div>
+            </div>
+
+            <div class="divider" *ngIf="isClosed">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.assessmentFrequency' |
+                        translate}} </div>
+                    <div class="ews-field-value"> {{riskContainmentStatus?.assessmentFrequency}}</div>
+                </div>
+            </div>
+
+            <div class="divider" *ngIf="isClosed">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.assessmentcomplatedOn' |
+                        translate }}</div>
+                    <div class="ews-field-value"> {{riskContainmentStatus?.assessmentCompletedOn}}</div>
+                </div>
+            </div>
+
+            <div class="divider" *ngIf="isClosed">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.nextassessment' | translate }}
+                    </div>
+                    <div class="ews-field-value"> {{riskContainmentStatus?.nextAssessment}}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-divider">
+            <div class="divider-two-column">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.remarks' | translate }}
+                    </div>
+                    <div class="ews-field-value width-90"> {{riskContainmentStatus?.remarks}}</div>
+                </div>
+            </div>
+
+            <div class="divider-two-column">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.attachment' | translate }}
+                    </div>
+                    <div class="ews-field-value"></div>
+                </div>
+
+                <div class="divider" Style="width:49% !important;" *ngIf="showFileDiv">
+                    <table id="fileDetails">
+                        <tr>
+                            <th>{{ 'itrisk.management.common.filename' | translate }}</th>
+                            <th style="padding:0px 30px;">{{ 'itrisk.management.common.action' | translate }}</th>
+                        </tr>
+                        <tr *ngFor="let file of uploadedFiles; let lastIndex = last;">
+                            <td class="file-download-link">{{file.docName}}</td>
+                            <td>
+                                <button kendoButton *ngIf="hasWriteAccess"
+                                    class="border-radius-50 eye-background m-l-10px" (click)="downloadFile(file)"
+                                    [icon]="'download'"></button>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="submit-btn">
+        <button kendoButton (click)="cancelControlPopup()">
+            {{ 'itrisk.management.common.cancel' | translate }}</button>
+    </div>
+</kendo-dialog>

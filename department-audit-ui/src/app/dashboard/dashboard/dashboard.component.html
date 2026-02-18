@@ -1,0 +1,623 @@
+<!--Charts container-->
+<div class="chart-row">
+        <div class="chart-container-residual">
+                <div>
+                        <span class="chart-title">Inherent Risk Heat Map</span>
+                        <span class="chart-dropdwn">
+                                <span class="chart-type">
+                                        <button kendoButton rounded="full" style="margin-left: auto;"
+                                                (click)="viewAllInherantRisk()">Get All Count</button>
+                                </span>
+                                <span class="chart-type">
+                                        <button kendoButton [disabled]="!isInherent" rounded="full"
+                                                style="margin-left: auto;"
+                                                (click)="viewAllInherantRiskList('inherent')">Get All List</button>
+                                </span>
+                                <span class="export-chart">
+                                        <kendo-dropdownbutton [disabled]="!isInherent" class="export"
+                                                [data]="exportInherentOptions" (itemClick)="downloadImage('Inherent')"
+                                                [popupSettings]="{align: 'right',popupClass:'export-chart-menu'}"
+                                                [buttonClass]="'export-chart-menu'">
+                                                <span>{{ 'pm.policy.charts.export' | translate }}</span>
+                                                <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+                                        </kendo-dropdownbutton>
+                                </span>
+                        </span>
+                </div>
+                <div class="main-divider m-t-10px" [formGroup]="createForm">
+                        <div class="divider-residual">
+                                <kendo-label text="{{'admo.risk.assessment.finalcial.year'|translate}} *"
+                                        class="admo-field-label"></kendo-label>
+                                <kendo-dropdownlist [data]="financialYearList" (valueChange)="riskTypeRest()"
+                                        [textField]="'financialYear'" formControlName="financialYear"
+                                        [valueField]="'financialYear'" [valuePrimitive]="true"
+                                        [disabled]="disableDropDown"></kendo-dropdownlist>
+                        </div>
+                        <div class="divider-residual">
+                                <kendo-label text="{{'admo.master.management.auditable.entity'|translate}} *"
+                                        class="admo-field-label"></kendo-label>
+                                <kendo-dropdownlist [data]="auditableEntityDetails" (valueChange)="riskTypeRest()"
+                                        [textField]="'auditableEntity'" [valueField]="'auditableEntity'"
+                                        formControlName="auditableEntity" [valuePrimitive]="true"
+                                        [disabled]="disableDropDown">
+                                </kendo-dropdownlist>
+                        </div>
+
+                        <div class="divider-residual">
+                                <kendo-label text="{{'admo.risk.classification'|translate}} *"
+                                        class="admo-field-label"></kendo-label>
+                                <kendo-dropdownlist [data]="riskClassificationList"
+                                        [textField]="'riskClassificationName'" [valueField]="'riskClassificationName'"
+                                        (valueChange)="riskTypeRest()" formControlName="riskClassification"
+                                        [valuePrimitive]="true" [disabled]="disableDropDown">
+                                </kendo-dropdownlist>
+                        </div>
+
+                        <div class="divider-residual">
+                                <kendo-label text="{{'admo.master.management.Risk.category'|translate}} *"
+                                        class="admo-field-label"></kendo-label>
+                                <kendo-dropdownlist [data]="riskTypeList" [textField]="'riskCategoryName'"
+                                        [valueField]="'riskCategoryName'" (valueChange)="statusValueChange()"
+                                        formControlName="riskType" [valuePrimitive]="true" [disabled]="disableDropDown">
+                                </kendo-dropdownlist>
+                        </div>
+
+                        <div class="divider m-t-10px">
+                                <button kendoButton (click)="getListWithFilter()" [disabled]="!showLink">Get
+                                        List</button>
+                                <button kendoButton style="margin-left: 10px;" [primary]="true"
+                                        (click)="clearDisabled('Inherent')">Clear</button>
+                        </div>
+                        <!-- <div>test command</div> -->
+                </div>
+                <div id="imagesave" *ngIf="isInherent" class="dashboard-container-middle">
+                        <div class="left-text">Likelihood -></div>
+                        <div #inherentMap class="row">
+                                <div class="col3 font-weight-bold">Almost Certain</div>
+                                <div class="col2 cursor-pointer" (click)="redirectInherentMap(5,1)">
+                                        <a>{{inherentListAdmo[4]?.series[4]?.value}}</a>
+                                </div>
+                                <div class="col-orange cursor-pointer" (click)="redirectInherentMap(5,2)">
+                                        <a>{{inherentListAdmo[3]?.series[4]?.value}}</a>
+                                </div>
+                                <div class="col-red cursor-pointer" (click)="redirectInherentMap(5,3)">
+                                        <a>{{inherentListAdmo[2]?.series[4]?.value}}</a>
+                                </div>
+                                <div class="col-red cursor-pointer" (click)="redirectInherentMap(5,4)">
+                                        <a>{{inherentListAdmo[1]?.series[4]?.value}}</a>
+                                </div>
+                                <div class="col-red cursor-pointer" (click)="redirectInherentMap(5,5)">
+                                        <a>{{inherentListAdmo[0]?.series[4]?.value}}</a>
+                                </div>
+
+                                <div class="col3 font-weight-bold">Likely</div>
+                                <div class="col1 cursor-pointer" (click)="redirectInherentMap(4,1)">
+                                        <a>{{inherentListAdmo[4]?.series[3]?.value}}</a>
+                                </div>
+                                <div class="col2 cursor-pointer" (click)="redirectInherentMap(4,2)">
+                                        <a>{{inherentListAdmo[3]?.series[3]?.value}}</a>
+                                </div>
+                                <div class="col-orange cursor-pointer" (click)="redirectInherentMap(4,3)">
+                                        <a>{{inherentListAdmo[2]?.series[3]?.value}}</a>
+                                </div>
+                                <div class="col-red cursor-pointer" (click)="redirectInherentMap(4,4)">
+                                        <a>{{inherentListAdmo[1]?.series[3]?.value}}</a>
+                                </div>
+                                <div class="col-red cursor-pointer" (click)="redirectInherentMap(4,5)">
+                                        <a>{{inherentListAdmo[0]?.series[3]?.value}}</a>
+                                </div>
+
+                                <div class="col3 font-weight-bold">Possible</div>
+                                <div class="col1 cursor-pointer" (click)="redirectInherentMap(3,1)">
+                                        <a>{{inherentListAdmo[4]?.series[2]?.value}}</a>
+                                </div>
+                                <div class="col1 cursor-pointer" (click)="redirectInherentMap(3,2)">
+                                        <a>{{inherentListAdmo[3]?.series[2]?.value}}</a>
+                                </div>
+                                <div class="col2 cursor-pointer" (click)="redirectInherentMap(3,3)">
+                                        <a>{{inherentListAdmo[2]?.series[2]?.value}}</a>
+                                </div>
+                                <div class="col-orange cursor-pointer" (click)="redirectInherentMap(3,4)">
+                                        <a>{{inherentListAdmo[1]?.series[2]?.value}}</a>
+                                </div>
+                                <div class="col-red cursor-pointer" (click)="redirectInherentMap(3,5)">
+                                        <a>{{inherentListAdmo[0]?.series[2]?.value}}</a>
+                                </div>
+
+                                <div class="col3 font-weight-bold">Unlikely</div>
+                                <div class="col1 cursor-pointer" (click)="redirectInherentMap(2,1)">
+                                        <a>{{inherentListAdmo[4]?.series[1]?.value}}</a>
+                                </div>
+                                <div class="col1 cursor-pointer" (click)="redirectInherentMap(2,2)">
+                                        <a>{{inherentListAdmo[3]?.series[1]?.value}}</a>
+                                </div>
+                                <div class="col1 cursor-pointer" (click)="redirectInherentMap(2,3)">
+                                        <a>{{inherentListAdmo[2]?.series[1]?.value}}</a>
+                                </div>
+                                <div class="col2 cursor-pointer" (click)="redirectInherentMap(2,4)">
+                                        <a>{{inherentListAdmo[1]?.series[1]?.value}}</a>
+                                </div>
+                                <div class="col-orange cursor-pointer" (click)="redirectInherentMap(2,5)">
+                                        <a>{{inherentListAdmo[0]?.series[1]?.value}}</a>
+                                </div>
+
+                                <div class="col3 font-weight-bold">Rare</div>
+                                <div class="col1 cursor-pointer" (click)="redirectInherentMap(1,1)">
+                                        <a>{{inherentListAdmo[4]?.series[0]?.value}}</a>
+                                </div>
+                                <div class="col1 cursor-pointer" (click)="redirectInherentMap(1,2)">
+                                        <a>{{inherentListAdmo[3]?.series[0]?.value}}</a>
+                                </div>
+                                <div class="col1 cursor-pointer" (click)="redirectInherentMap(1,3)">
+                                        <a>{{inherentListAdmo[2]?.series[0]?.value}}</a>
+                                </div>
+                                <div class="col1 cursor-pointer" (click)="redirectInherentMap(1,4)">
+                                        <a>{{inherentListAdmo[1]?.series[0]?.value}}</a>
+                                </div>
+                                <div class="col2 cursor-pointer" (click)="redirectInherentMap(1,5)">
+                                        <a>{{inherentListAdmo[0]?.series[0]?.value}}</a>
+                                </div>
+
+                                <div class="col3"></div>
+                                <div class="col3 font-weight-bold">Insignificant</div>
+                                <div class="col3 font-weight-bold">Minor</div>
+                                <div class="col3 font-weight-bold">Moderate</div>
+                                <div class="col3 font-weight-bold">Significant</div>
+                                <div class="col3 font-weight-bold">Catastrophic</div>
+                        </div>
+                        <div class="bottom-text">Impact -></div>
+                </div>
+
+        </div>
+        <div class="chart-container-residual">
+                <div>
+                        <span class="chart-title">Residual Risk Management Dashboard</span>
+                        <span class="chart-dropdwn">
+                                <span class="chart-type">
+                                        <button kendoButton rounded="full" style="margin-left: auto;"
+                                                (click)="viewAllResidualRisk()">Get All Count</button>
+                                </span>
+                                <span class="chart-type">
+                                        <button kendoButton [disabled]="!isInherent" rounded="full"
+                                                style="margin-left: auto;"
+                                                (click)="viewAllInherantRiskList('residual')">Get All List</button>
+                                </span>
+                                <span class="export-chart">
+                                        <kendo-dropdownbutton [disabled]="!isInherent" class="export"
+                                                [data]="exportInherentOptions" (itemClick)="downloadImage('Residual')"
+                                                [popupSettings]="{align: 'right',popupClass:'export-chart-menu'}"
+                                                [buttonClass]="'export-chart-menu'">
+                                                <span>{{ 'pm.policy.charts.export' | translate }}</span>
+                                                <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+                                        </kendo-dropdownbutton>
+                                </span>
+                        </span>
+                </div>
+                <div class="main-divider m-t-10px" [formGroup]="residualForm">
+                        <div class="divider-residual">
+                                <kendo-label text="{{'admo.risk.assessment.finalcial.year'|translate}} *"
+                                        class="admo-field-label"></kendo-label>
+                                <kendo-dropdownlist [data]="financialYearList" (valueChange)="residualRiskReset()"
+                                        [textField]="'financialYear'" formControlName="financialYear"
+                                        [valueField]="'financialYear'" [valuePrimitive]="true"
+                                        [disabled]="disableDropDownResidual"></kendo-dropdownlist>
+                        </div>
+                        <div class="divider-residual">
+                                <kendo-label text="{{'admo.master.management.auditable.entity'|translate}} *"
+                                        class="admo-field-label"></kendo-label>
+                                <kendo-dropdownlist [data]="auditableEntityDetails" (valueChange)="residualRiskReset()"
+                                        [textField]="'auditableEntity'" [valueField]="'auditableEntity'"
+                                        formControlName="auditableEntity" [valuePrimitive]="true"
+                                        [disabled]="disableDropDownResidual">
+                                </kendo-dropdownlist>
+                        </div>
+                        <div class="divider-residual">
+                                <kendo-label text="{{'admo.risk.classification'|translate}} *"
+                                        class="admo-field-label"></kendo-label>
+                                <kendo-dropdownlist [data]="riskClassificationList"
+                                        [textField]="'riskClassificationName'" [valueField]="'riskClassificationName'"
+                                        (valueChange)="residualRiskReset()" formControlName="riskClassification"
+                                        [valuePrimitive]="true" [disabled]="disableDropDownResidual">
+                                </kendo-dropdownlist>
+                        </div>
+                        
+                        <div class="divider-residual">
+                                <kendo-label text="{{'admo.master.management.Risk.category'|translate}} *"
+                                        class="admo-field-label"></kendo-label>
+                                <kendo-dropdownlist [data]="riskTypeList" [textField]="'riskCategoryName'"
+                                        [valueField]="'riskCategoryName'" (valueChange)="statusValueChangeResidual()"
+                                        formControlName="riskType" [valuePrimitive]="true"
+                                        [disabled]="disableDropDownResidual">
+                                </kendo-dropdownlist>
+                        </div>
+                        <div class="divider m-t-10px">
+                                <button kendoButton [disabled]="!residualLink" (click)="getListWithFilterResidual()">Get
+                                        List</button>
+                                <button kendoButton style="margin-left: 10px;" [primary]="true"
+                                        (click)="clearDisabled('Residual')">Clear</button>
+                        </div>
+                        <!-- <div>test command</div> -->
+                </div>
+
+                <div *ngIf="isResidual">
+                        <div class="dashboard-container">
+                                <div class="matrix-grid" #residualMap>
+                                        <!-- Y-Axis Title -->
+                                        <div class="y-axis-title">
+                                                Inherent Risk Rating ->
+                                        </div>
+
+                                        <!-- Y-Axis Group Labels -->
+                                        <div class="y-group" style="grid-row: 5 / span 1; grid-column: 2;">Extreme</div>
+                                        <div class="y-group" style="grid-row: 7 / span 1; grid-column: 2;">Significant
+                                        </div>
+                                        <div class="y-group" style="grid-row: 8 / span 1; grid-column: 2;">Moderate
+                                        </div>
+                                        <div class="y-group" style="grid-row: 11 / span 1; grid-column: 2;">Low</div>
+
+                                        <!-- Y-Axis Numbers and Data Cells -->
+                                        <!-- Row 10 -->
+                                        <div class="y-num" style="grid-row: 4; grid-column: 3;">10</div>
+                                        <div class="cell orange cursor-pointer" style="grid-row: 4; grid-column: 4;"
+                                                (click)="redirectResidualMap(10,1)">
+                                                {{residualListAdmo[9]?.series[9]?.value}}</div>
+                                        <div class="cell orange cursor-pointer" style="grid-row: 4; grid-column: 5;"
+                                                (click)="redirectResidualMap(10,2)">
+                                                {{residualListAdmo[8]?.series[9]?.value}}</div>
+                                        <div class="cell orange cursor-pointer" style="grid-row: 4; grid-column: 6;"
+                                                (click)="redirectResidualMap(10,3)">
+                                                {{residualListAdmo[7]?.series[9]?.value}}</div>
+                                        <div class="cell orange cursor-pointer" style="grid-row: 4; grid-column: 7;"
+                                                (click)="redirectResidualMap(10,4)">
+                                                {{residualListAdmo[6]?.series[9]?.value}}</div>
+                                        <div class="cell red cursor-pointer" style="grid-row: 4; grid-column: 8;"
+                                                (click)="redirectResidualMap(10,5)">
+                                                {{residualListAdmo[5]?.series[9]?.value}}</div>
+                                        <div class="cell red cursor-pointer" style="grid-row: 4; grid-column: 9;"
+                                                (click)="redirectResidualMap(10,6)">
+                                                {{residualListAdmo[4]?.series[9]?.value}}</div>
+                                        <div class="cell red cursor-pointer" style="grid-row: 4; grid-column: 10;"
+                                                (click)="redirectResidualMap(10,7)">
+                                                {{residualListAdmo[3]?.series[9]?.value}}</div>
+                                        <div class="cell red cursor-pointer" style="grid-row: 4; grid-column: 11;"
+                                                (click)="redirectResidualMap(10,8)">
+                                                {{residualListAdmo[2]?.series[9]?.value}}</div>
+                                        <div class="cell red cursor-pointer" style="grid-row: 4; grid-column: 12;"
+                                                (click)="redirectResidualMap(10,9)">
+                                                {{residualListAdmo[1]?.series[9]?.value}}</div>
+                                        <div class="cell red cursor-pointer" style="grid-row: 4; grid-column: 13;"
+                                                (click)="redirectResidualMap(10,10)">
+                                                {{residualListAdmo[0]?.series[9]?.value}}</div>
+
+
+                                        <!-- Row 9 -->
+                                        <div class="y-num" style="grid-row: 5; grid-column: 3;">9</div>
+                                        <div class="cell orange cursor-pointer" style="grid-row: 5; grid-column: 4;"
+                                                (click)="redirectResidualMap(9,1)">
+                                                {{residualListAdmo[9]?.series[8]?.value}}</div>
+                                        <div class="cell orange cursor-pointer" (click)="redirectResidualMap(9,2)"
+                                                style="grid-row: 5; grid-column: 5;">
+                                                {{residualListAdmo[8]?.series[8]?.value}}</div>
+                                        <div class="cell orange cursor-pointer" (click)="redirectResidualMap(9,3)"
+                                                style="grid-row: 5; grid-column: 6;">
+                                                {{residualListAdmo[7]?.series[8]?.value}}</div>
+                                        <div class="cell orange cursor-pointer" (click)="redirectResidualMap(9,4)"
+                                                style="grid-row: 5; grid-column: 7;">
+                                                {{residualListAdmo[6]?.series[8]?.value}}</div>
+                                        <div class="cell red cursor-pointer" (click)="redirectResidualMap(9,5)"
+                                                style="grid-row: 5; grid-column: 8;">
+                                                {{residualListAdmo[5]?.series[8]?.value}}</div>
+                                        <div class="cell red cursor-pointer" (click)="redirectResidualMap(9,6)"
+                                                style="grid-row: 5; grid-column: 9;">
+                                                {{residualListAdmo[4]?.series[8]?.value}}</div>
+                                        <div class="cell red cursor-pointer" (click)="redirectResidualMap(9,7)"
+                                                style="grid-row: 5; grid-column: 10;">
+                                                {{residualListAdmo[3]?.series[8]?.value}}</div>
+                                        <div class="cell red cursor-pointer" (click)="redirectResidualMap(9,8)"
+                                                style="grid-row: 5; grid-column: 11;">
+                                                {{residualListAdmo[2]?.series[8]?.value}}</div>
+                                        <div class="cell red cursor-pointer" (click)="redirectResidualMap(9,9)"
+                                                style="grid-row: 5; grid-column: 12;">
+                                                {{residualListAdmo[1]?.series[8]?.value}}</div>
+                                        <div class="cell red cursor-pointer" (click)="redirectResidualMap(9,10)"
+                                                style="grid-row: 5; grid-column: 13;">
+                                                {{residualListAdmo[0]?.series[8]?.value}}</div>
+
+                                        <!-- Row 8 -->
+                                        <div class="y-num" style="grid-row: 6; grid-column: 3;">8</div>
+                                        <div class="cell orange cursor-pointer" (click)="redirectResidualMap(8,1)"
+                                                style="grid-row: 6; grid-column: 4;">
+                                                {{residualListAdmo[9]?.series[7]?.value}}</div>
+                                        <div class="cell orange cursor-pointer" (click)="redirectResidualMap(8,2)"
+                                                style="grid-row: 6; grid-column: 5;">
+                                                {{residualListAdmo[8]?.series[7]?.value}}</div>
+                                        <div class="cell orange cursor-pointer" (click)="redirectResidualMap(8,3)"
+                                                style="grid-row: 6; grid-column: 6;">
+                                                {{residualListAdmo[7]?.series[7]?.value}}</div>
+                                        <div class="cell orange cursor-pointer" (click)="redirectResidualMap(8,4)"
+                                                style="grid-row: 6; grid-column: 7;">
+                                                {{residualListAdmo[6]?.series[7]?.value}}</div>
+                                        <div class="cell red cursor-pointer" (click)="redirectResidualMap(8,5)"
+                                                style="grid-row: 6; grid-column: 8;">
+                                                {{residualListAdmo[5]?.series[7]?.value}}</div>
+                                        <div class="cell red cursor-pointer" (click)="redirectResidualMap(8,6)"
+                                                style="grid-row: 6; grid-column: 9;">
+                                                {{residualListAdmo[4]?.series[7]?.value}}</div>
+                                        <div class="cell red cursor-pointer" (click)="redirectResidualMap(8,7)"
+                                                style="grid-row: 6; grid-column: 10;">
+                                                {{residualListAdmo[3]?.series[7]?.value}}</div>
+                                        <div class="cell red cursor-pointer" (click)="redirectResidualMap(8,8)"
+                                                style="grid-row: 6; grid-column: 11;">
+                                                {{residualListAdmo[2]?.series[7]?.value}}</div>
+                                        <div class="cell red cursor-pointer" (click)="redirectResidualMap(8,9)"
+                                                style="grid-row: 6; grid-column: 12;">
+                                                {{residualListAdmo[1]?.series[7]?.value}}</div>
+                                        <div class="cell red cursor-pointer" (click)="redirectResidualMap(8,10)"
+                                                style="grid-row: 6; grid-column: 13;">
+                                                {{residualListAdmo[0]?.series[7]?.value}}</div>
+
+                                        <!-- Row 7 -->
+                                        <div class="y-num" style="grid-row: 7; grid-column: 3;">7</div>
+                                        <div class="cell orange cursor-pointer" (click)="redirectResidualMap(7,1)"
+                                                style="grid-row: 7; grid-column:4;">
+                                                {{residualListAdmo[9]?.series[6]?.value}}</div>
+                                        <div class="cell orange cursor-pointer" (click)="redirectResidualMap(7,2)"
+                                                style="grid-row: 7; grid-column: 5;">
+                                                {{residualListAdmo[8]?.series[6]?.value}}</div>
+                                        <div class="cell orange cursor-pointer" (click)="redirectResidualMap(7,3)"
+                                                style="grid-row: 7; grid-column: 6;">
+                                                {{residualListAdmo[7]?.series[6]?.value}}</div>
+                                        <div class="cell orange cursor-pointer" (click)="redirectResidualMap(7,4)"
+                                                style="grid-row: 7; grid-column: 7;">
+                                                {{residualListAdmo[6]?.series[6]?.value}}</div>
+                                        <div class="cell red cursor-pointer" (click)="redirectResidualMap(7,5)"
+                                                style="grid-row: 7; grid-column: 8;">
+                                                {{residualListAdmo[5]?.series[6]?.value}}</div>
+                                        <div class="cell red cursor-pointer" (click)="redirectResidualMap(7,6)"
+                                                style="grid-row: 7; grid-column: 9;">
+                                                {{residualListAdmo[4]?.series[6]?.value}}</div>
+                                        <div class="cell red cursor-pointer" (click)="redirectResidualMap(7,7)"
+                                                style="grid-row: 7; grid-column: 10;">
+                                                {{residualListAdmo[3]?.series[6]?.value}}</div>
+                                        <div class="cell red cursor-pointer" (click)="redirectResidualMap(7,8)"
+                                                style="grid-row: 7; grid-column: 11;">
+                                                {{residualListAdmo[2]?.series[6]?.value}}</div>
+                                        <div class="cell red cursor-pointer" (click)="redirectResidualMap(7,9)"
+                                                style="grid-row: 7; grid-column: 12;">
+                                                {{residualListAdmo[1]?.series[6]?.value}}</div>
+                                        <div class="cell red cursor-pointer" (click)="redirectResidualMap(7,10)"
+                                                style="grid-row: 7; grid-column: 13;">
+                                                {{residualListAdmo[0]?.series[6]?.value}}</div>
+
+                                        <!-- Row 6 -->
+                                        <div class="y-num" style="grid-row: 8; grid-column: 3;">6</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(6,1)"
+                                                style="grid-row: 8; grid-column: 4;">
+                                                {{residualListAdmo[9]?.series[5]?.value}}</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(6,2)"
+                                                style="grid-row: 8; grid-column: 5;">
+                                                {{residualListAdmo[8]?.series[5]?.value}}</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(6,3)"
+                                                style="grid-row: 8; grid-column: 6;">
+                                                {{residualListAdmo[7]?.series[5]?.value}}</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(6,4)"
+                                                style="grid-row: 8; grid-column: 7;">
+                                                {{residualListAdmo[6]?.series[5]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(6,5)"
+                                                style="grid-row: 8; grid-column: 8;">
+                                                {{residualListAdmo[5]?.series[5]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(6,6)"
+                                                style="grid-row: 8; grid-column: 9;">
+                                                {{residualListAdmo[4]?.series[5]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(6,7)"
+                                                style="grid-row: 8; grid-column: 10;">
+                                                {{residualListAdmo[3]?.series[5]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(6,8)"
+                                                style="grid-row: 8; grid-column: 11;">
+                                                {{residualListAdmo[2]?.series[5]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(6,9)"
+                                                style="grid-row: 8; grid-column: 12;">
+                                                {{residualListAdmo[1]?.series[5]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(6,10)"
+                                                style="grid-row: 8; grid-column: 13;">
+                                                {{residualListAdmo[0]?.series[5]?.value}}</div>
+                                        <!-- Row 5 -->
+                                        <div class="y-num" style="grid-row: 9; grid-column: 3;">5</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(5,1)"
+                                                style="grid-row: 9; grid-column: 4;">
+                                                {{residualListAdmo[9]?.series[4]?.value}}</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(5,2)"
+                                                style="grid-row: 9; grid-column: 5;">
+                                                {{residualListAdmo[8]?.series[4]?.value}}</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(5,3)"
+                                                style="grid-row: 9; grid-column: 6;">
+                                                {{residualListAdmo[7]?.series[4]?.value}}</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(5,4)"
+                                                style="grid-row: 9; grid-column: 7;">
+                                                {{residualListAdmo[6]?.series[4]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(5,5)"
+                                                style="grid-row: 9; grid-column: 8;">
+                                                {{residualListAdmo[5]?.series[4]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(5,6)"
+                                                style="grid-row: 9; grid-column: 9;">
+                                                {{residualListAdmo[4]?.series[4]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(5,7)"
+                                                style="grid-row: 9; grid-column: 10;">
+                                                {{residualListAdmo[3]?.series[4]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(5,8)"
+                                                style="grid-row: 9; grid-column: 11;">
+                                                {{residualListAdmo[2]?.series[4]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(5,9)"
+                                                style="grid-row: 9; grid-column: 12;">
+                                                {{residualListAdmo[1]?.series[4]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(5,10)"
+                                                style="grid-row: 9; grid-column: 13;">
+                                                {{residualListAdmo[0]?.series[4]?.value}}</div>
+                                        <!-- Row 4 -->
+                                        <div class="y-num" style="grid-row: 10; grid-column: 3;">4</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(4,1)"
+                                                style="grid-row: 10; grid-column: 4;">
+                                                {{residualListAdmo[9]?.series[3]?.value}}</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(4,2)"
+                                                style="grid-row: 10; grid-column: 5;">
+                                                {{residualListAdmo[8]?.series[3]?.value}}</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(4,3)"
+                                                style="grid-row: 10; grid-column: 6;">
+                                                {{residualListAdmo[7]?.series[3]?.value}}</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(4,4)"
+                                                style="grid-row: 10; grid-column: 7;">
+                                                {{residualListAdmo[6]?.series[3]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(4,5)"
+                                                style="grid-row: 10; grid-column: 8;">
+                                                {{residualListAdmo[5]?.series[3]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(4,6)"
+                                                style="grid-row: 10; grid-column: 9;">
+                                                {{residualListAdmo[4]?.series[3]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(4,7)"
+                                                style="grid-row: 10; grid-column: 10;">
+                                                {{residualListAdmo[3]?.series[3]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(4,8)"
+                                                style="grid-row: 10; grid-column: 11;">
+                                                {{residualListAdmo[2]?.series[3]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(4,9)"
+                                                style="grid-row: 10; grid-column: 12;">
+                                                {{residualListAdmo[1]?.series[3]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(4,10)"
+                                                style="grid-row: 10; grid-column:13;">
+                                                {{residualListAdmo[0]?.series[3]?.value}}</div>
+                                        <!-- Row 3 -->
+                                        <div class="y-num" style="grid-row: 11; grid-column: 3;">3</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(3,1)"
+                                                style="grid-row: 11; grid-column: 4;">
+                                                {{residualListAdmo[9]?.series[2]?.value}}</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(3,2)"
+                                                style="grid-row: 11; grid-column: 5;">
+                                                {{residualListAdmo[8]?.series[2]?.value}}</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(3,3)"
+                                                style="grid-row: 11; grid-column: 6;">
+                                                {{residualListAdmo[7]?.series[2]?.value}}</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(3,4)"
+                                                style="grid-row: 11; grid-column: 7;">
+                                                {{residualListAdmo[6]?.series[2]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(3,5)"
+                                                style="grid-row: 11; grid-column: 8;">
+                                                {{residualListAdmo[5]?.series[2]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(3,6)"
+                                                style="grid-row: 11; grid-column: 9;">
+                                                {{residualListAdmo[4]?.series[2]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(3,7)"
+                                                style="grid-row: 11; grid-column: 10;">
+                                                {{residualListAdmo[3]?.series[2]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(3,8)"
+                                                style="grid-row: 11; grid-column: 11;">
+                                                {{residualListAdmo[2]?.series[2]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(3,9)"
+                                                style="grid-row: 11; grid-column: 12;">
+                                                {{residualListAdmo[1]?.series[2]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(3,10)"
+                                                style="grid-row: 11; grid-column: 13;">
+                                                {{residualListAdmo[0]?.series[2]?.value}}</div>
+                                        <!-- Row 2 -->
+                                        <div class="y-num" style="grid-row: 12; grid-column: 3;">2</div>
+
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(2,1)"
+                                                style="grid-row: 12; grid-column: 4;">
+                                                {{residualListAdmo[9]?.series[1]?.value}}</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(2,2)"
+                                                style="grid-row: 12; grid-column: 5;">
+                                                {{residualListAdmo[8]?.series[1]?.value}}</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(2,3)"
+                                                style="grid-row: 12; grid-column: 6;">
+                                                {{residualListAdmo[7]?.series[1]?.value}}</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(2,4)"
+                                                style="grid-row: 12; grid-column: 7;">
+                                                {{residualListAdmo[6]?.series[1]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(2,5)"
+                                                style="grid-row: 12; grid-column: 8;">
+                                                {{residualListAdmo[5]?.series[1]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(2,6)"
+                                                style="grid-row: 12; grid-column: 9;">
+                                                {{residualListAdmo[4]?.series[1]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(2,7)"
+                                                style="grid-row: 12; grid-column: 10;">
+                                                {{residualListAdmo[3]?.series[1]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(2,8)"
+                                                style="grid-row: 12; grid-column: 11;">
+                                                {{residualListAdmo[2]?.series[1]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(2,9)"
+                                                style="grid-row: 12; grid-column: 12;">
+                                                {{residualListAdmo[1]?.series[1]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(2,10)"
+                                                style="grid-row: 12; grid-column: 13;">
+                                                {{residualListAdmo[0]?.series[1]?.value}}</div>
+                                        <!-- Row 1 -->
+                                        <div class="y-num" style="grid-row: 13; grid-column: 3;">1</div>
+
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(1,1)"
+                                                style="grid-row: 13; grid-column: 4;">
+                                                {{residualListAdmo[9]?.series[0]?.value}}</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(1,2)"
+                                                style="grid-row: 13; grid-column: 5;">
+                                                {{residualListAdmo[8]?.series[0]?.value}}</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(1,3)"
+                                                style="grid-row: 13; grid-column: 6;">
+                                                {{residualListAdmo[7]?.series[0]?.value}}</div>
+                                        <div class="cell green cursor-pointer" (click)="redirectResidualMap(1,4)"
+                                                style="grid-row: 13; grid-column: 7;">
+                                                {{residualListAdmo[6]?.series[0]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(1,5)"
+                                                style="grid-row: 13; grid-column: 8;">
+                                                {{residualListAdmo[5]?.series[0]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(1,6)"
+                                                style="grid-row: 13; grid-column: 9;">
+                                                {{residualListAdmo[4]?.series[0]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(1,7)"
+                                                style="grid-row: 13; grid-column: 10;">
+                                                {{residualListAdmo[3]?.series[0]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(1,8)"
+                                                style="grid-row: 13; grid-column: 11;">
+                                                {{residualListAdmo[2]?.series[0]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(1,9)"
+                                                style="grid-row: 13; grid-column: 12;">
+                                                {{residualListAdmo[1]?.series[0]?.value}}</div>
+                                        <div class="cell yellow cursor-pointer" (click)="redirectResidualMap(1,10)"
+                                                style="grid-row: 13; grid-column: 13;">
+                                                {{residualListAdmo[0]?.series[0]?.value}}</div>
+                                        <!-- X-Axis Numbers (bottom, grid-row: 14) -->
+                                        <div class="x-num" style="grid-column: 3; grid-row: 14;"></div>
+                                        <div class="x-num" style="grid-column: 4; grid-row: 14;">1</div>
+                                        <div class="x-num" style="grid-column: 5; grid-row: 14;">2</div>
+                                        <div class="x-num" style="grid-column: 6; grid-row: 14;">3</div>
+                                        <div class="x-num" style="grid-column: 7; grid-row: 14;">4</div>
+                                        <div class="x-num" style="grid-column: 8; grid-row: 14;">5</div>
+                                        <div class="x-num" style="grid-column: 9; grid-row: 14;">6</div>
+                                        <div class="x-num" style="grid-column: 10; grid-row: 14;">7</div>
+                                        <div class="x-num" style="grid-column: 11; grid-row: 14;">8</div>
+                                        <div class="x-num" style="grid-column: 12; grid-row: 14;">9</div>
+                                        <div class="x-num" style="grid-column: 13; grid-row: 14;">10</div>
+
+                                        <!-- X-Axis Group Labels (bottom, grid-row: 15) -->
+                                        <div class="x-group-adequate" aria-hidden="true"
+                                                style="grid-column: 2 / span 8; grid-row: 15; text-align: center;">
+                                                Adequate
+                                        </div>
+                                        <div class="x-group-inadequate" aria-hidden="true"
+                                                style="grid-column: 7 / span 8; grid-row: 15; text-align: center;">
+                                                Inadequate
+                                        </div>
+
+                                        <!-- X-Axis Main Label (bottom, grid-row: 16) -->
+                                        <div class="x-axis-main" aria-hidden="true"
+                                                style="grid-column: 2 / span 12; grid-row: 16; text-align: center;margin-top: 10px;">
+                                                Control Rating -></div>
+                                </div>
+                        </div>
+                </div>
+
+        </div>
+</div>
+<div id="download">
+        <a #downloadLink></a>
+</div>
+
+<grc-loading *ngIf="isLoading || isLoadingResidual "></grc-loading>

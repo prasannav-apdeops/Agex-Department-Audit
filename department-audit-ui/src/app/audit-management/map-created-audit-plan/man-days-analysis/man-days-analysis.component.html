@@ -1,0 +1,21 @@
+<div class="layout">
+    <!-- Left Panel -->
+    <div style="width: 170px;">
+        <kendo-panelbar class="layout-font">
+            <kendo-panelbar-item [id]="'manDay'" (click)="onManDaySelect($event)"
+                title="Man-Day Break-Up for the Auditable Entity" [selected]="true"></kendo-panelbar-item>
+            <kendo-panelbar-item [id]="'budget'" (click)="onBudgetSelect($event)"
+            [disabled]="status_rsb"
+                title="Budget for Outsourcing"></kendo-panelbar-item>
+        </kendo-panelbar>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="content-pane">
+        <ng-container [ngSwitch]="selectedPanel">
+            <grc-man-day-panel #child (bos_status)="dropdownCheck($event)" *ngSwitchCase="'manDay'"></grc-man-day-panel>
+            <grc-budget-panel *ngSwitchCase="'budget'" (bos_status)="tabStatus($event)"></grc-budget-panel>
+            <!-- <div *ngSwitchDefault>Select an option from the left panel.</div> -->
+        </ng-container>
+    </div>
+</div>

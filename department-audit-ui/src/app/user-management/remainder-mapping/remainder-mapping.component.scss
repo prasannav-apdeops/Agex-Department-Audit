@@ -1,0 +1,39 @@
+.user-details {
+    font-size: 18px;
+    color: rgba(0, 0, 0, 0.87);
+  }
+  
+  .create-user-card {
+    width: 100% !important;
+    padding: 20px 20px 20px 20px;
+  }
+  
+  .tabs-container {
+    margin-top: 20px;
+  }
+  
+  /*Tabs related styles start*/
+  ::ng-deep.k-tabstrip-items .k-item {
+    border: none;
+  }
+  
+  
+  ::ng-deep .k-tabstrip>.k-content {
+    border-style: none;
+  }
+  
+  ::ng-deep .k-tabstrip-top>.k-tabstrip-items .k-item.k-state-active {
+    border-bottom-width: 2px;
+    border-bottom-style: solid;
+    cursor: pointer;
+    border-color: #2d73f5;
+  }
+  
+  ::ng-deep .k-tabstrip-items .k-item {
+    color: #000000;
+  }
+  
+  ::ng-deep .k-tabstrip>.k-content {
+    padding: 0px;
+  }
+  

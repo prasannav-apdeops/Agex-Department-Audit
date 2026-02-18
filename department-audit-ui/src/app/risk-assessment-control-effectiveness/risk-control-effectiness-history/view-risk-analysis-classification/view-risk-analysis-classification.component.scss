@@ -1,0 +1,248 @@
+:host ::ng-deep .k-splitter-flex .k-splitbar {
+    visibility: hidden;
+}
+
+.ews-field-label{
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.ews-field-value{
+    color: rgba(0, 0, 0, 0.87);
+    white-space: normal;
+
+}
+.basic-details-splitter {
+    border-style: none;
+    background-color: transparent;
+    margin-top:15px;
+}
+
+.card-seperator{
+    margin-top: 30px;
+    margin-bottom: 30px;
+}
+
+.user-creation-header{
+    background-color: #f6f6f6 !important;
+    border-style: none;
+    margin-bottom: 10px;
+}
+
+.page-header {
+    font-size: 14px;
+    color:black;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+.headerDiv{
+    margin-bottom: 30px;
+}
+
+.create-user-card{
+    width: 100% !important;
+    padding: 20px 20px;
+    margin-top: 10px;
+}
+.ct-btn{
+    margin-right: 16px;
+    margin-bottom: 10px;
+}
+.divider{   
+    display: inline-block;
+    width: 24%;
+    vertical-align: top;
+}
+.divider-74{   
+    display: inline-block;
+    width: 52%;
+    vertical-align: top;
+}
+.div
+.divider-two-column{   
+    display: inline-block;
+    width: 48%;
+    vertical-align: top;
+}
+.combine-textbox{
+    width: 80px;
+    margin-right: 10px;
+    }
+    .combine-dropdown{
+        width: 80px;
+        }
+.main-divider{
+    margin-bottom: 25px;
+}
+.show-buttons-small{
+    display: none;
+}
+.show-buttons-large{
+    display: block;
+    float: right;
+}
+.textareaSizing{
+    width: 465px;
+}
+.textareaSizingNormal{
+    width: 490px;
+}
+.field, .field-label{
+    display: block;
+    font-size: 12px !important;
+}
+.card-seperator{
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+.field{
+    width: 66%;
+}
+#fileDetails {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  
+  #fileDetails td, #fileDetails th {
+    border: 1px solid #ddd;
+    padding: 8px;
+  }
+  
+  #fileDetails tr:nth-child(even){background-color: #f2f2f2;}
+  
+  #fileDetails tr:hover {background-color: #ddd;}
+  
+  #fileDetails th {
+    padding-top: 12px;
+    padding-bottom: 12px;
+    text-align: left;
+    background-color: #1976d2;
+    color: white;
+  }
+  .greenText {
+    // color: #00b050;
+    // font-weight: bold;
+        background-color: #00b050;
+        display: block;
+        color: white;
+        text-align: center;
+        border-radius: 10px;
+        height: 20px;
+        width: 120px;
+        padding: 4px 0px;
+      
+  }
+  .yellowText {
+    // color: yellow;
+    // font-weight: bold;
+
+    background-color: #FFFF00;
+    display: block;
+    color: gray;
+    text-align: center;
+    border-radius: 10px;
+    height: 20px;
+    width: 120px;
+    padding: 4px 0px;
+  }
+  .amberText {
+    // color: #ffd246;
+    // font-weight: bold;
+
+    background-color: #FFC000;
+    display: block;
+    color: white;
+    text-align: center;
+    border-radius: 10px;
+    height: 20px;
+    width: 120px;
+    padding: 4px 0px;
+  }
+   
+  .redText {
+    // color: #e96363;
+    // font-weight: bold;
+    background-color: #FF0000;
+    display: block;
+    color: white;
+    text-align: center;
+    border-radius: 10px;
+    height: 20px;
+    width: 120px;
+    padding: 4px 0px;
+  }
+  .ctrlHeading{
+    margin-bottom: 20px;
+    font-weight: bold;
+  }
+
+::ng-deep .k-upload .k-actions{
+    display: none !important;
+  }
+@media screen and (max-width: 770px) {
+    .create-user-card{
+        width: 100% !important;
+        padding: 20px 20px;
+    }
+    .divider{
+        display: block;
+        margin-bottom: 15px;
+    }
+    .main-divider{
+        display: block;
+    }
+    .show-buttons-small{
+        display: block;
+        margin-top: 16px;
+    }
+    .show-buttons-large{
+        display: none;        
+    }
+  }
+
+  @media screen and (max-width: 420px) {
+    .create-user-card{
+        width: 90% !important;
+        padding: 20px 20px;
+    }
+    .divider{
+        display: block;
+        margin-bottom: 15px;
+    }
+    .main-divider{
+        display: block;
+    }
+    .show-buttons-small{
+        display: block;
+    }
+    .show-buttons-large{
+        display: none;
+    }
+    .textareaSizing{
+        width: 200px;
+    }
+  }
+
+::ng-deep .k-splitter{
+    border-style: none;
+}
+
+.grid-header{
+    margin-bottom: 20px;
+}
+
+.k-dropdown{
+    width: 14.4em;
+}
+.header-container {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+}
+.add-information-btn{
+    text-align: right;
+    margin-right: 10px;
+}
+ .divider-74.k-textarea{
+    width: 53em;
+}

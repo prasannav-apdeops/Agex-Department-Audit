@@ -1,0 +1,281 @@
+<!-- <kendo-card class="create-user-card "> -->
+
+<div class="main-divider">
+    <kendo-grid class="kendo-grid-table grid-x fieldWork" [data]="mainGrid">
+        <kendo-grid-column title="{{ 'admo.rcm.inr.workpaper.label.sr' | translate }}" width="40"
+            [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+                {{rowIndex+1}}
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column title="{{ 'admo.rcm.inr.workpaper.label.area' | translate }}" [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+                {{dataItem.riskArea}}
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column title="{{ 'admo.rcm.inr.workpaper.label.risk.desc' | translate }}"
+            [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+                {{dataItem.riskDesc}}
+            </ng-template>
+        </kendo-grid-column>
+
+    </kendo-grid>
+    <!-- <div class="divider pd-r-10">
+        </div> -->
+</div>
+<div class="main-divider">
+    <kendo-tabstrip class="ws" (tabSelect)="onTabSelect($event)">
+        <kendo-tabstrip-tab [title]="'Control Assessment'" [selected]="selectedTabIndex === 0">
+            <ng-template kendoTabContent>
+                <grc-control-assessment [rcmId]="rcmId" [roleChecker]="true" [noHistory]="true"
+                    [controlAssessment]="controlAssessment"></grc-control-assessment>
+            </ng-template>
+        </kendo-tabstrip-tab>
+        <kendo-tabstrip-tab [title]="'Testing Procedures'" [selected]="selectedTabIndex === 1">
+            <ng-template kendoTabContent>
+                <grc-audit-pgm [rcmId]="rcmId" [roleChecker]="true"  [noHistory]="true"
+                    [auditProgramDetails]="auditProgramDetails"></grc-audit-pgm>
+            </ng-template>
+        </kendo-tabstrip-tab>
+
+        <kendo-tabstrip-tab [title]="'Workpaper Section'" [selected]="selectedTabIndex === 2">
+            <ng-template kendoTabContent>
+                <div class="main-divider">
+                    <div class="divider-25 pd-r-10">
+                        <kendo-label>
+                            {{'admo.rcm.inr.workpaper.label.population'| translate}}
+                        </kendo-label>
+                        <!-- <textarea kendoTextArea class="text-area" [(ngModel)]="samplePopulation" [readonly]="readonly">
+                        </textarea> -->
+                        <input type="text" kendoTextBox class="text-block" [(ngModel)]="samplePopulation"
+                            [readonly]="readonly">
+                    </div>
+                    <div class="divider-25">
+                        <kendo-label>
+                            {{'admo.rcm.inr.workpaper.label.period'| translate}}
+                        </kendo-label>
+                        <!-- <kendo-datepicker class="date-block" [(ngModel)]="samplePeriod" [readonly]="readonly"></kendo-datepicker> -->
+                        <kendo-daterange>
+                            <input #anchor class="k-textbox" readonly (click)="popup.toggle()"
+                                [value]="formattedValue" />
+                            <kendo-daterange-popup #popup [anchor]="anchor">
+                                <ng-template kendoDateRangePopupTemplate>
+                                    <kendo-multiviewcalendar kendoDateRangeSelection [(selectionRange)]="range"
+                                    [readonly]="readonly"
+                                        format="dd/MM/yyyy">
+                                    </kendo-multiviewcalendar>
+                                </ng-template>
+                            </kendo-daterange-popup>
+                        </kendo-daterange>
+                    </div>
+                    <div class="divider-25">
+                        <kendo-label>
+                            {{'admo.rcm.inr.workpaper.label.size'| translate}}
+                        </kendo-label>
+                        <input type="number" kendoTextBox class="text-block" [(ngModel)]="sampleSize"
+                            [readonly]="readonly">
+                    </div>
+                    <div class="divider-25">
+                        <kendo-label>
+                            {{'admo.rcm.inr.workpaper.label.rationale'| translate}}
+                        </kendo-label>
+                        <textarea kendoTextArea class="text-area" [(ngModel)]="samplingRationale" [readonly]="readonly">
+                        </textarea>
+                    </div>
+                </div>
+                <div class="main-divider">
+                    <div class="divider pd-r-10">
+                        <kendo-label>
+                            {{'admo.rcm.inr.workpaper.label.attachment'| translate}}
+                        </kendo-label>
+                        <kendo-upload #upload class="fp" (select)="onUpload($event)" [withCredentials]="false"
+                            [autoUpload]="false" [multiple]="false" [(ngModel)]="userFile">
+                        </kendo-upload>
+                        <kendo-grid class="kendo-grid-table grid-x fieldWork" [data]="fileDetails">
+                            <kendo-grid-column title="S.No" field="fileName">
+                                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                                    {{rowIndex+1}}
+                                </ng-template>
+                            </kendo-grid-column>
+                            <kendo-grid-column title="File Name" field="fileName"></kendo-grid-column>
+                            <kendo-grid-column title="File Type" field="fileType"></kendo-grid-column>
+                            <kendo-grid-column title="Action" field="fileType">
+                                <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex">
+                                    <span (click)="download(dataItem)" class="k-icon k-font-icon k-i-download"></span>
+                                    <span *ngIf="!this.readonly" class="k-icon k-font-icon k-i-trash"></span>
+                                </ng-template>
+                            </kendo-grid-column>
+                        </kendo-grid>
+                    </div>
+                    <div class="divider">
+                        <kendo-label>
+                            {{'admo.rcm.inr.workpaper.label.spLink'| translate}}
+                        </kendo-label>
+                        <kendo-textbox *ngIf="!readonly" class="text-width" [(ngModel)]="shareLinkUrl" #textbox placeholder=""
+                        [readonly]="readonly">
+                            <ng-template kendoTextBoxSuffixTemplate>
+                                <!-- <kendo-svgicon [icon]="attachment"></kendo-svgicon> -->
+                                <button kendoButton>
+                                    <span class="k-i-copy k-icon"></span>
+                                </button>
+                            </ng-template>
+                        </kendo-textbox>
+                        <p *ngIf="readonly" (click)="redirect(shareLinkUrl)" class="cursor"> {{shareLinkUrl}}</p>
+                    </div>
+                </div>
+                <div class="main-divider ft-right" *ngIf="!this.readonly">
+
+                    <button class="ct-btn" kendoButton [primary]="false" [icon]="'error'">
+                        Cancel
+                    </button>
+                    <button kendoButton [primary]="true" [icon]="'save'" 
+                    [disabled]="disable_update" *ngIf="this.view && this.view['id']"
+                        (click)="onUpdate()">
+                        Update
+                    </button>
+                    <button kendoButton [primary]="true" [icon]="'save'"
+                    [disabled]="disable_update" *ngIf="this.view.length==0" (click)="onSave()">
+                        Save
+                    </button>
+                </div>
+                    <div *ngIf="this.workPaperSection && this.workPaperSection['id']">
+    <kendo-label text="History:-"></kendo-label>
+<grc-audit-history [id]="this.workPaperSection['id']" [tab]="'wps'"></grc-audit-history>
+</div>
+            </ng-template>
+        </kendo-tabstrip-tab>
+        <kendo-tabstrip-tab [title]="'Testing Results'" [selected]="selectedTabIndex === 3">
+            <ng-template kendoTabContent>
+                <div *ngIf="!this.readonly">
+                <kendo-grid #myGridCA class="kendo-grid-table grid-x fieldWork" [kendoGridBinding]="grid_view" [pageable]="true"
+    [pageSize]="5" (add)="addHandler($event)"
+                    [resizable]="true" (save)="saveHandler($event)" (remove)="removeHandler($event)"
+                    (cancel)="cancelHandler($event)" (edit)="editHandler($event)" [resizable]="true"
+                    (edit)="editHandler($event)">
+                    <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.Sno' | translate }}" width="40"
+                        [includeInChooser]="false" width="30">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-issNew="isNew">
+                            <span *ngIf="!issNew">{{rowIndex+1}}</span>
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="trUniqueId" title="{{ 'admo.rcm.inr.workpaper.label.result.id' | translate }}"
+                        [includeInChooser]="false" width="50">
+                       
+                    </kendo-grid-column>
+                    <kendo-grid-column field="testingResult"
+                        title="{{ 'admo.rcm.inr.workpaper.label.result' | translate }}" width="250"
+                        [includeInChooser]="false">
+                        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+                            <!-- <kendo-textbox [formControl]="formGroup.get('controlDesc')" class="text-box" [value]=""></kendo-textbox> -->
+                            <textarea class="text-area" [formControl]="formGroup.get('testingResult')" kendoTextArea>
+     </textarea>
+                        </ng-template>
+
+
+                    </kendo-grid-column>
+                    <kendo-grid-column field="isControlEffective"
+                        title="{{ 'admo.rcm.inr.workpaper.label.ice.result' | translate }}" width="250"
+                        [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+                            <!-- <kendo-switch #switch [(ngModel)]="dataItem.isControlEffective"
+                                [readonly]="true"></kendo-switch> -->
+                                <span *ngIf="dataItem.isControlEffective">Yes</span>
+                                <span *ngIf="!dataItem.isControlEffective">No</span>
+                        </ng-template>
+                        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+                            <!-- <kendo-textbox [formControl]="formGroup.get('controlDesc')" class="text-box" [value]=""></kendo-textbox> -->
+                            <!-- <textarea class="text-area"  kendoTextArea> -->
+                            <kendo-switch #switch [formControl]="formGroup.get('isControlEffective')"
+                            onLabel="Yes"
+      offLabel="No"></kendo-switch>
+                        </ng-template>
+
+
+                    </kendo-grid-column>
+                    <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.ctrlta' | translate }}"
+                        [includeInChooser]="false" width="50">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem"
+                            let-issNew="isNew" let-formGroup="formGroup">
+
+                            <button kendoButton class="edit-icon add-cl" *ngIf="issNew && enable" (click)="createId()">
+                                <i class="k-icon k-font-icon k-i-plus plus-icon mr-5"></i>
+                            </button>
+                            <button kendoButton class="edit-icon edit-cl" kendoGridSaveCommand *ngIf="!issNew">
+                                <i class="k-icon k-font-icon k-i-save plus-icon mr-5"></i>
+                            </button>
+                            <button kendoButton class="edit-icon edit-cl" kendoGridEditCommand>
+                                <i class="k-icon k-font-icon k-i-edit plus-icon mr-5"></i>
+                            </button>
+                            <button kendoButton class="edit-icon close-cl mg-l-5" kendoGridRemoveCommand>
+                                <i class="k-icon k-font-icon k-i-close plus-icon mr-5"></i>
+                            </button>
+                            <button kendoButton class="edit-icon close-cl mg-l-5" kendoGridCancelCommand>
+                                <i class="k-icon k-font-icon k-i-close plus-icon mr-5"></i>
+                            </button>
+                        </ng-template>
+                    </kendo-grid-column>
+                </kendo-grid>
+                </div>
+                <div *ngIf="this.readonly">
+                <kendo-grid  class="kendo-grid-table grid-x fieldWork" [kendoGridBinding]="grid_view"  
+                [pageable]="true"
+    [pageSize]="5" [resizable]="true"
+                    (edit)="editHandler($event)">
+                    <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.Sno' | translate }}" width="40"
+                        [includeInChooser]="false" width="30">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-issNew="isNew">
+                            <span *ngIf="!issNew">{{rowIndex+1}}</span>
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column title="{{ 'admo.rcm.inr.workpaper.label.result.id' | translate }}"
+                    field="trUniqueId"
+                        [includeInChooser]="false" width="50">
+                        
+                    </kendo-grid-column>
+                    <kendo-grid-column field="trUniqueId"
+                        title="{{ 'admo.rcm.inr.workpaper.label.result' | translate }}" width="250"
+                        [includeInChooser]="false">
+                        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+                            <!-- <kendo-textbox [formControl]="formGroup.get('controlDesc')" class="text-box" [value]=""></kendo-textbox> -->
+                            <textarea class="text-area" [formControl]="formGroup.get('testingResult')" kendoTextArea>
+     </textarea>
+                        </ng-template>
+
+
+                    </kendo-grid-column>
+                    <kendo-grid-column field="isControlEffective"
+                        title="{{ 'admo.rcm.inr.workpaper.label.ice.result' | translate }}" width="250"
+                        [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+                            <!-- <kendo-switch #switch [(ngModel)]="dataItem.isControlEffective"
+                                [readonly]="true"></kendo-switch> -->
+                                <span *ngIf="dataItem.isControlEffective">Yes</span>
+                                <span *ngIf="!dataItem.isControlEffective">No</span>
+                        </ng-template>
+                        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+                            <!-- <kendo-textbox [formControl]="formGroup.get('controlDesc')" class="text-box" [value]=""></kendo-textbox> -->
+                            <!-- <textarea class="text-area"  kendoTextArea> -->
+                            <kendo-switch #switch [formControl]="formGroup.get('isControlEffective')"
+                            onLabel="Yes"
+      offLabel="No">
+    </kendo-switch>
+                        </ng-template>
+
+
+                    </kendo-grid-column>
+                    
+                </kendo-grid>
+                </div>
+            </ng-template>
+        </kendo-tabstrip-tab>
+    </kendo-tabstrip>
+</div>
+<!-- <div class="divider" *ngIf="this.status=='COMPLETED'">
+        <kendo-label>
+            {{'admo.rcm.inr.control.assessment.grid.rwctrllabel' | translate}}
+        </kendo-label>
+        <p> {{reviewerComment}}</p>
+    </div> -->
+<!-- </kendo-card> -->
+<!-- <div kendoDialogContainer></div> -->

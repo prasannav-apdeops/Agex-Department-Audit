@@ -1,0 +1,585 @@
+.filter{
+    float: right;
+}
+.title-container, .date-filter, .summary-container{
+    margin-bottom: 20px;
+}
+
+.title {
+    font-size: 18px;
+    color: rgba(0, 0, 0, 0.87);
+}
+
+.summary-container{
+
+    display: flex;
+    /* margin-top: 20px; */
+    margin: 20px 0px 0px 0px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.summary-card{
+    /* justify-content: center;
+    align-items: center; */
+    height: 129px;
+    border-radius: 5px;
+    /* padding: 25px; */
+    margin: 10px 0px 10px 0px;
+}
+
+// .open-ews-alerts-card{
+//     //background-color: #c84ab6;
+//     background: #834d9b;  /* fallback for old browsers */
+//     background: -webkit-linear-gradient(to bottom, #d04ed6, #834d9b);  /* Chrome 10-25, Safari 5.1-6 */
+//     background: linear-gradient(to bottom, #d04ed6, #834d9b); /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
+//     box-shadow: rgba(0, 0, 0, 0.25) 0px 54px 55px, rgba(0, 0, 0, 0.12) 0px -12px 30px, rgba(0, 0, 0, 0.12) 0px 4px 6px, rgba(0, 0, 0, 0.17) 0px 12px 13px, rgba(0, 0, 0, 0.09) 0px -3px 5px;
+// }
+// .open-ews-alerts-card:hover{
+//     background-color: #c84ab6;
+//     box-shadow: 2px 3px 11px 1px rgb(0 0 0 / 15%);
+//     cursor: pointer;
+// }
+// .highrisk-customer-card{
+//    // background-color: #56ce66;
+//     background: #ad5389;  /* fallback for old browsers */
+//     background: -webkit-linear-gradient(to top, #3c1053, #ad5389);  /* Chrome 10-25, Safari 5.1-6 */
+//     background: linear-gradient(to top, #3c1053, #ad5389); /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
+//     box-shadow: rgba(0, 0, 0, 0.25) 0px 54px 55px, rgba(0, 0, 0, 0.12) 0px -12px 30px, rgba(0, 0, 0, 0.12) 0px 4px 6px, rgba(0, 0, 0, 0.17) 0px 12px 13px, rgba(0, 0, 0, 0.09) 0px -3px 5px;
+// }
+//  .highrisk-customer-card:hover{
+//     background-color: #56ce66;
+//     box-shadow: 2px 3px 11px 1px rgb(0 0 0 / 15%);
+//     cursor: pointer;
+// } 
+// .notifications-card{
+//     //background-color: #1ba7fa;
+//     background: #000428;  /* fallback for old browsers */
+//     background: #44A08D;  /* fallback for old browsers */
+//     background: -webkit-linear-gradient(to top, #093637, #44A08D);  /* Chrome 10-25, Safari 5.1-6 */
+//     background: linear-gradient(to top, #093637, #44A08D); /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */
+       
+// }
+// .notifications-card:hover {
+//     background-color: #56ce66;
+//     box-shadow: 2px 3px 11px 1px rgb(0 0 0 / 15%);
+//     cursor: pointer;
+// }
+
+// .alerts-card{
+//    // background-color: #7260ed; 
+//    background: #8E2DE2;  /* fallback for old browsers */
+//     background: -webkit-linear-gradient(to left, #4A00E0, #8E2DE2);  /* Chrome 10-25, Safari 5.1-6 */
+//     background: linear-gradient(to left, #4A00E0, #8E2DE2); /* W3C, IE 10+/ Edge, Firefox 16+, Chrome 26+, Opera 12+, Safari 7+ */   
+//     box-shadow: rgba(0, 0, 0, 0.25) 0px 54px 55px, rgba(0, 0, 0, 0.12) 0px -12px 30px, rgba(0, 0, 0, 0.12) 0px 4px 6px, rgba(0, 0, 0, 0.17) 0px 12px 13px, rgba(0, 0, 0, 0.09) 0px -3px 5px;
+// }
+
+// .alerts-card:hover{
+//     background-color: #7260ed;
+//     box-shadow: 2px 3px 11px 1px rgb(0 0 0 / 15%);
+//     cursor: pointer;
+// }
+.open-ews-alerts-card{
+    border-left:solid #ff2020 5px;
+    cursor: pointer;
+    box-shadow: rgba(0, 0, 0, 0.19) 0px 10px 20px, rgba(0, 0, 0, 0.23) 0px 6px 6px;
+}
+.highrisk-customer-card{
+    border-left:solid #ffd246 5px;
+    cursor: pointer;
+    //box-shadow: 2px 3px 11px 1px rgb(0 0 0 / 15%);
+    box-shadow: rgba(0, 0, 0, 0.19) 0px 10px 20px, rgba(0, 0, 0, 0.23) 0px 6px 6px;
+}
+.notifications-card{
+    border-left:solid #56ce66 5px;
+    cursor: pointer;
+   // box-shadow: 2px 3px 11px 1px rgb(0 0 0 / 15%);
+   box-shadow: rgba(0, 0, 0, 0.19) 0px 10px 20px, rgba(0, 0, 0, 0.23) 0px 6px 6px;
+}
+.alerts-card{     
+    border-left:solid #1976d2 5px;
+    cursor: pointer;
+   // box-shadow: 2px 3px 11px 1px rgb(0 0 0 / 15%);
+   box-shadow: rgba(0, 0, 0, 0.19) 0px 10px 20px, rgba(0, 0, 0, 0.23) 0px 6px 6px;
+}
+
+.circle-arrow-avatar{
+    margin: 0px 5px 10px 245px;
+    border-width: 2px;
+    height: 25px;
+    width: 25px;
+    color: #1976d2;
+}
+
+
+/* arrow common style */
+.arrow1 {
+    display: inline-block;
+    margin: 0px 5px 10px 245px;
+    width: 15px;
+    height: 15px;
+    border-top: 2px solid #1976d2;
+    border-right: 2px solid #1976d2;
+  }
+  .arrow2 {
+    display: inline-block;
+    margin: 0px 5px 10px 245px;
+    width: 15px;
+    height: 15px;
+    border-top: 2px solid #56ce66;
+    border-right: 2px solid #56ce66;
+  }
+  .arrow3 {
+    display: inline-block;
+    margin: 0px 5px 10px 245px;
+    width: 15px;
+    height: 15px;
+    border-top: 2px solid #ffd246;
+    border-right: 2px solid #ffd246;
+  }
+  .arrow4 {
+    display: inline-block;
+    margin: 0px 5px 10px 245px;
+    width: 15px;
+    height: 15px;
+    border-top: 2px solid #ff2020;
+    border-right: 2px solid #ff2020;
+  }
+  .arrow-right {
+    transform: rotate(45deg);
+  }
+
+.chart-row{
+    margin: 0px 0px 25px 0px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+.chart-card{
+    //justify-content: center;
+    align-items: center;
+    height: 100px;
+}
+
+.chart-container{
+    background-color: white;
+    width: 49%;
+    min-width: 250px;
+    height: 665px;
+    border-radius: 10px;
+    padding: 25px;
+    border-width: 1px;
+    border-style: solid;
+    box-sizing: border-box;
+    border-color: rgba(0,0,0,0.08);
+    margin-top: 20px;
+    box-shadow: rgba(0, 0, 0, 0.25) 0px 54px 55px, rgba(0, 0, 0, 0.12) 0px -12px 30px, rgba(0, 0, 0, 0.12) 0px 4px 6px, rgba(0, 0, 0, 0.17) 0px 12px 13px, rgba(0, 0, 0, 0.09) 0px -3px 5px;
+}
+
+.flex-container {
+    margin-top: 20px;
+    margin-bottom: 20px;
+    padding: 0;    
+    display: flex;
+}
+
+.flex-item{
+    margin-right: 20px;
+}
+
+.filter-text{
+    padding-right: 10px;
+}
+
+.submit-btn{
+    background: #094e92;
+    color: white;
+    margin-top: 17px;
+}
+
+.label{
+    font-size: 12px;
+    font-size: 12px;
+    line-height: 1.67;
+}
+
+.summary-value1{
+    margin: 5px 169px 0px 41px;
+    font-size: 33px;
+    font-weight: bold;
+    font-style: italic;
+    color: #1976d2;
+}
+.summary-value2{
+    margin: 5px 169px 0px 41px;
+    font-size: 33px;
+    font-weight: bold;
+    font-style: italic;
+    color: #56ce66;
+}
+.summary-value3{
+    margin: 5px 169px 0px 41px;
+    font-size: 33px;
+    font-weight: bold;
+    font-style: italic;
+    color: #ffd246;
+}
+.summary-value4{
+    margin: 5px 169px 0px 41px;
+    font-size: 33px;
+    font-weight: bold;
+    font-style: italic;
+    color: #ff2020;
+}
+
+
+.summary-label{
+    margin: 20px 0px 0px 41px;
+    font-size: 14px;
+    font-style: italic;
+    color: black
+}
+
+.summary-value{
+    margin: 5px 169px 0px 41px;
+    font-size: 33px;
+    font-weight: bold;
+    font-style: italic;
+    color: #ffffff;
+}
+
+
+
+::ng-deep .k-avatar{
+    border-style: solid;
+    box-sizing: border-box;
+}
+
+::ng-deep .k-avatar-outline {
+    border-color: currentColor;
+}
+
+::ng-deep .k-avatar-outline.k-avatar-primary {
+    color: white;
+}
+
+
+
+::ng-deep .circle-arrow-avatar>.k-i-arrow-right {
+    background-color: inherit;
+    font-size: 16px;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+  
+  .col {
+    flex: 1 0 15%; /* The important bit. This percentage decides your columns. 
+   The percent can be px. It just represents your minimum starting width.
+    */
+    //margin: 0.25px;
+    background: #F3453F;
+    height: 50px;
+    width: 50px;
+    color: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .col a{
+    color: #ffffff;
+    text-decoration: none;
+}
+  .col1 {
+    flex: 1 0 15%; /* The important bit. This percentage decides your columns. 
+   The percent can be px. It just represents your minimum starting width.
+    */
+   // margin: 0.25px;
+    background:#9ACD32 ;
+    height: 50px;
+    width: 50px;
+    color: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .col1 a{
+    color: #ffffff;
+    text-decoration: none;
+}
+  .col2 {
+    flex: 1 0 15%; /* The important bit. This percentage decides your columns. 
+   The percent can be px. It just represents your minimum starting width.
+    */
+    //margin: 0.25px;
+    background:#FFE138 ;
+    height: 50px;
+    width: 50px;
+    color: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .col2 a{
+      color: #ffffff;
+      text-decoration: none;
+  }
+  .col4 {
+    flex: 1 0 15%; /* The important bit. This percentage decides your columns. 
+   The percent can be px. It just represents your minimum starting width.
+    */
+    //margin: 0.25px;
+    background:#FFBF00 ;
+    height: 50px;
+    width: 50px;
+    color: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .col4 a{
+      color: #ffffff;
+      text-decoration: none;
+  }
+  .col3 {
+    flex: 1 0 15%; /* The important bit. This percentage decides your columns. 
+   The percent can be px. It just represents your minimum starting width.
+    */
+    //margin: 0.25px;
+    background:white;
+    height: 50px;
+    width: 50px;
+    color: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+  }
+  .bottom-text{
+      text-align: center;
+      font-weight: bold;
+      margin-right: -100px;
+  }
+  .bottom-text-residual{
+    text-align: center;
+    font-weight: bold;
+    margin-right: -142px;
+}
+  .chart-head{
+      margin-bottom: 50px;
+  }
+  .left-text{
+    float: left;
+    writing-mode: vertical-lr; 
+    transform: rotate(180deg);
+    margin-top: 90px;
+    font-weight: bold;
+  }
+  .left-text-residual{
+    float: left;
+    writing-mode: vertical-lr; 
+    transform: rotate(180deg);
+    margin-top: 60px;
+    font-weight: bold;
+  }
+  .export-btn{
+      float: right;
+  }
+  .companyDD{
+      margin-top: 30px;
+  }
+  .field, .field-label{
+    display: block;
+    font-size: 12px;
+}
+
+.chart-title {
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.87);
+    font-weight: 500;
+}
+
+.chart-type {
+    margin-right: 20px;
+}
+
+.chart-dropdwn {
+    float: right;
+}
+.chart-dropdwn-1 {
+    float: right;
+    margin-top: 20px;
+    margin-right: -204px;
+}
+.chart-popup {
+    width: max-content;
+    max-width: 300px;
+}
+
+.divider {
+    display: inline-block;
+    width: 33%;
+    vertical-align: top;
+}
+.divider-heatmap {
+    display: inline-block;
+    width: 29%;
+    vertical-align: top;
+    margin-left: -9px;
+    margin-right: -18px;
+}
+
+.dividerbtn {
+    display: inline-block;
+    width: 33%;
+    vertical-align: bottom;
+}
+.divider1-2 {
+    display: inline-block;
+    width: 41%;
+    vertical-align: top;
+}
+.divider1 {
+    display: inline-block;
+    width: 15%;
+    margin-top: 30px;
+    vertical-align: top;
+}
+
+.main-divider {
+    margin-bottom: 25px;
+    margin-top: 20px;
+}
+.main-divider-dd {
+    //margin-bottom: 25px;
+    margin-top: 50px;
+}
+
+.main-divider-dd1 {
+    margin-top: 22px;
+}
+.field-label{
+    margin-bottom: 5px !important;
+
+}
+
+.pie-chart-color {
+    list-style-type: none;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  
+  .pie-chart-color-item {
+    margin: 2px;
+    cursor: pointer;
+  }
+  
+  .pie-chart-color-item .pie-chart-color-marker {
+    display: inline-block;
+    width: 16px;
+    height: 4px;
+    vertical-align: middle;
+    user-select: none;
+  }
+  
+  .pie-chart-color-item-inactive {
+    color: #aaa;
+  }
+
+  .offset-2 {
+    margin-left: 16.666667%;
+}
+
+
+#capture{
+  margin: 0 auto;
+  width: 100%;
+  height: 400px;
+  overflow: hidden;
+}
+
+textarea{
+  width: 100%;
+  padding: 2rem .5rem;
+  background: transparent;
+  border: 0;
+  text-align: center;
+  color: #fff;
+  font-family: 'Noto Sans', sans-serif;
+  font-weight: 700;
+  font-size: 2rem;
+  resize: none;
+  overflow: hidden;
+  max-height: 100%;
+  min-height: 100%;
+}
+
+.no-records-chart{
+    margin-top: 120px;
+    text-align: center;
+}
+
+.padding-10px{
+    padding: 10px;
+}
+
+.margin-10px {
+    margin-top: 10px;
+}
+
+.k-multiselect, .k-dropdowntree {
+    width: 91%;
+    // border-color: rgba(0, 0, 0, 0.08);
+    // color: #656565;
+    // //  background-color: #f6f6f6; 
+    // background-image: linear-gradient(#f6f6f6, #f1f1f1);
+}
+
+.k-multiselect, .k-dropdowntree, .k-multiselect-wrap {
+  max-height: 35px;
+  overflow-y: auto;
+}
+.width-80per kendo-dropdownlist {
+    width: 80%;
+    margin-top: 5px;
+}
+
+.width-80per-heatmap kendo-dropdownlist {
+    width: 70%;
+    margin-top: 5px;
+}
+.card-seperator{
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.col3-residual {
+    flex: 1 0 21%;
+    background:white;
+    height: 50px;
+    width: 50px;
+    color: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+  }
+
+  .col3-residual2{
+    flex: 1 0 0%;
+    background:white;
+    height: 50px;
+    width: 50px;
+    color: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+  }
+
+  .m-l-20{
+    margin-left: 20%;
+  }

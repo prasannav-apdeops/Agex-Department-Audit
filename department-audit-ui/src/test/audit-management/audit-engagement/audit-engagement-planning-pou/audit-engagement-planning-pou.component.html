@@ -1,0 +1,360 @@
+<div class="audit-custom-panel">
+  <!--Title Bar with Action Buttons-->
+  <kendo-card class="m-b-10 full-width-card-admo my-4">
+    <kendo-card-header class="k-hbox px-20 py-13">
+      <div class="d-flex justify-content-between" style="width: 100%">
+        <h1 class="m-0 p-0">Process Understanding</h1>
+        <div class="d-flex gap-10">
+          <ng-container>
+            <strong class="fs-18" [ngClass]="{
+                'text-warning': status === 'In Review',
+                'text-success': status !== 'In Review'
+              }" *ngIf="status != 'isSaved' && userGroup == 'Approver'">
+              {{ status }}
+            </strong>
+
+            <!-- Maker -->
+            <button kendoButton iconClass="k-icon k-i-check-outline" [primary]="true" [disabled]="!isSubmitEnable"
+              *ngIf="userGroup === 'Maker'" (click)="onSubmit('submit')">
+              Submit
+            </button>
+
+            <!-- Approver -->
+            <button kendoButton iconClass="k-icon k-i-close-outline"
+              [disabled]="status == 'Approved' || status == 'Rejected'"
+              *ngIf="userGroup === 'Approver' && status == 'In Review'" (click)="onSubmit('Rejected')">
+              Reject
+            </button>
+
+            <button kendoButton iconClass="k-icon k-i-check-outline" [primary]="true"
+              [disabled]="status == 'Approved' || status == 'Rejected'"
+              *ngIf="userGroup === 'Approver' && status == 'In Review'" (click)="onSubmit('Approved')">
+              Approve
+            </button>
+          </ng-container>
+
+          <kendo-dropdownbutton class="export p-8" [data]="[{ text: 'PDF', icon: 'pdf' }]"
+            [popupSettings]="{ align: 'right', popupClass: 'export-grid-menu' }" [buttonClass]="'export-grid-menu-btn'"
+            (itemClick)="onExportClick()" [disabled]="!enableExport">
+            <div class="d-flex gap-6">
+              <img src="\assets\images\download-file-icon.png" class="download-file-icon" />
+              <span class="fw-500 text-dark">Export As</span>
+              <span class="k-icon k-i-arrow-60-down k-i-arrow-chevron-down"></span>
+            </div>
+          </kendo-dropdownbutton>
+        </div>
+      </div>
+    </kendo-card-header>
+  </kendo-card>
+  <kendo-card class="m-b-10 full-width-card-admo my-4">
+    <kendo-card-header class="k-hbox px-20 py-13">
+      <div class="d-flex justify-content-between" style="width: 100%">
+        <div class="d-flex gap-10">
+          <h1 #doctHeader class="p-0 m-0">Document Information Section</h1>
+        </div>
+        <div class="d-flex gap-10" *ngIf="userGroup == 'Maker' && saveBtnVisible == true">
+          <button kendoButton iconClass="k-icon k-i-close-outline" (click)="onCancel(doctHeader.innerText)">
+            Cancel
+          </button>
+          <button kendoButton [primary]="true" icon="save" (click)="onSaveDetails(doctHeader.innerText)">
+            Save
+          </button>
+          <div class="k-icon k-i-arrow-chevron-up arrow-updown-darkprime" (click)="toggleCollapse($event)"></div>
+        </div>
+      </div>
+    </kendo-card-header>
+    <kendo-card-body class="p-0">
+      <div class="content collapse show">
+        <div class="row m-0 py-8 px-5">
+          <ng-container *ngIf="userGroup == 'Maker' && saveBtnVisible; else isReadonlyDoc">
+            <!-- <div class="col col-3">
+              <kendo-formfield>
+                <div class="py-4">
+                  <kendo-label for="preparedBy" text="Prepared By"></kendo-label>
+                </div>
+                <kendo-dropdownlist id="preparedBy" [data]="preparedByList" textField="name" valueField="name"
+                  [valuePrimitive]="false" [(ngModel)]="processUnderStanding.preparedBy"
+                  (ngModelChange)="checkFormValidity()" placeholder="Select Prepared By">
+                </kendo-dropdownlist>
+              </kendo-formfield>
+            </div>
+            <div class="col col-3">
+              <kendo-formfield>
+                <div class="py-4">
+                  <kendo-label for="reviewedBy" text="Reviewed By"></kendo-label>
+                </div>
+                <kendo-dropdownlist id="reviewedBy" [data]="reviewedByList" textField="name" valueField="name"
+                  [valuePrimitive]="false" placeholder="Select Reviewed By"
+                  [(ngModel)]="processUnderStanding.reviewedBy" (ngModelChange)="checkFormValidity()">
+                </kendo-dropdownlist>
+              </kendo-formfield>
+            </div> -->
+            <div class="col col-3">
+              <kendo-formfield>
+                <div class="py-4">
+                  <kendo-label for="date" text="Date"></kendo-label>
+                </div>
+                <kendo-datepicker placeholder="DD/MM/YYYY" [format]="'dd/MM/yyyy'"
+                  [(ngModel)]="processUnderStanding.date" (ngModelChange)="checkFormValidity()" [min]="iap_from"
+                  [max]="iap_to"></kendo-datepicker>
+              </kendo-formfield>
+            </div>
+            <div class="col col-3">
+              <kendo-formfield>
+                <div class="py-4">
+                  <kendo-label for="processName" text="Process Name"></kendo-label>
+                </div>
+                <input kendoTextBox id="processName" style="width: 100%" [(ngModel)]="processUnderStanding.processName"
+                  placeholder="Enter Process Name" (ngModelChange)="checkFormValidity()" />
+              </kendo-formfield>
+            </div>
+            <div class="col col-3">
+              <kendo-formfield>
+                <div class="py-4">
+                  <kendo-label for="scopeOfWork" text="Scope of Work"></kendo-label>
+                </div>
+                <input kendoTextBox id="scopeOfWork" style="width: 100%" [(ngModel)]="processUnderStanding.scopeOfWork"
+                  placeholder="Enter Scope of Work" (ngModelChange)="checkFormValidity()" />
+              </kendo-formfield>
+            </div>
+            <!-- <div class="col col-3">
+              <kendo-formfield>
+                <div class="py-4">
+                  <kendo-label for="personnalAttending" text="Personnal Attending the Walkthrough"></kendo-label>
+                </div>
+                <kendo-dropdownlist id="personnalAttending" [data]="personnalAttendingList" textField="name"
+                  valueField="name" [valuePrimitive]="false" placeholder="Select Personnal Attending the Walkthrough"
+                  [(ngModel)]="processUnderStanding.personnalAttending" (ngModelChange)="checkFormValidity()">
+                </kendo-dropdownlist>
+              </kendo-formfield>
+            </div> -->
+          </ng-container>
+          <ng-template #isReadonlyDoc>
+            <!-- <div class="col col-3">
+              <div class="py-4">
+                <kendo-label text="Prepared By"></kendo-label>
+              </div>
+              <div class="py-12 text-dark">
+                {{ processUnderStanding.preparedBy?.name }}
+              </div>
+            </div>
+            <div class="col col-3">
+              <div class="py-4">
+                <kendo-label text="Reviewed By"></kendo-label>
+              </div>
+              <div class="py-12 text-dark">
+                {{ processUnderStanding.reviewedBy?.name }}
+              </div>
+            </div> -->
+            <div class="col col-3">
+              <div class="py-4">
+                <kendo-label text="Date"></kendo-label>
+              </div>
+              <div class="py-12 text-dark">
+                {{ processUnderStanding.date | date : "dd/MM/YYYY" }}
+              </div>
+            </div>
+            <div class="col col-3">
+              <div class="py-4">
+                <kendo-label text="Process Name"></kendo-label>
+              </div>
+              <div class="py-12 text-dark">
+                {{ processUnderStanding.processName }}
+              </div>
+            </div>
+            <div class="col col-3">
+              <div class="py-4">
+                <kendo-label text="Scope of Work"></kendo-label>
+              </div>
+              <div class="py-12 text-dark">
+                {{ processUnderStanding.scopeOfWork }}
+              </div>
+            </div>
+            <!-- <div class="col col-3">
+              <div class="py-4">
+                <kendo-label text="Personnal Attending the Walkthrough"></kendo-label>
+              </div>
+              <div class="py-12 text-dark">
+                {{ processUnderStanding.personnalAttending?.name }}
+              </div>
+            </div> -->
+          </ng-template>
+        </div>
+      </div>
+    </kendo-card-body>
+  </kendo-card>
+  <kendo-card class="m-b-10 full-width-card-admo my-4">
+    <kendo-card-header class="k-hbox px-20 py-13">
+      <div class="d-flex justify-content-between" style="width: 100%">
+        <div class="d-flex gap-10">
+          <h1 #teamHeader class="p-0 m-0">Personnel Attending the Walkthrough</h1>
+        </div>
+        <div class="d-flex gap-10" *ngIf="userGroup == 'Maker' && saveBtnVisible == true">
+          <button kendoButton iconClass="k-icon k-i-close-outline" (click)="onCancel('Team Categorgization')">
+            Cancel
+          </button>
+          <button kendoButton [primary]="true" icon="save" (click)="onSaveDetails('Team Categorgization')">
+            Save
+          </button>
+          <div class="k-icon k-i-arrow-chevron-up arrow-updown-darkprime" (click)="toggleCollapse($event)"></div>
+        </div>
+      </div>
+    </kendo-card-header>
+    <kendo-card-body class="p-0">
+      <div class="content collapse show">
+        <ng-container *ngIf="userGroup == 'Maker' && saveBtnVisible; else isReadonlyTeam">
+          <div class="col col-3">
+            <kendo-formfield>
+              <div class="py-4">
+                <kendo-label for="auditee" text="Auditee"></kendo-label>
+              </div>
+              {{processUnderStanding.auditee }}
+              <kendo-dropdownlist id="auditee" [data]="auditUserList" [textField]="'userId'" [valueField]="'email'"
+                placeholder="Select Auditee" [(ngModel)]="processUnderStanding.auditee"
+                (ngModelChange)="checkFormValidity()">
+              </kendo-dropdownlist>
+            </kendo-formfield>
+          </div>
+        </ng-container>
+        <ng-template #isReadonlyTeam>
+          <div class="col col-3">
+            <div class="py-4">
+              <kendo-label text="Auditee"></kendo-label>
+            </div>
+            <div class="py-12 text-dark">
+              {{ processUnderStanding.auditee }}
+            </div>
+          </div>
+        </ng-template>
+        <div class="p-20">
+          <kendo-grid [data]="processUnderStanding.auditTeam" [resizable]="true">
+            <kendo-grid-column width="40">
+              <ng-template kendoGridHeaderTemplate>
+                <div class="d-flex gap-6">
+                  <span>S.No.</span>
+                  <div class="k-icon  k-i-arrow-down"></div>
+                </div>
+              </ng-template>
+              <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                <div class="d-flex">{{ rowIndex + 1 }}</div>
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column title="Auditor Name" field="auditorName" width="100"></kendo-grid-column>
+            <kendo-grid-column title="Experience" field="experience" width="100"></kendo-grid-column>
+            <kendo-grid-column title="Skills" field="skills" width="200"></kendo-grid-column>
+            <kendo-grid-column title="Designation" field="designation" width="100"></kendo-grid-column>
+            <kendo-grid-column title="Assigned Role" field="role" width="100"></kendo-grid-column>
+            <kendo-grid-column title="Certifications" field="certifications" width="100"></kendo-grid-column>
+          </kendo-grid>
+        </div>
+      </div>
+    </kendo-card-body>
+  </kendo-card>
+  <kendo-card class="m-b-10 full-width-card-admo my-4">
+    <kendo-card-header class="k-hbox px-20 py-13">
+      <div class="d-flex justify-content-between" style="width: 100%">
+        <div class="d-flex gap-10">
+          <h1 #subHeader class="p-0 m-0">Sub-Process Management</h1>
+        </div>
+        <div class="d-flex gap-10" *ngIf="userGroup == 'Maker' && saveBtnVisible == true">
+          <button kendoButton iconClass="k-icon k-i-close-outline" (click)="onCancel(subHeader.innerText)">
+            Cancel
+          </button>
+          <button kendoButton [primary]="true" icon="save" (click)="onSaveDetails(subHeader.innerText)">
+            Save
+          </button>
+          <div class="k-icon k-i-arrow-chevron-up arrow-updown-darkprime" (click)="toggleCollapse($event)"></div>
+        </div>
+      </div>
+    </kendo-card-header>
+    <kendo-card-body class="p-0">
+      <div class="content collapse show">
+        <kendo-grid [data]="processUnderStanding.subProcessManagement" [resizable]="true">
+          <ng-container *ngIf="userGroup == 'Maker' && saveBtnVisible; else isPuField">
+            <kendo-grid-column title="Sub-Process Name" width="50">
+              <ng-template let-dataItem kendoGridCellTemplate>
+                <input kendoTextBox id="subProcessName" style="width: 100%" [(ngModel)]="dataItem.subProcessName"
+                  [disabled]="!dataItem.isAdd" placeholder="Enter Sub-Process Name"
+                  (ngModelChange)="checkFormValidity()" />
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column title="Information Technology System" width="100">
+              <ng-template let-dataItem kendoGridCellTemplate>
+                <input kendoTextBox id="itSystem" style="width: 100%" [(ngModel)]="dataItem.itSystem"
+                  [disabled]="!dataItem.isAdd" placeholder="Enter Information Technology System"
+                  (ngModelChange)="checkFormValidity()" />
+              </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column title="Sub-Process Understanding Description" width="100">
+              <ng-template let-dataItem kendoGridCellTemplate>
+                <kendo-textarea [(ngModel)]="dataItem.subProcessUnderstanding" [rows]="2" [cols]="30"
+                  [disabled]="!dataItem.isAdd" placeholder="Select Sub-Process Understanding Description"
+                  (ngModelChange)="checkFormValidity()">
+                </kendo-textarea>
+              </ng-template>
+            </kendo-grid-column>
+          </ng-container>
+          <ng-template #isPuField>
+            <kendo-grid-column title="Sub-Process Name" field="subProcessName" width="50"></kendo-grid-column>
+            <kendo-grid-column title="Information Technology System" field="itSystem" width="100"></kendo-grid-column>
+            <kendo-grid-column title="Sub-Process Understanding Description" field="subProcessUnderstanding"
+              width="100"></kendo-grid-column>
+          </ng-template>
+
+          <ng-container *ngIf="userGroup == 'Maker' && !!saveBtnVisible">
+            <kendo-grid-column title="Take Actions" width="25">
+              <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                <div class="d-flex gap-10">
+                  <span class="k-icon circle-17 d-flex {{
+                      rowIndex > 0
+                        ? 'k-i-pencil fs-9 bg-success'
+                        : puIndex > 0
+                        ? 'k-i-check bg-success'
+                        : 'k-i-plus bg-warning'
+                    }}" (click)="onAddPuDetails(rowIndex)"></span>
+                  <span class="k-icon k-i-close circle-17 d-flex bg-danger"
+                    (click)="onRemovePuDetails(rowIndex)"></span>
+                </div>
+              </ng-template>
+            </kendo-grid-column>
+          </ng-container>
+        </kendo-grid>
+      </div>
+    </kendo-card-body>
+  </kendo-card>
+</div>
+
+<kendo-dialog [width]="600" class="audit-custom-panel" (close)="onApproval()"
+  [ngStyle]="{ display: isShowApprove ? '' : 'none' }">
+  <kendo-dialog-titlebar class="p-20 gap-10 border1-secondary">
+    Approve
+  </kendo-dialog-titlebar>
+  <kendo-formfield>
+    <div class="px-100 pt-30">
+      <div class="d-flex pb-12">
+        <div class="d-flex circle border5-success-50">
+          <div class="circle-38 d-flex bg-success-50 border5-success-75">
+            <span class="k-icon k-i-check-outline text-success fs-20"></span>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex font-regular">
+        Do you want to approve the assessment?
+      </div>
+      <div class="py-30">
+        <div class="pb-4 font-regular text-dark">
+          <kendo-label text="Approval Reason"></kendo-label>
+        </div>
+        <kendo-textarea [(ngModel)]="approvalReason" [rows]="2" [cols]="30" style="width: 100%"
+          placeholder="Enter Approval Reason"></kendo-textarea>
+      </div>
+    </div>
+  </kendo-formfield>
+  <div class="pb-30 d-flex btn-group-px10-py16" style="width: 100%">
+    <button kendoButton class="text-dark" (click)="onApproval('no')">No</button>
+    <button kendoButton [primary]="true" (click)="onApproval('yes')"
+      [disabled]="!approvalReason || approvalReason.trim() === ''">
+      Yes
+    </button>
+  </div>
+</kendo-dialog>

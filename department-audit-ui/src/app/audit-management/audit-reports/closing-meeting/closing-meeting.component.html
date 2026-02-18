@@ -1,0 +1,262 @@
+<div>
+    <span class="user-details">{{ 'admo.risk.observation.closing.meeting.header' | translate}}</span>
+    <span class="ct-btn">
+        <kendo-dropdownbutton class="export-dropdown" [data]="exportBtn" (itemClick)="onExportItemClick($event)"
+            [popupSettings]="{align: 'right',popupClass:'export-grid-menu '}" [disabled]="exportDisable"
+            [buttonClass]="'export-grid-menu-btn border-radius-4px'">
+            <span>{{ 'itrisk.management.common.exportas' | translate }}</span>
+            <span class="k-icon k-i-arrow-60-down down-arrow-dropdown"></span>
+            <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                <span>{{ updateLang(dataItem.text) }}</span>
+            </ng-template>
+        </kendo-dropdownbutton>
+        <!-- <button kendoButton [primary]="true" class="ft-right" (click)="submit_review('submit')" *ngIf="roleMaker"
+            [disabled]="(current_tab_status != 'PENDING_FOR_REVIEW')">
+            Submit For IA Manager Review</button> -->
+        <button kendoButton [primary]="true" [icon]="'check-outline'" class="ft-right" style="margin-right: 8px;"
+            (click)="submit_review('submit')" *ngIf="roleMaker"
+            [disabled]="!(current_tab_status == 'PENDING_FOR_REVIEW' || current_tab_status == 'DECLINED')">
+            Submit For Auditee Review
+        </button>
+        <button kendoButton [primary]="true" [icon]="'track-changes-enable'" class="ft-right" style="margin-right: 8px;"
+            (click)="openMom()" *ngIf="roleMaker && showMOM" [disabled]="disableMOM">
+            MOM
+        </button>
+        <button kendoButton [primary]="false" [icon]="'close'" class="ft-right custom-icon-btn"
+            style="margin-right: 8px;" (click)="onCancelForm()" *ngIf="roleMaker && isEditable">
+            Cancel
+        </button>
+        <button kendoButton [primary]="true" [icon]="'edit'" class="ft-right" style="margin-right: 8px;"
+            (click)="editForm()"
+            *ngIf="roleMaker && showEditMeeting && (current_tab_status == 'PENDING_FOR_REVIEW' || current_tab_status == 'DECLINED') "
+            [disabled]="!(current_tab_status == 'PENDING_FOR_REVIEW' || current_tab_status == 'DECLINED')">
+            Edit Meeting
+        </button>
+        <button kendoButton [primary]="true" class="ft-right" style="margin-right: 8px;" (click)="onSaveConvine()"
+            *ngIf="roleMaker && showConvine">
+            <i class="fa fa-paper-plane"></i>&nbsp;&nbsp;Convene
+        </button>
+        <button kendoButton [primary]="true" [icon]="'close'" class="ft-right" style="margin-right: 8px;"
+            [disabled]="!(current_tab_status == 'SUBMITTED_FOR_AUDITEE_REVIEW' || current_tab_status == 'REJECTED')"
+            (click)="submit_review('decline')" *ngIf="roleAuditee">
+            Decline
+        </button>
+        <button kendoButton [primary]="true" [icon]="'check'" class="ft-right" style="margin-right: 8px;"
+            [disabled]="!(current_tab_status == 'SUBMITTED_FOR_AUDITEE_REVIEW' || current_tab_status == 'REJECTED')"
+            (click)="submit_review('accept')" *ngIf="roleAuditee">
+            Accept & Submit for IAD Approval
+        </button>
+        <button kendoButton [primary]="true" [icon]="'x-circle'" class="ft-right" style="margin-right: 8px;"
+            (click)="acceptDraft('Reject')" *ngIf="roleApprover"
+            [disabled]="(current_tab_status == 'SUBMITTED_FOR_AUDITEE_REVIEW' || current_tab_status == 'REJECTED' || current_tab_status == 'APPROVED')">
+            Reject
+        </button>
+        <button kendoButton [primary]="true" [icon]="'check-circle'" class="ft-right" style="margin-right: 8px;"
+            (click)="acceptDraft('Approve')" *ngIf="roleApprover"
+            [disabled]="(current_tab_status == 'SUBMITTED_FOR_AUDITEE_REVIEW' || current_tab_status == 'REJECTED' || current_tab_status == 'APPROVED')">
+            Approve
+        </button>
+    </span>
+
+    <!-- Reactive Form Starts -->
+    <form [formGroup]="meetingForm">
+        <div class="top">
+
+            <div class="divider-2">
+                <kendo-label text="Meeting Name "></kendo-label>
+                <ng-container *ngIf="isEditable; else readOnlyMeetingName">
+                    <kendo-textbox style="width: 18.4em;" formControlName="meetingName"></kendo-textbox>
+                </ng-container>
+
+                <ng-template #readOnlyMeetingName>
+                    <div class="readonly-text">{{ meetingForm.get('meetingName')?.value }}</div>
+                </ng-template>
+            </div>
+
+            <div class="divider">
+                <kendo-label text="Meeting Date "></kendo-label>
+                <ng-container *ngIf="isEditable; else readOnlyDate">
+                    <kendo-datepicker formControlName="meetingDate" format="dd-MM-yyyy"
+                        [min]="minDate"></kendo-datepicker>
+                </ng-container>
+
+                <ng-template #readOnlyDate>
+                    <div class="readonly-text">
+                        {{ meetingForm.get('meetingDate')?.value | date: 'dd-MMM-yyyy' }}
+                    </div>
+                </ng-template>
+            </div>
+
+            <div class="divider">
+                <kendo-label text="Start Time "></kendo-label>
+                <ng-container *ngIf="isEditable; else readOnlyStartTime">
+                    <kendo-timepicker formControlName="startTime"></kendo-timepicker>
+                </ng-container>
+
+                <ng-template #readOnlyStartTime>
+                    <div class="readonly-text">
+                        {{ meetingForm.get('startTime')?.value | date: 'shortTime' }}
+                        <!-- {{ meetingForm.get('startTime')?.value || '-' }} -->
+                    </div>
+                </ng-template>
+            </div>
+
+            <div class="divider">
+                <kendo-label text="End Time "></kendo-label>
+                <ng-container *ngIf="isEditable; else readOnlyEndTime">
+                    <kendo-timepicker formControlName="endTime"></kendo-timepicker>
+                </ng-container>
+
+                <ng-template #readOnlyEndTime>
+                    <div class="readonly-text">
+                        {{ meetingForm.get('endTime')?.value | date: 'shortTime' }}
+                        <!-- {{ meetingForm.get('endTime')?.value || '-' }} -->
+                    </div>
+                </ng-template>
+            </div>
+        </div>
+        <div class="top">
+            <div class="divider">
+                <kendo-label text="Reminder "></kendo-label>
+                <ng-container *ngIf="isEditable; else readOnlyReminder">
+                    <kendo-numerictextbox class="nm-box" formControlName="reminder" [min]="0" [format]="'n0'"
+                        [spinners]="true"></kendo-numerictextbox>
+                </ng-container>
+
+                <ng-template #readOnlyReminder>
+                    <div class="readonly-text">{{ meetingForm.get('reminder')?.value }} day(s)</div>
+                </ng-template>
+            </div>
+
+            <div class="divider-2">
+                <kendo-label text="Attendees "></kendo-label>
+                <kendo-multiselect *ngIf="isEditable; else readOnlyAttendees" [data]="auditeeDDvalues"
+                    [valuePrimitive]="true" (valueChange)="auditeeChange()" [textField]="'userId'"
+                    [valueField]="'userId'" formControlName="attendees" [autoClose]="false">
+                    <ng-template kendoMultiSelectHeaderTemplate>
+                        <span style="margin-left:11px">
+                            <input type="checkbox" id="chk" kendoCheckBox [checked]="isChecked"
+                                [indeterminate]="isIndet" (click)="onClick()" />
+                            <kendo-label for="chk">{{ toggleAllText }}</kendo-label>
+                        </span>
+                    </ng-template>
+
+                    <ng-template kendoMultiSelectItemTemplate let-dataItem>
+                        <span>
+                            <kendo-label for="chk-{{ dataItem.userId }}">
+                                <input type="checkbox" id="chk-{{ dataItem.userId }}" kendoCheckBox
+                                    [checked]="isItemSelected(dataItem)" />
+                            </kendo-label>
+                        </span>
+                        <span>{{ dataItem.userId }}</span>
+                    </ng-template>
+                </kendo-multiselect>
+                <ng-template #readOnlyAttendees>
+                    <div class="readonly-text">
+                        {{ meetingForm.get('attendees')?.value.join(', ') }}
+                    </div>
+                </ng-template>
+            </div>
+
+            <div class="divider-3">
+                <kendo-label text="Agenda"></kendo-label>
+                <ng-container *ngIf="isEditable; else readOnlyAgenda">
+                    <kendo-textarea class="scrol-txt" formControlName="agenda" rows="3"></kendo-textarea>
+                </ng-container>
+
+                <ng-template #readOnlyAgenda>
+                    <div class="readonly-text">{{ meetingForm.get('agenda')?.value }}</div>
+                </ng-template>
+            </div>
+        </div>
+
+        <div class="top">
+            <div class="divider-4">
+                <kendo-label text="SharePoint Link"></kendo-label>
+                <ng-container *ngIf="isEditable; else readOnlySharepoint">
+                    <kendo-textbox style="width: 100%;" formControlName="sharePointLink"></kendo-textbox>
+                </ng-container>
+
+                <ng-template #readOnlySharepoint>
+                    <div class="readonly-text">
+                        <a [href]="meetingForm.get('sharePointLink')?.value" target="_blank">
+                            {{ meetingForm.get('sharePointLink')?.value }}
+                        </a>
+                    </div>
+                </ng-template>
+            </div>
+            <div class="div-5">
+                <kendo-label text="Points for Discussion"></kendo-label>
+
+                <!-- Editable -->
+                <ng-container *ngIf="isEditable; else readOnlyBlock">
+                    <textarea kendoTextArea class="scrol-txt" rows="4" style="width:100%" placeholder="Enter points..."
+                        [formControl]="pointsForm.at(0).get('pointText')"></textarea>
+                </ng-container>
+
+                <!-- Read Only -->
+                <ng-template #readOnlyBlock>
+                    <ng-container *ngIf="pointsForm.at(0)?.get('pointText')?.value; else noPoints">
+                        <div class="readonly-text">
+                            {{ pointsForm.at(0).get('pointText')?.value }}
+                        </div>
+                    </ng-container>
+
+                    <ng-template #noPoints>
+                        <div class="readonly-text">No points available</div>
+                    </ng-template>
+                </ng-template>
+            </div>
+
+
+        </div>
+
+    </form>
+</div>
+<kendo-dialog *ngIf="showMomDialog" title="MOM - Accounts Payable Process" (close)="closeMom()" style="width: 75%;">
+    <kendo-grid [data]="momParticipants" [ngStyle]="{'min-height': minGridHeight1,'max-width':'65%'}"
+        class="kendo-grid-table" [resizable]="true" [loading]="loading">
+        <!-- S.NO -->
+        <kendo-grid-column title="S.NO." width="60">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem>
+                <ng-container>
+                    {{ rowIndex + 1 }}
+                </ng-container>
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="name" title="Name" width="340"></kendo-grid-column>
+        <!-- <kendo-grid-column field="title" title="Title" width="150"></kendo-grid-column>
+        <kendo-grid-column field="department" title="Department" width="150"></kendo-grid-column> -->
+    </kendo-grid>
+
+    <!-- Actions -->
+    <div class="top">
+        <button kendoButton [primary]="false" [icon]="'close'" class="ft-right custom-icon-btn"
+            style="margin-right: 8px;" (click)="cancelMomEdit()" *ngIf="isMomEditable">
+            Cancel
+        </button>
+        <button kendoButton [primary]="true" [icon]="'edit'" class="ft-right" style="margin-right: 8px;"
+            (click)="editMom()" [disabled]="!(current_tab_status == 'PENDING_FOR_REVIEW')" *ngIf="!isMomEditable">Edit
+        </button>
+        <button kendoButton [primary]="true" [icon]="'save'" class="ft-right" style="margin-right: 8px;"
+            (click)="saveMom()" *ngIf="isMomEditable">Save
+        </button>
+    </div>
+
+    <!-- MOM Notes Section -->
+    <div class="div-6 top">
+        <kendo-label text="Minutes Of Meeting"></kendo-label>
+        <!-- <kendo-textarea formControlName="points" rows="5"></kendo-textarea> -->
+        <ng-container *ngIf="isMomEditable; else readOnlyMom">
+            <kendo-textarea class="scrol-txt" [(ngModel)]="momText" rows="5"></kendo-textarea>
+        </ng-container>
+
+        <ng-template #readOnlyMom>
+            <div class="readonly-text">
+                {{ momText }}
+            </div>
+        </ng-template>
+    </div>
+</kendo-dialog>
+<div kendoDialogContainer></div>

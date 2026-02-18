@@ -1,0 +1,262 @@
+<kendo-card class="create-user-card">
+
+    <div>
+        <div class="show-buttons-large" *ngIf="isApprove && !isPeriodicFlow">
+            <button kendoButton *ngIf="hasWritePermission" [disabled]="isDisabledSave" (click)="addRiskQuantification()"
+                class="add-information-btn border-radius-4px" [primary]="true">
+                {{ saveUpdateText | translate }}
+            </button>
+            <button kendoButton *ngIf="isCancelBtn || isPeriodicFlow" (click)="cancelQuantification()"
+                class="add-information-btn cancel-Btn border-radius-4px" [primary]="false">
+                {{ 'master.common.cancel' | translate }}
+            </button>
+        </div>
+        <div *ngIf="isPeriodicFlow">
+            <span class="font-weight-bold" *ngIf="isPerviousResponseQuantification">{{ 'Current Response' | translate }} </span>
+            <span class="font-weight-bold" *ngIf="!isPerviousResponseQuantification">{{ 'Previous Response' | translate }} </span>
+            <button kendoButton class="add-information-btn border-radius-4px" (click)="addAssess()" [primary]="true"
+                *ngIf="hasWriteAccess" [disabled]="isActionPlan">
+                {{ 'Assess' | translate }}
+            </button>
+        </div>
+        <div *ngIf="isPreviousApprove">
+            <span class="font-weight-bold" *ngIf="isPerviousResponseQuantification">{{ 'Current Response' | translate }} </span>
+        </div>
+    </div>
+
+    <hr kendoCardSeparator class="card-seperator" *ngIf="isApprove || isPerviousResponseQuantification" />
+
+    <div [formGroup]="RiskQuantificationForm">
+
+        <!-- <button *ngIf="viewPage && hasWriteAccess" class="ct-btn" kendoButton [icon]="'edit'" (click)="editControl()"
+            style="margin-left: auto;">Edit</button>
+        <button *ngIf="viewPage" class="ct-btn" kendoButton [icon]="'arrow-left'" (click)="viewGrid()"
+            style="margin-left: auto;">Back</button> -->
+
+        <!-- First Row -->
+        <div class="main-divider">
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.liklyhood' | translate }} *</div>
+                    <div class="ews-field-value">{{riskQuantification?.likelihoodScore}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'itrisk.management.risk.assessment.liklyhood' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist *ngIf="!viewPage" [data]="liklyhoodList" textField="text" valueField="text"
+                    formControlName="likelihoodScore" [valuePrimitive]="true"
+                    (valueChange)="liklyhoodChange($event)"></kendo-dropdownlist>
+                <kendo-formerror>
+                    <div
+                        *ngIf="RiskQuantificationForm.controls.likelihoodScore.touched && RiskQuantificationForm.controls.likelihoodScore.errors?.required">
+                        {{ 'itrisk.management.risk.assessment.liklyhood.req' | translate }}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.impact' | translate }} *</div>
+                    <div class="ews-field-value">{{riskQuantification?.impactScore}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'itrisk.management.risk.assessment.impact' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist *ngIf="!viewPage" [data]="impactList" textField="text" valueField="text"
+                    formControlName="impactScore" [valuePrimitive]="true"
+                    (valueChange)="impactChange($event)"></kendo-dropdownlist>
+                <kendo-formerror>
+                    <div
+                        *ngIf="RiskQuantificationForm.controls.impactScore.touched && RiskQuantificationForm.controls.impactScore.errors?.required">
+                        {{ 'itrisk.management.risk.assessment.impact.req' | translate }}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.inherantRiskScore' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{riskQuantification?.riskScore}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage"
+                    text="{{ 'itrisk.management.risk.assessment.inherantRiskScore' | translate }} "
+                    class="field-label"></kendo-label>
+                <span *ngIf="!viewPage"> {{riskScoreValue}}</span>
+                <!-- <input *ngIf="!viewPage" kendoTextBox formControlName="riskScore" readonly /> -->
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.inherantRiskRating' | translate
+                        }}</div>
+                    <div class="ews-field-value">
+                        <span *ngIf="viewPage" [class.greenText]="inherantRiskRating=='Low'"
+                            [class.yellowText]="inherantRiskRating=='Medium'"
+                            [class.amberText]="inherantRiskRating=='Medium High'"
+                            [class.redText]="inherantRiskRating=='High'"> {{inherantRiskRating}}
+                        </span>
+                    </div>
+                </div>
+                <kendo-label *ngIf="!viewPage"
+                    text="{{ 'itrisk.management.risk.assessment.inherantRiskRating' | translate }} "
+                    class="field-label"></kendo-label>
+                <span *ngIf="!viewPage" [class.greenText]="inherantRiskRating=='Low'"
+                    [class.yellowText]="inherantRiskRating=='Medium'"
+                    [class.amberText]="inherantRiskRating=='Medium High'" [class.redText]="inherantRiskRating=='High'">
+                    {{inherantRiskRating}}
+                </span>
+            </div>
+
+        </div>
+
+        <!-- Second Row -->
+        <div class="main-divider">
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.inherantRiskClass' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{riskQuantification?.inherentRiskClass}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage"
+                    text="{{ 'itrisk.management.risk.assessment.inherantRiskClass' | translate }} "
+                    class="field-label"></kendo-label>
+                <span *ngIf="!viewPage"> {{InherantRiskClassValue}}</span>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.RiskAppetite' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{riskQuantification?.riskAppetite}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage"
+                    text="{{ 'itrisk.management.risk.assessment.RiskAppetite' | translate }} "
+                    class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="riskAppetite" />
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.consequences' | translate }}
+                    </div>
+                    <div class="ews-field-value" style="width:90% !important">{{riskQuantification?.riskConsiquences}}
+                    </div>
+                </div>
+                <kendo-label *ngIf="!viewPage"
+                    text="{{ 'itrisk.management.risk.assessment.consequences' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-textarea *ngIf="!viewPage" kendoTextArea class="textareaSizing"
+                    formControlName="riskConsiquences">
+                    <kendo-textarea-suffix class="custom-styling">
+                    </kendo-textarea-suffix>
+                </kendo-textarea>
+                <kendo-formerror>
+                    <div
+                        *ngIf="RiskQuantificationForm.controls.riskConsiquences.touched && RiskQuantificationForm.controls.riskConsiquences.errors?.required">
+                        {{ 'itrisk.management.risk.assessment.consequences.req' | translate }}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.owner' | translate }}</div>
+                    <div class="ews-field-value">{{riskQuantification?.riskOwner}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'itrisk.management.risk.assessment.owner' | translate }} "
+                    class="field-label"></kendo-label>
+                <kendo-textarea *ngIf="!viewPage" kendoTextArea class="textareaSizing" formControlName="riskOwner">
+                    <kendo-textarea-suffix class="custom-styling">
+                    </kendo-textarea-suffix>
+                </kendo-textarea>
+            </div>
+        </div>
+    </div>
+
+
+    <div *ngIf="isPerviousResponseQuantification">
+        <div>
+            <span class="font-weight-bold">{{ 'Previous Response' | translate }} </span>
+            <hr kendoCardSeparator class="card-seperator" />
+        </div>
+
+        <div class="main-divider">
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.liklyhood' | translate }}</div>
+                    <div class="ews-field-value">{{riskQunatificationHistory?.likelihoodScore}}</div>
+                </div>
+            </div>
+
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.impact' | translate }} </div>
+                    <div class="ews-field-value">{{riskQunatificationHistory?.impactScore}}</div>
+                </div>
+
+            </div>
+
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.inherantRiskScore' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{riskQunatificationHistory?.riskScore}}</div>
+                </div>
+            </div>
+
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.inherantRiskRating' | translate}}
+                    </div>
+                    <div class="ews-field-value">
+                        <span [class.greenText]="riskQunatificationHistory?.inherentRiskLevel=='Low'"
+                            [class.yellowText]="riskQunatificationHistory?.inherentRiskLevel=='Medium'"
+                            [class.amberText]="riskQunatificationHistory?.inherentRiskLevel=='Medium High'"
+                            [class.redText]="riskQunatificationHistory?.inherentRiskLevel=='High'"> {{riskQunatificationHistory?.inherentRiskLevel}}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Second Row -->
+        <div class="main-divider">
+
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.inherantRiskClass' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{riskQunatificationHistory?.inherentRiskClass}}</div>
+                </div>
+            </div>
+
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.RiskAppetite' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{riskQunatificationHistory?.riskAppetite}}</div>
+                </div>
+
+            </div>
+
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.consequences' | translate }}
+                    </div>
+                    <div class="ews-field-value" style="width:90% !important">
+                        {{riskQunatificationHistory?.riskConsiquences}}
+                    </div>
+                </div>
+            </div>
+
+            <div class="divider">
+                <div>
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.owner' | translate }}</div>
+                    <div class="ews-field-value">{{riskQunatificationHistory?.riskOwner}}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</kendo-card>

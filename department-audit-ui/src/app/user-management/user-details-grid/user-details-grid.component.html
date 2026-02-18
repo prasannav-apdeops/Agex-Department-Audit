@@ -1,0 +1,110 @@
+<kendo-card class="create-user-card">
+    <div>
+        <span class="user-details">Department Details</span>
+        <span class="ct-btn" *ngIf="showCreateBtn">
+            <kendo-dropdownbutton class="export" [data]="exportBtn" (itemClick)="onExportItemClick($event)"
+                [popupSettings]="{align: 'right',popupClass:'export-grid-menu'}" [buttonClass]="'export-grid-menu-btn'">
+                <span>Export As</span>
+                <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+            </kendo-dropdownbutton>
+            <kendo-dropdownbutton [data]="createRiskBtn" iconClass="k-icon k-i-plus"
+                (itemClick)="onCreateRiskItemClick($event)"
+                [popupSettings]="{align: 'right',popupClass:'create-user-menu'}" [buttonClass]="'create-user-menu-btn'">
+                <span> Create Risk</span>
+                <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+            </kendo-dropdownbutton>
+        </span>
+
+        <span *ngIf="showBtn" class="ct-btn1">
+            <button kendoButton [primary]="false" (click)="onCanceBtnClick()" class="cancelBtn">
+                Cancel
+            </button>
+            <button kendoButton [primary]="true" (click)="DeleteRisk()">
+                Delete
+            </button>
+        </span>
+
+    </div>
+
+
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+            <kendo-grid [kendoGridBinding]="gridData" [resizable]="true" [loading]="loading" [pageable]="true"
+                [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="true" (edit)="editHandler($event)"
+                (remove)="removeHandler($event)" [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}"
+                [sortable]="true" [sort]="sort" [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid"
+                [selectable]="true" (selectedKeysChange)="onSelectedKeysChange($event)"
+                [kendoGridSelectBy]="rowSelectionKey" [selectedKeys]="rowSelection">
+
+                <kendo-grid-checkbox-column [showSelectAll]="true" [width]="50" [columnMenu]="false">
+                </kendo-grid-checkbox-column>
+
+                <kendo-grid-column title="Sr No" width="80" [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="riskId" title="Risk Id" width="150" hidden=true [includeInChooser]="false">
+                </kendo-grid-column>
+                <kendo-grid-column field="riskUniqueId" title="Risk Id" width="150"></kendo-grid-column>
+                <kendo-grid-column field="riskName" title="Risk Name" width="150"></kendo-grid-column>
+                <kendo-grid-column field="riskDesc" title="Risk Description" width="150"></kendo-grid-column>
+                <kendo-grid-column field="riskType" title="Risk Type" width="150"></kendo-grid-column>
+                <kendo-grid-column field="riskEventType" title="Risk Event Type" width="150"></kendo-grid-column>
+                <kendo-grid-column field="riskCategory" title="Risk Category" width="150"></kendo-grid-column>
+                <kendo-grid-column field="riskPrimSource" title="Reason" width="150"></kendo-grid-column>
+                <kendo-grid-column field="riskSecondSource" title="Source" width="150"></kendo-grid-column>
+                <kendo-grid-command-column title="Take Actions" width="240" [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <button kendoButton [icon]="'preview'" (click)="viewHandler(dataItem)">View</button>
+                        <button kendoGridEditCommand [icon]="'edit'">Edit</button>
+                        <button kendoGridRemoveCommand [icon]="'delete'">Delete</button>
+                    </ng-template>
+                </kendo-grid-command-column>
+
+                <!--Excel Grid-->
+                <kendo-grid-excel [fetchData]="allData" fileName="Risk list.xlsx">
+                </kendo-grid-excel>
+                <!--PDF Grid-->
+                <kendo-grid-pdf fileName="Risk list.pdf" paperSize="A0" [allPages]="true" [repeatHeaders]="true">
+                    <kendo-grid-pdf-margin top="2cm" left="1cm" right="1cm" bottom="2cm"></kendo-grid-pdf-margin>
+                    <kendo-grid-column field="riskId" title="Risk Id" hidden=true [includeInChooser]="false">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="riskUniqueId" title="Risk Id" width="150"></kendo-grid-column>
+                    <kendo-grid-column field="riskName" title="Risk Name"></kendo-grid-column>
+                    <kendo-grid-column field="riskDesc" title="Risk Description"></kendo-grid-column>
+                    <kendo-grid-column field="riskType" title="Risk Type"></kendo-grid-column>
+                    <kendo-grid-column field="riskEventType" title="Risk Event Type"></kendo-grid-column>
+                    <kendo-grid-column field="riskCategory" title="Risk Category"></kendo-grid-column>
+                    <kendo-grid-column field="riskPrimSource" title="Primary Reason Source"></kendo-grid-column>
+                    <kendo-grid-column field="riskSecondSource" title="Secondary Reason Source"></kendo-grid-column>
+                </kendo-grid-pdf>
+            </kendo-grid>
+        </div>
+    </div>
+
+    <!--confirmation dialog for delete-->
+    <kendo-dialog title="Please confirm" *ngIf="showDeleteConfirmationDialog" (close)="closeDeleteConfirmationDialog()"
+        [minWidth]="250" [width]="450" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+        <p style="margin: 30px; text-align: center;">Are you sure you want to delete the Risk {{riskNameToDelete}} ?</p>
+        <kendo-dialog-actions>
+            <button kendoButton (click)="deleteConfirmationDialogAction('no')">No</button>
+            <button kendoButton (click)="deleteConfirmationDialogAction('yes')" primary="true">Yes</button>
+        </kendo-dialog-actions>
+    </kendo-dialog>
+
+    <kendo-dialog title="Please confirm" *ngIf="showBatchDeleteConfirmationDialog"
+        (close)="closeBatchDeleteConfirmationDialog()" [minWidth]="250" [width]="450"
+        style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+        <p style="margin: 30px; text-align: center;">Are you sure you want to delete the selected rows ?</p>
+        <kendo-dialog-actions>
+            <button kendoButton (click)="deleteBatchConfirmationDialogAction('no')">No</button>
+            <button kendoButton (click)="deleteBatchConfirmationDialogAction('yes')" primary="true">Yes</button>
+        </kendo-dialog-actions>
+    </kendo-dialog>
+</kendo-card>

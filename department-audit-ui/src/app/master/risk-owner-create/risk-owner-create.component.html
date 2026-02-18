@@ -1,0 +1,58 @@
+<kendo-card class="create-user-card">
+    <div class="header-container">
+        <div >
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header">{{ title | translate }} </span>
+            </kendo-splitter-pane>
+        </div>
+        <div class="show-buttons-large" *ngIf="!viewPage">
+            <button class="ct-btn border-radius-4px" kendoButton [primary]="false" (click)="cancel()">
+                {{ 'master.common.cancel' | translate }}
+            </button>
+            <button *ngIf="!editable && hasWriteAccess " class="ct-btn border-radius-4px" kendoButton [primary]="true" (click)="createRiskOwner('save')"
+                [disabled]="showCustomError || btnDisable">
+                {{ 'master.common.create' | translate }}
+            </button>
+            <button *ngIf="editable && hasWriteAccess " class="ct-btn border-radius-4px" kendoButton [primary]="true" (click)="createRiskOwner('update')"
+                [disabled]="showCustomError || btnDisable">
+                {{ 'master.common.update' | translate }}
+            </button>
+        </div>
+
+    </div>
+
+    <hr kendoCardSeparator class="card-seperator" />
+
+    <div [formGroup]="riskOwnerForm">
+
+        <button *ngIf="viewPage && hasWriteAccess " class="ct-btn" kendoButton [icon]="'edit'" (click)="editRiskOwner()"
+            style="margin-left: auto;">{{ 'master.common.edit' | translate }}</button>
+        <button *ngIf="viewPage" class="ct-btn" kendoButton [icon]="'arrow-left'" (click)="viewGrid()"
+            style="margin-left: auto;">{{ 'master.common.back' | translate }}</button>
+
+
+        <!-- First Row -->
+        <div class="main-divider">
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'master.RiskOwner' | translate }}</div>
+                    <div class="ews-field-value">{{riskOwnerMaster.riskOwner}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'master.RiskOwner' | translate }} *" class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="riskOwner" 
+                (focusout)="changeFinancialPeriod()"
+
+                    (keyup)="duplicateCheck($event)" />
+                <kendo-formerror>
+                    <div
+                        *ngIf="riskOwnerForm.controls.riskOwner.touched && riskOwnerForm.controls.riskOwner.errors?.required">
+                        {{ 'master.RiskOwner.required' | translate }}
+                    </div>
+                    <div *ngIf="showCustomError">
+                        {{customError}}
+                    </div>
+                </kendo-formerror>
+            </div>
+        </div>
+    </div>
+</kendo-card>

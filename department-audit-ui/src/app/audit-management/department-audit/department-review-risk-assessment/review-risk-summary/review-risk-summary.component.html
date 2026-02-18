@@ -1,0 +1,216 @@
+<!--Summary Grid -->
+<kendo-card class="full-width-card-admo custom-audit-card">
+    <kendo-card-header class="custom-header">
+        <div class="header-content">
+            <h3 class="title">Review Risk Assessment</h3>
+            <div class="button-box">
+                <div class="show-buttons-large">
+                    <button class="border-radius-4px" [icon]="'arrow-left'" kendoButton [primary]="true"
+                        (click)="onBackClick()">
+                        Back
+                    </button>
+                </div>
+            </div>
+        </div>
+    </kendo-card-header>
+    <kendo-card-body>
+        <kendo-grid [kendoGridBinding]="riskAssessmentData" class="report-grid" [resizable]="true"
+            [ngStyle]="{ 'max-width': maxGridWidth }" [sortable]="true" [reorderable]="true"
+            (sortChange)="onSortChange($event)">
+            <ng-container *ngFor="let header of riskHeader; let i = index">
+                <kendo-grid-column [field]="header.fieldName" [width]="header.width"
+                    [filterable]="header.fieldName !== 'sno' && header.fieldName !== 'isChecked' && header.fieldName !== 'takeAction'">
+                    <!-- Header Template -->
+                    <ng-template kendoGridHeaderTemplate>
+                        <ng-container *ngIf="header.fieldName === 'sno'; else normalHeader">
+                            <div class="d-flex gap-6 align-items-center">
+                                <span>{{ header.displayName }}</span>
+                                <div class="k-icon k-i-arrow-down"></div>
+                            </div>
+                        </ng-container>
+                        <ng-template #normalHeader>
+                            {{ header.displayName }}
+                        </ng-template>
+                    </ng-template>
+                    <!-- Cell Template -->
+                    <ng-template let-dataItem="dataItem" let-rowIndex="rowIndex" kendoGridCellTemplate>
+                        <div [class]="header?.className || ''" [style]="header?.style || ''">
+
+                            <!-- Serial No -->
+                            <ng-container *ngIf="header.fieldName === 'sno'">
+                                {{ rowIndex + 1 + skip }}
+                            </ng-container>
+                            <!-- Normal Field -->
+                            <ng-container
+                                *ngIf="header.fieldName !== 'sno' && header.fieldName !== 'takeAction' && header.fieldName !== 'isChecked'">
+                                {{
+                                header.pipeFormat
+                                ? (dataItem[header.fieldName] | date : header.pipeFormat)
+                                : dataItem[header.fieldName]
+                                }}
+                            </ng-container>
+                        </div>
+                    </ng-template>
+                </kendo-grid-column>
+            </ng-container>
+        </kendo-grid>
+    </kendo-card-body>
+</kendo-card>
+
+
+
+<!-- Review Grid -->
+<kendo-card class="full-width-card-admo custom-audit-card">
+    <kendo-card-header class="custom-header">
+        <div class="header-content">
+            <h3 class="title">Review</h3>
+            <div class="button-box">
+                <ng-container *ngIf="haveStatus">
+                    <div class="show-buttons-large">
+                        <strong [ngClass]="
+        currentStatus === 'Review Accepted' || currentStatus === 'Approved'
+          ? 'text-success'
+          : 'text-danger'
+      ">
+                            {{ currentStatus }}
+                        </strong>
+                    </div>
+                </ng-container>
+                <ng-container *ngIf="userGroup === 'Checker'">
+                <div class="show-buttons-large">
+                    <button class="border-radius-4px" [icon]="'eye'" kendoButton [primary]="true" (click)="onScoreClick()">
+                        View Risk Score
+                    </button>
+                </div>
+                <div class="show-buttons-large">
+                    <button class="border-radius-4px" [icon]="'eye'" kendoButton [primary]="true" (click)="onViewRiskDetails()">
+                        View All Risk
+                    </button>
+                </div>
+                <ng-container *ngIf="haveSubmitted">
+                    <div class="show-buttons-large">
+                        <button class="border-radius-4px" [icon]="'check'" kendoButton [primary]="true"
+                            (click)="onOpenDialogue('Accept')">
+                            Accept
+                        </button>
+                    </div>
+                    <div class="show-buttons-large">
+                        <button class="border-radius-4px" [icon]="'x'" kendoButton [primary]="true"
+                            (click)="onOpenDialogue('Decline')">
+                            Decline
+                        </button>
+                    </div>
+                </ng-container>
+                </ng-container>
+            </div>
+        </div>
+    </kendo-card-header>
+    <kendo-card-body>
+        <kendo-grid [kendoGridBinding]="riskReviewData" [skip]="skip" [pageSize]="pageSize" [pageable]="{
+    buttonCount: buttonCount,
+    info: info,
+    type: type,
+    previousNext: previousNext,
+    position: position
+  }" class="report-grid" [resizable]="true" (pageChange)="onPageChange($event)"
+            [ngStyle]="{ 'max-width': maxGridWidth }" [sortable]="true" [reorderable]="true"
+            (sortChange)="onSortChange($event)">
+            <ng-container *ngFor="let header of riskReviewHeader; let i = index">
+                <kendo-grid-column [field]="header.fieldName" [width]="header.width"
+                    [filterable]="header.fieldName !== 'sno' && header.fieldName !== 'isChecked' && header.fieldName !== 'takeAction'">
+                    <!-- Header Template -->
+                    <ng-template kendoGridHeaderTemplate>
+                        <ng-container *ngIf="header.fieldName === 'sno'; else normalHeader">
+                            <div class="d-flex gap-6 align-items-center">
+                                <span>{{ header.displayName }}</span>
+                                <div class="k-icon k-i-arrow-down"></div>
+                            </div>
+                        </ng-container>
+                        <ng-template #normalHeader>
+                            {{ header.displayName }}
+                        </ng-template>
+                    </ng-template>
+                    <!-- Cell Template -->
+                    <ng-template let-dataItem="dataItem" let-rowIndex="rowIndex" kendoGridCellTemplate>
+                        <div [class]="header?.className || ''" [style]="header?.style || ''">
+
+                            <!-- Serial No -->
+                            <ng-container *ngIf="header.fieldName === 'sno'">
+                                {{ rowIndex + 1 + skip }}
+                            </ng-container>
+                            <!-- Normal Field -->
+                            <ng-container
+                                *ngIf="header.fieldName !== 'sno' && header.fieldName !== 'takeAction' && header.fieldName !== 'isChecked'">
+                                <span [ngClass]="
+      header.fieldName === 'impact'
+        ? getImpactClass(dataItem[header.fieldName])
+        : header.fieldName === 'keyControlLevel'
+        ? getKeyControlClass(dataItem[header.fieldName])
+        : ''
+    ">
+                                    {{
+                                    header.pipeFormat
+                                    ? (dataItem[header.fieldName] | date : header.pipeFormat)
+                                    : dataItem[header.fieldName]
+                                    }}
+                                </span>
+                            </ng-container>
+                        </div>
+                    </ng-template>
+                </kendo-grid-column>
+            </ng-container>
+        </kendo-grid>
+    </kendo-card-body>
+</kendo-card>
+
+
+<!-- Accept Decline -->
+
+<kendo-dialog *ngIf="isShowDialogue" [width]="450" class="audit-charter-custom-panel" (close)="onCloseDialogue()">
+    <kendo-dialog-titlebar>
+        {{isAccept?'Accept':'Decline'}}
+    </kendo-dialog-titlebar>
+    <ng-container *ngIf="isAccept">
+        <div class="accept-icon-box">
+            <div class="accept-dialog-icon-border">
+                <div class="accept-dialog-icon-circle">
+                    <span class="k-icon k-i-check-outline accept-dialog-check-icon"></span>
+                </div>
+            </div>
+        </div>
+    </ng-container>
+    <ng-container *ngIf="!isAccept">
+        <div class="accept-icon-box">
+            <div class="reject-dialog-icon-border">
+                <div class="reject-dialog-icon-circle">
+                    <span class="k-icon k-i-close-outline k-i-x-outline k-i-error reject-dialog-check-icon"></span>
+                </div>
+            </div>
+        </div>
+    </ng-container>
+    <div class="accept-dialog-message">
+        {{isAccept?'Do you want to accept all the Risk?':'Do you want to decline all the Risk?'}}
+    </div>
+    <div class="accept-input-container">
+        <div class="accept-reason-box">
+            <kendo-label [text]="isAccept ? 'Reason for Accept' : 'Reason for Decline'"
+                style="text-align: left;"></kendo-label>
+            <kendo-textarea class="remarks-input" [(ngModel)]="acceptReason"
+                [placeholder]="isAccept ? 'Enter Accept Reason' : 'Enter Decline Reason'" [rows]="2" [cols]="1">
+            </kendo-textarea>
+        </div>
+    </div>
+    <div class="accept-footer">
+        <button kendoButton class="accept-footer-button" (click)="onCloseDialogue()">
+            No
+        </button>
+        <button kendoButton class="accept-footer-button" [primary]="true" (click)="onSubmitAccept()"
+            [disabled]="!acceptReason?.trim()">
+            Yes
+        </button>
+    </div>
+</kendo-dialog>
+
+<div class="overlay" *ngIf="isLoading">
+    <div class="loader"></div>
+</div>

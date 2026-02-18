@@ -1,0 +1,15 @@
+<!-- <div>
+  <ews-main-page *ngIf="!showLoginPage"></ews-main-page>
+  <ews-login *ngIf="showLoginPage" (success)="authSucess($event)"></ews-login>
+</div> -->
+
+<router-outlet></router-outlet>
+
+<!--alert action dialog-->
+<kendo-dialog title="Page has been idle!"  *ngIf="showIdleTimeOutDialog" class="action-dialog">
+  <p style="text-align: center;">Session will time out in {{countDownTime}} seconds</p>
+    <kendo-dialog-actions>
+        <button kendoButton (click)="onDialogButtonClick('logout')">Logout</button>
+        <button kendoButton (click)="onDialogButtonClick('stay')" primary="true">Stay</button>
+    </kendo-dialog-actions>
+</kendo-dialog>

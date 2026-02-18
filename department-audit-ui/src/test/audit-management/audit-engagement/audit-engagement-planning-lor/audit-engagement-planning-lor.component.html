@@ -1,0 +1,217 @@
+<div class="audit-custom-panel">
+  <!--Title Bar with Action Buttons-->
+  <kendo-card class="m-b-10 full-width-card-admo my-4">
+    <kendo-card-header class="k-hbox px-20 py-13">
+      <div class="d-flex justify-content-between" style="width: 100%">
+        <h1 class="m-0 p-0">LOR</h1>
+        <div class="d-flex gap-10">
+          <ng-container>
+            <!-- Maker -->
+            <button kendoButton iconClass="k-icon k-i-close-outline" *ngIf="userGroup == 'Maker'"
+              [disabled]="status == 'makerSubmitted' || status == 'Approved' || status == 'Rejected' || status == 'isSubmitted'"
+              (click)="onCancel()">
+              Cancel
+            </button>
+            <button kendoButton [primary]="true" icon="save"
+              [disabled]="status == 'makerSubmitted' || status == 'Approved' || status == 'Rejected' || status == 'isSubmitted'"
+              *ngIf="userGroup === 'Maker'" (click)="saveLorDetails('')">
+              Save
+            </button>
+            <button kendoButton iconClass="k-icon k-i-check-outline" [primary]="true"
+              [disabled]="status !== 'isSaved' || status == 'makerSubmitted'" *ngIf="userGroup === 'Maker'"
+              (click)="saveLorDetails('')">
+              Submit
+            </button>
+            <!-- Checker -->
+            <button kendoButton iconClass="k-icon k-i-check-outline" [primary]="true" [disabled]="!checkerSubmit"
+              *ngIf="userGroup === 'Checker'" (click)="saveLorDetails('')">
+              Submit
+            </button>
+
+            <!-- Approver -->
+            <button kendoButton iconClass="k-icon k-i-close-outline" [disabled]="status !== 'isSubmitted'"
+              *ngIf="userGroup === 'Approver'">
+              Reject
+            </button>
+<!--  -->
+            <button kendoButton iconClass="k-icon k-i-check-outline" [primary]="true"
+            [disabled]="status !== 'isSubmitted'" *ngIf="userGroup === 'Approver'"
+               (click)="onApprovedClick()">
+              Approve
+            </button>
+          </ng-container>
+
+          <kendo-dropdownbutton class="export p-8" [data]="[{ text: 'PDF', icon: 'pdf' }]"
+            [popupSettings]="{ align: 'right', popupClass: 'export-grid-menu' }" [buttonClass]="'export-grid-menu-btn'"
+            (itemClick)="onExportClick()" [disabled]="!enableExport">
+            <div class="d-flex gap-6">
+              <img src="\assets\images\download-file-icon.png" class="download-file-icon" />
+              <span class="fw-500 text-dark">Export As</span>
+              <span class="k-icon k-i-arrow-60-down k-i-arrow-chevron-down"></span>
+            </div>
+          </kendo-dropdownbutton>
+        </div>
+      </div>
+    </kendo-card-header>
+    <kendo-card-body>
+      <kendo-grid [data]="lorDetails" [resizable]="true">
+        <ng-container *ngFor="let header of showLorHeader">
+          <ng-container *ngIf="isLorData || userGroup == 'Approver'; else submitLor">
+            <kendo-grid-column [title]="header.displayName" [width]="header.width">
+              <ng-template let-dataItem kendoGridCellTemplate>
+                <div [class]="header?.className || ''" [style]="header?.style || ''" 
+                (click)="
+                    header['action']
+                      ? onSaveLorDetails(header.action, rowIndex)
+                      : ''
+                  ">
+                  {{
+                  header.fieldName === 'responsiblePerson'
+                  ? getResponsiblePersonNames(dataItem[header.fieldName])
+                  : !!header["pipeFormat"]
+                  ? (dataItem[header.fieldName] | date : header.pipeFormat)
+                  : dataItem[header.fieldName]
+                  }}
+                </div>
+              </ng-template>
+            </kendo-grid-column>
+          </ng-container>
+          <ng-template #submitLor>
+            <kendo-grid-column [title]="header.displayName" [width]="header.width">
+              <ng-template let-dataItem kendoGridCellTemplate>
+                <ng-container *ngIf="header.fieldRenderType == 'selectField'">
+                  <!-- {{auditUserList | json}} -->
+                  <kendo-dropdownlist *ngIf="!header.isMulti" [(ngModel)]="dataItem[header.fieldName]" (ngModelChange)="
+                      onFieldChange(dataItem, header.fieldName, $event)
+                    " [data]="auditUserList" [disabled]="!dataItem.isAdd"
+                    [textField]="'userId'" [valueField]="'email'"
+                    [placeholder]="'Enter ' + header.displayName">
+                  </kendo-dropdownlist>
+                  <kendo-multiselect [id]="header.fieldName" *ngIf="header.isMulti"
+                    [(ngModel)]="dataItem[header.fieldName]" (ngModelChange)="
+                      onFieldChange(dataItem, header.fieldName, $event)
+                    " [data]="auditUserList"   [textField]="'userId'" [valueField]="'email'"
+                    [disabled]="!dataItem.isAdd" [placeholder]="'Select ' + header.displayName">
+                  </kendo-multiselect>
+                </ng-container>
+                <ng-container *ngIf="header.fieldRenderType == 'textArea'">
+                  <kendo-textarea [(ngModel)]="dataItem[header.fieldName]" (ngModelChange)="
+                      onFieldChange(dataItem, header.fieldName, $event)
+                    " [rows]="2" [cols]="30" [disabled]="!dataItem.isAdd"
+                    [placeholder]="'Select ' + header.displayName">
+                  </kendo-textarea>
+                </ng-container>
+                <ng-container *ngIf="header.fieldRenderType == 'date'">
+                  <kendo-datepicker [(ngModel)]="dataItem[header.fieldName]" (ngModelChange)="
+                      onFieldChange(dataItem, header.fieldName, $event)
+                    " placeholder="DD/MM/YYYY" [format]="'dd/MM/yyyy'" [disabled]="!dataItem.isAdd" [min]="iap_from"
+                    [max]="iap_to">
+                  </kendo-datepicker>
+                </ng-container>
+              </ng-template>
+            </kendo-grid-column>
+          </ng-template>
+        </ng-container>
+
+        <kendo-grid-column title="Take Actions" width="70"
+          *ngIf="userGroup == 'Maker' && (status == '' || status == 'isSaved')">
+          <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+            <div class="d-flex gap-10">
+              <ng-container>
+                <span class="k-icon circle-17 d-flex {{
+                    rowIndex > 0
+                      ? 'k-i-pencil fs-9 bg-success'
+                      : lorIndex > 0
+                      ? 'k-i-check bg-success'
+                      : 'k-i-plus bg-warning'
+                  }}" (click)="onAddLor(rowIndex)"></span>
+                <span class="k-icon k-i-close bg-danger circle-17 d-flex" (click)="onRemoveLor(rowIndex)"></span>
+              </ng-container>
+            </div>
+          </ng-template>
+        </kendo-grid-column>
+
+        <kendo-grid-column title="Take Actions" width="70" *ngIf="userGroup == 'Checker' && status != 'isSubmitted'">
+          <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+            <div class="d-flex gap-10">
+              <ng-container>
+                <span class="k-link text-primary" style="text-decoration: underline; cursor: pointer"
+                  (click)="onSaveLorDetails('docUpload', rowIndex)">
+                  {{ "Add Document" }}
+                </span>
+              </ng-container>
+            </div>
+          </ng-template>
+        </kendo-grid-column>
+      </kendo-grid>
+    </kendo-card-body>
+  </kendo-card>
+  <kendo-dialog [width]="600" (close)="onSaveLorDetails()" [ngStyle]="{ display: isShowDialog ? '' : 'none' }">
+    <kendo-dialog-titlebar class="p-20 gap-10">
+      Add Documents
+    </kendo-dialog-titlebar>
+    <kendo-formfield>
+      <div class="px-20 pb-20 pt-30">
+        <div class="pb-4">
+          <kendo-label text="Sharepoint Link"></kendo-label>
+        </div>
+        <div class="d-flex">
+          <button kendoButton [primary]="false" class="border-radius-4px br-0 h-40 w-40">
+            <img src="\assets\images\hyperlink-icon.png" class="download-file-icon" />
+          </button>
+
+          <input kendoTextBox style="width: 90%" class="border-radius-0px" (input)="onChangeLinkDateAt()"
+            [(ngModel)]="sharedLinkVal.link" placeholder=" 
+                      https://bahwancybertek-my.sharepoint.com
+                    " />
+          <button kendoButton [primary]="false" class="border-radius-4px bl-0 h-40 w-20">
+            <span class="k-icon k-i-copy"></span>
+          </button>
+        </div>
+      </div>
+    </kendo-formfield>
+    <div class="py-30 d-flex btn-group-px10-py16" style="width: 100%">
+      <button kendoButton class="text-dark" (click)="onSaveLorDetails('cancel')">
+        Cancel
+      </button>
+      <button kendoButton [primary]="true" (click)="onSaveLorDetails('save')">
+        Confirm
+      </button>
+    </div>
+  </kendo-dialog>
+</div>
+
+<kendo-dialog [width]="600" class="audit-custom-panel" (close)="onApproval()"
+  [ngStyle]="{ display: isShowApprove ? '' : 'none' }">
+  <kendo-dialog-titlebar class="p-20 gap-10 border1-secondary">
+    Approve
+  </kendo-dialog-titlebar>
+  <kendo-formfield>
+    <div class="px-100 pt-30">
+      <div class="d-flex pb-12">
+        <div class="d-flex circle border5-success-50">
+          <div class="circle-38 d-flex bg-success-50 border5-success-75">
+            <span class="k-icon k-i-check-outline text-success fs-20"></span>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex font-regular">
+        Do you want to approve the assessment?
+      </div>
+      <div class="py-30">
+        <div class="pb-4 font-regular text-dark">
+          <kendo-label text="Approval Reason"></kendo-label>
+        </div>
+        <kendo-textarea [(ngModel)]="approvalReason" [rows]="2" [cols]="30" style="width: 100%"
+          placeholder="Enter Approval Reason"></kendo-textarea>
+      </div>
+    </div>
+  </kendo-formfield>
+  <div class="pb-30 d-flex btn-group-px10-py16" style="width: 100%">
+    <button kendoButton class="text-dark" (click)="onApproval('no')">No</button>
+    <button kendoButton [primary]="true" (click)="onApproval('yes')"
+      [disabled]="!approvalReason || approvalReason.trim() === ''">
+      Yes
+    </button>
+  </div>
+</kendo-dialog>

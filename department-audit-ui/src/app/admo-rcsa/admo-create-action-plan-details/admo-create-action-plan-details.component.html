@@ -1,0 +1,263 @@
+<div class="table-content">
+    <ng-template #template let-anchor>
+        <span>{{ anchor.nativeElement.innerText }}</span>
+    </ng-template>
+    <div>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+            <kendo-grid [resizable]="true" [pageSize]="pageSize" [reorderable]="true"
+                [kendoGridBinding]="gridDataReduce" (edit)="editHandler($event)" (cancel)="cancelHandler($event)"
+                (save)="saveHandler($event)" (remove)="removeHandler($event)" (add)="addHandler($event)"
+                [loading]="loading" [ngStyle]="{'max-width':maxGridWidth}" [columnMenu]="{ filter: true }" [sort]="sort"
+                [reorderable]="true" [resizable]="true" [sortable]="true" filterable="menu"
+                (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)">
+                <ng-template kendoGridToolbarTemplate>
+                    <button *ngIf="hasWriteAccess" kendoGridAddCommand class="border-radius-4px" [primary]="true">
+                        {{ 'admo.risk.assessment.ae.add' | translate }}
+                    </button>
+
+                    <button kendoButton (click)="submitActionPlan()" *ngIf="submitBtn && hasWriteAccess" [disabled]="btnDisable"
+                        [primary]="true" class="border-radius-4px assign-privilege-admo">
+                        {{ 'admo.risk.assessment.submit' | translate }}
+                    </button>
+
+                    <kendo-dropdownbutton class="export-admo" [data]="exportBtn" [disabled]="isExportDisable"
+                        (itemClick)="onExportItemClick($event)"
+                        [popupSettings]="{align: 'right',popupClass:'export-grid-menu'}"
+                        [buttonClass]="'export-grid-menu-btn'">
+                        <span>{{ 'itrisk.management.common.exportas' | translate }}</span>
+                        <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+                        <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                            <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                            <span>{{ updateLang(dataItem.text) }}</span>
+                        </ng-template>
+                    </kendo-dropdownbutton>
+                    <button kendoButton (click)="backPage()" class="border-radius-4px assign-privilege-admo"
+                        [primary]="false">
+                        {{ 'admo.master.management.cancel' | translate }}
+                    </button>
+
+                </ng-template>
+                <kendo-grid-column field="aeActionPlanUniqueId"
+                    title="{{ 'admo.risk.assessment.action.plan.id' | translate }}" width="150">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input [ngClass]="{ 'placeholder-active': !formGroup.get(column.field)?.value }"
+                            class="k-textbox border-none" readonly name="aeActivityUniqueId"
+                            [formControl]="formGroup.get(column.field)" />
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="auditableEntity"
+                    title="{{ 'admo.master.management.auditable.entity' | translate }}" width="150">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input [ngClass]="{ 'placeholder-active': !formGroup.get(column.field)?.value }"
+                            class="k-textbox border-none" readonly name="auditableEntity"
+                            [formControl]="formGroup.get(column.field)" />
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="actionPlan" title="{{ 'admo.risk.assessment.action.plan' | translate }}"
+                    width="250">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input name="actionPlan" #actionPlan class="k-textbox" autocomplete="off"
+                            [formControl]="formGroup.get(column.field)">
+                        <kendo-popup [anchor]="actionPlan"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            {{ 'admo.risk.assessment.action.plan.req' | translate }}
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="partiesResp"
+                    title="{{ 'admo.risk.assessment.action.parties.responsible' | translate }}" width="250">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <div #partiesResp>
+                            <kendo-dropdownlist [data]="partiesRespList" [textField]="'userName'"
+                                [formControl]="formGroup.get(column.field)" [valueField]="'userName'"
+                                [valuePrimitive]="true">
+                            </kendo-dropdownlist>
+                        </div>
+                        <kendo-popup [anchor]="partiesResp"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            {{ 'admo.risk.assessment.action.parties.responsible.req' | translate }}
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="status" title="{{ 'admo.master.management.status' | translate }}" width="250">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <div #status>
+                            <kendo-dropdownlist [data]="statusList" [textField]="'name'"
+                                [formControl]="formGroup.get(column.field)" [valueField]="'name'"
+                                [valuePrimitive]="true">
+                            </kendo-dropdownlist>
+                        </div>
+                        <kendo-popup [anchor]="status"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            {{ 'admo.risk.assessment.action.status.req' | translate }}
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="timeline" title="{{ 'admo.risk.assessment.action.timeline' | translate }}"
+                    width="200">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        {{dataItem.timeline | date: 'dd-MM-yyyy'}}
+                    </ng-template>
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <div #timeline>
+                            <kendo-datepicker [disabledDates]="disableDates" [formControl]="formGroup.get(column.field)"
+                                format="dd-MM-yyyy" formatPlaceholder="formatPattern">
+                            </kendo-datepicker>
+                        </div>
+                        <kendo-popup [anchor]="timeline"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            {{ 'admo.risk.assessment.action.timeline.req' | translate }}
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-command-column title="{{ 'itrisk.management.risk.register.it.risk.actions' | translate }}"
+                    width="250">
+                    <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem>
+                        <div *ngIf="hasWriteAccess">
+                            <button kendoGridEditCommand [icon]="'edit'" [disabled]="btnDisable"
+                                class="border-radius-50 pencil-background m-r-l-5px">
+                            </button>
+                            <!-- {{'itrisk.management.common.edit' | translate }} -->
+                            <button kendoGridRemoveCommand class="admo-left-10" [icon]="'close'" [disabled]="btnDisable"
+                                class="border-radius-50 close-background m-r-l-5px k-i-delete">
+
+                            </button>
+                            <!-- {{ 'itrisk.management.common.remove' | translate }} -->
+                            <button kendoGridSaveCommand [disabled]="formGroup?.invalid">{{isNew ? 'Add' : 'Update'}}
+                            </button>
+                            <button kendoGridCancelCommand class="admo-left-10">{{isNew ? 'Discard' :'Cancel'}}
+                            </button>
+                            <button *ngIf="dataItem?.aeActionPlanUniqueId" kendoButton [icon]="'link-vertical'"
+                                [disabled]="btnDisable"
+                                [ngClass]="dataItem.mappingId != null ? 'border-radius-50 pencil-background-blue m-r-l-5px k-i-delete' : 'border-radius-50 pencil-background m-r-l-5px k-i-delete'"
+                                (click)="MapFormControl(dataItem)">
+                            </button>
+                            <button *ngIf="dataItem?.aeActionPlanUniqueId" kendoButton [icon]="'parameter-date-time'"
+                                class="border-radius-50 eye-background" (click)="actionHistory(dataItem)"></button>
+                        </div>
+                    </ng-template>
+                </kendo-grid-command-column>
+                <kendo-grid-pdf fileName="Action Plan List.pdf" paperSize="A0" [allPages]="true" [repeatHeaders]="true">
+                    <ng-template kendoGridPDFTemplate let-pageNum="pageNum" let-totalPages="totalPages">
+                        <div class="page-template-pdf">
+                            <div class="pdf-header-flex">
+                                <div class="pdf-header-flex-one">
+                                    <p>{{ 'pdf.reported.by' | translate }} : {{profileName}}</p>
+                                    <p>{{ 'pdf.created.on' | translate }} : {{dateTime}}</p>
+                                </div>
+                                <div class="pdf-header-flex-two">
+                                    <h1>{{ 'admo.action.plan.list' | translate }}</h1>
+                                </div>
+                                <div class="pdf-header-flex-three">
+                                    <img [src]="headerImageUrl" alt="" width="380" height="100">
+                                </div>
+                            </div>
+                            <div class="header-border-lulu"></div>
+                            <div class="footer-pdf">
+                                <div class="footer-content">{{ 'pdf.bottom.page' | translate }} {{ pageNum }} {{
+                                    'pdf.bottom.page.of' | translate }} {{ totalPages }} </div>
+                            </div>
+                        </div>
+                    </ng-template>
+
+                    <kendo-grid-pdf-margin top="5.5cm" left="1cm" right="1cm" bottom="2cm"></kendo-grid-pdf-margin>
+                    <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="80"
+                        [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                            {{rowIndex+1}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="aeActionPlanUniqueId"
+                        title="{{ 'admo.risk.assessment.action.plan.id' | translate }}" width="150">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="auditableEntity"
+                        title="{{ 'admo.master.management.auditable.entity' | translate }}" width="150">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="actionPlan" title="{{ 'admo.risk.assessment.action.plan' | translate }}"
+                        width="250">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="partiesResp"
+                        title="{{ 'admo.risk.assessment.action.parties.responsible' | translate }}" width="250">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="status" title="{{ 'admo.master.management.status' | translate }}"
+                        width="120">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="timeline" title="{{ 'admo.risk.assessment.action.timeline' | translate }}"
+                        width="120">
+                        <ng-template kendoGridCellTemplate let-dataItem>
+                            {{dataItem.timeline | date: 'dd-MM-yyyy'}}
+                        </ng-template>
+                    </kendo-grid-column>
+                </kendo-grid-pdf>
+            </kendo-grid>
+        </div>
+    </div>
+</div>
+
+<!--dialog for Activate and Deactivate-->
+<kendo-dialog title="{{dialogBoxheading | translate }}" *ngIf="showHistoryDialog" (close)="closeHistoryDialog()"
+    [minWidth]="850" [width]="1000" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+    <div class="main-divider">
+        <div class="divider">
+            <div class="m-b-10">
+                <div>
+                    <ng-template #template let-anchor>
+                        <span>{{ anchor.nativeElement.innerText }}</span>
+                    </ng-template>
+                    <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+                        (mouseover)="showTooltip($event)" tooltipWidth="250">
+                        <kendo-grid [kendoGridBinding]="gridHistory" [resizable]="true" [loading]="loading"
+                            [pageable]="true" [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="true"
+                            [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true"
+                            [sort]="sort" [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                            (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)"
+                            #grid="kendoGrid">
+                            <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="80"
+                                [includeInChooser]="false">
+                                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                                    {{rowIndex+1}}
+                                </ng-template>
+                            </kendo-grid-column>
+                            <kendo-grid-column field="actionPlan"
+                                title="{{ 'admo.risk.assessment.action.plan' | translate }}" width="150">
+                            </kendo-grid-column>
+                            <kendo-grid-column field="operation"
+                                title="{{ 'admo.master.management.Operation' | translate }}" width="150">
+                            </kendo-grid-column>
+                            <kendo-grid-column field="createdBy"
+                                title="{{ 'admo.master.management.updatedBy' | translate }}" width="180">
+                            </kendo-grid-column>
+                            <kendo-grid-column field="createdDate"
+                                title="{{ 'admo.master.management.updatedDate' | translate }}" width="200">
+                                <ng-template kendoGridCellTemplate let-dataItem>
+                                    {{dataItem.modifiedDate | date: 'dd/MM/yyyy HH:mm:ss'}}
+                                </ng-template>
+                            </kendo-grid-column>
+                            <kendo-grid-column field="reason" title="{{ 'admo.master.management.Reason' | translate }}"
+                                width="150">
+                            </kendo-grid-column>
+                        </kendo-grid>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</kendo-dialog>
+<!--dialog for Activate and Deactivate-->
+
+<kendo-dialog title="{{ dialogBoxTitle | translate }}" *ngIf="isMapFormControl" (close)="cancelMapRisk()"
+    [minWidth]="250" [width]="1000" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+    <grc-admo-map-risk-form [action]="actionDetails"></grc-admo-map-risk-form>
+</kendo-dialog>

@@ -1,0 +1,16 @@
+<kendo-card class="create-user-card" style="margin-top: 10px;">
+    <div class="tabs-container">
+        <kendo-tabstrip>
+            <kendo-tabstrip-tab  title="{{ 'remainder.notification.policy.management' | translate }}" [selected]="true">
+                <ng-template kendoTabContent>
+                    <grc-remainder-policy-management></grc-remainder-policy-management>
+                </ng-template>
+            </kendo-tabstrip-tab>
+            <kendo-tabstrip-tab title="{{ 'remainder.notification.it.risk.management' | translate }}">
+                <ng-template kendoTabContent>
+                    <grc-remainder-itrisk-management></grc-remainder-itrisk-management>
+                </ng-template>
+            </kendo-tabstrip-tab>
+        </kendo-tabstrip>
+    </div>
+</kendo-card>

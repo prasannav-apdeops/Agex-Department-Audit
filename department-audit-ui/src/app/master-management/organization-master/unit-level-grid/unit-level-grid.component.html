@@ -1,0 +1,166 @@
+<kendo-card class="full-width-card mr0">
+    <div class="header-container-admo">
+        <div class="show-buttons-large-admo">
+            <kendo-dropdownbutton class="export-admo" [data]="exportBtn" (itemClick)="onExportItemClick($event)"
+                [popupSettings]="{align: 'right',popupClass:'export-grid-menu'}" [disabled]="exportDisable"
+                [buttonClass]="'export-grid-menu-btn'">
+                <span>{{ 'itrisk.management.common.exportas' | translate }}</span>
+                <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+                <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                    <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                    <span>{{ updateLang(dataItem.text) }}</span>
+                </ng-template>
+            </kendo-dropdownbutton>
+            <button kendoButton *ngIf="hasWriteAccess" [primary]="true" (click)="levelCreate()" [icon]="'plus'"
+                class="grid-create-btn">
+                {{ 'admo.master.management.create' | translate }}
+            </button>
+        </div>
+    </div>
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="250">
+            <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+                (mouseover)="showTooltip($event)" tooltipWidth="250">
+                <kendo-grid [kendoGridBinding]="levelGridData" [resizable]="true" [loading]="loading" [pageable]="true"
+                    [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="true"
+                    [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+                    [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                    (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid">
+                    <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="50"
+                        [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                            {{rowIndex+1}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="unituniqueId" title="{{ 'admo.master.management.unique.id' | translate }}"
+                        width="150" [includeInChooser]="false">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="level" title="{{ 'admo.master.management.level' | translate }}"
+                        width="150">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="createdBy" title="{{ 'admo.master.management.createdby' | translate }}"
+                        width="180">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="createdDate"
+                        title="{{ 'admo.master.management.createdDate' | translate }}" width="150">
+                        <ng-template kendoGridCellTemplate let-dataItem>
+                            {{dataItem.modifiedDate | date: 'dd/MM/yyyy'}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="reason" title="{{ 'admo.master.management.Reason' | translate }}"
+                        width="250">
+                    </kendo-grid-column>
+                    <kendo-grid-command-column title="{{ 'itrisk.management.common.takeactions' | translate }}"
+                        width="150" [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-dataItem>
+                            <button kendoButton *ngIf="hasWriteAccess" [icon]="'preview'"
+                                class="border-radius-50 eye-background" (click)="viewHandler(dataItem)"></button>
+                            <kendo-switch *ngIf="hasWriteAccess" class="m-l-10px switch-85"
+                                [(ngModel)]="dataItem.isActiveSwitch"
+                                [onLabel]="getOnLabel(dataItem.isActiveSwitch) | translate"
+                                [offLabel]="getOffLabel(dataItem.isActiveSwitch) | translate"
+                                (valueChange)="accountActiveChnageHandler(dataItem)">
+                            </kendo-switch>
+
+                        </ng-template>
+                    </kendo-grid-command-column>
+
+                    <!--PDF Grid-->
+                    <kendo-grid-pdf fileName="Unit Level list.pdf" paperSize="A0" [allPages]="true"
+                        [repeatHeaders]="true">
+                        <ng-template kendoGridPDFTemplate let-pageNum="pageNum" let-totalPages="totalPages">
+                            <div class="page-template-pdf">
+                                <div class="pdf-header-flex">
+                                    <div class="pdf-header-flex-one">
+                                        <p>{{ 'pdf.reported.by' | translate }} : {{profileName}}</p>
+                                        <p>{{ 'pdf.created.on' | translate }} : {{dateTime}}</p>
+                                    </div>
+                                    <div class="pdf-header-flex-two">
+                                        <h1>{{ 'pdf.title.unit.level.list' | translate }}</h1>
+                                    </div>
+                                    <div class="pdf-header-flex-three">
+                                        <img [src]="headerImageUrl" alt="" width="380" height="100">
+                                    </div>
+                                </div>
+                                <div class="header-border-lulu"></div>
+                                <div class="footer-pdf">
+                                    <div class="footer-content">{{ 'pdf.bottom.page' | translate }} {{ pageNum }} {{
+                                        'pdf.bottom.page.of' | translate }} {{ totalPages }} </div>
+                                </div>
+                            </div>
+                        </ng-template>
+
+                        <kendo-grid-pdf-margin top="5.5cm" left="1cm" right="1cm" bottom="2cm"></kendo-grid-pdf-margin>
+                        <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="80"
+                            [includeInChooser]="false">
+                            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                                {{rowIndex+1}}
+                            </ng-template>
+                        </kendo-grid-column>
+                        <kendo-grid-column field="unituniqueId"
+                            title="{{ 'admo.master.management.unique.id' | translate }}" width="150"
+                            [includeInChooser]="false">
+                        </kendo-grid-column>
+                        <kendo-grid-column field="level" title="{{ 'admo.master.management.level' | translate }}"
+                            width="150">
+                        </kendo-grid-column>
+                        <kendo-grid-column field="createdBy"
+                            title="{{ 'admo.master.management.createdby' | translate }}" width="180">
+                        </kendo-grid-column>
+                        <kendo-grid-column field="createdDate"
+                            title="{{ 'admo.master.management.createdDate' | translate }}" width="150">
+                            <ng-template kendoGridCellTemplate let-dataItem>
+                                {{dataItem.modifiedDate | date: 'dd/MM/yyyy'}}
+                            </ng-template>
+                        </kendo-grid-column>
+                        <kendo-grid-column field="reason" title="{{ 'admo.master.management.Reason' | translate }}"
+                            width="250">
+                        </kendo-grid-column>
+                    </kendo-grid-pdf>
+                </kendo-grid>
+            </div>
+        </div>
+    </div>
+</kendo-card>
+
+
+<kendo-dialog title="Unit Level History" [minWidth]="250" [width]="1050" *ngIf="confirmDialog" [maxHeight]="200"
+    [minHeight]="500" [height]="200" (close)="closeConfirmDialog()">
+    <grc-level-history></grc-level-history>
+</kendo-dialog>
+
+
+<kendo-dialog title="{{ dialogBoxTitle | translate }}" *ngIf="showDeleteConfirmationDialog" (close)="cancelDelete()"
+    [minWidth]="250" [width]="450" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+    <div class="main-divider" [formGroup]="deleteLevelForm">
+        <div class="m-b-10">
+            {{activeDeactiveMessage | translate }}
+        </div>
+        <div class="divider">
+            <kendo-label class="field-label" text="{{ 'master.common.remarks' | translate }} *"></kendo-label>
+            <div>
+                <kendo-textarea (blur)="checkTrim()" formControlName="remarks" kendoTextArea
+                    placeholder="{{ 'master.common.remarks' | translate }}" class="delete-popup-content">
+                </kendo-textarea>
+                <kendo-formerror>
+                    <div
+                        *ngIf="deleteLevelForm.controls.remarks.touched && deleteLevelForm.controls.remarks.errors?.required">
+                        {{ 'master.common.remarks.required' | translate }}
+                    </div>
+                </kendo-formerror>
+            </div>
+        </div>
+    </div>
+    <div class="floating-btn">
+        <button class="btn-right border-radius-4px" kendoButton [primary]="true" [disabled]="isDeleteDisable"
+            (click)="deleteLevel()">{{
+            'master.popup.confirm' | translate }}</button>
+        <button class="btn-right cancelButton border-radius-4px" kendoButton [primary]="false"
+            (click)="cancelDelete()">{{ 'master.common.cancel'
+            | translate }}</button>
+    </div>
+</kendo-dialog>

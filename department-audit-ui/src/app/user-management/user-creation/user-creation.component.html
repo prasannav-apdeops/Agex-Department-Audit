@@ -1,0 +1,551 @@
+<kendo-card class="create-user-card">
+    <div class="header-container">
+        <div>
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header">{{ 'user.management.user.employee.data' | translate }} </span>
+            </kendo-splitter-pane>
+
+        </div>
+        <div class="show-buttons-large" *ngIf="!viewPage">
+            <button class="ct-btn border-radius-4px" kendoButton [primary]="false" (click)="cancel()">
+                {{ 'master.common.cancel' | translate }}
+            </button>
+            <button *ngIf="!editable && hasWriteAccess" class="ct-btn border-radius-4px" kendoButton [primary]="true"
+                (click)="createUser()" [disabled]="btnDisable">
+                {{ 'master.common.create' | translate }}
+            </button>
+            <button *ngIf="editable  && hasWriteAccess" class="ct-btn border-radius-4px" kendoButton [primary]="true"
+                (click)="updateUser()" [disabled]="btnDisable">
+                {{ 'master.common.update' | translate }}
+            </button>
+        </div>
+        <div class="show-buttons-large" *ngIf="viewPage">
+            <button class="ct-btn" kendoButton [icon]="'edit'" (click)="editUser()" style="margin-left: auto;">
+                {{'itrisk.management.common.edit'|translate}}
+            </button>
+        </div>
+    </div>
+    <hr kendoCardSeparator class="card-seperator" />
+
+    <div [formGroup]="userCreationForm">
+        <!--first row-->
+        <div class="main-divider m-t-10px">
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{'user.management.employee.id'|translate}} </div>
+                    <div class="ews-field-value">{{userManagement?.userId}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{'user.management.employee.id'|translate}} *"
+                    class="field-content">
+                    <input kendoTextBox formControlName="userId" (keyup)="checkUniqueName($event)"
+                        (focusout)="employeeIDChange()" />
+                </kendo-label>
+                <kendo-formerror>
+                    <div
+                        *ngIf="userCreationForm.controls.userId.touched && userCreationForm.controls.userId.errors?.required">
+                        {{'user.management.employee.name.required'|translate}}
+                    </div>
+                </kendo-formerror>
+                <kendo-formerror *ngIf="isDuplicateName">
+                    <span>{{'user.management.name.already.exist'|translate}} </span>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{'user.management.user.first.name'|translate}}</div>
+                    <div class="ews-field-value">{{userManagement?.userFirstName}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{'user.management.user.first.name'|translate}} *"
+                    class="field-content">
+                    <input kendoTextBox formControlName="userFirstName" />
+                </kendo-label>
+                <kendo-formerror>
+                    <div
+                        *ngIf="userCreationForm.controls.userFirstName.touched && userCreationForm.controls.userFirstName.errors?.required">
+                        {{'user.management.first.name.required'|translate}}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{'user.management.user.last.name'|translate}}</div>
+                    <div class="ews-field-value">{{userManagement?.userLastName}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{'user.management.user.last.name'|translate}} *"
+                    class="field-content">
+                    <input kendoTextBox formControlName="userLastName" />
+                </kendo-label>
+                <kendo-formerror>
+                    <div
+                        *ngIf="userCreationForm.controls.userLastName.touched && userCreationForm.controls.userLastName.errors?.required">
+                        {{'user.management.last.name.required'|translate}}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{'user.management.user.employee.grade'|translate}}</div>
+                    <div class="ews-field-value">{{userManagement?.grade}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{'user.management.user.employee.grade'|translate}} *"
+                    class="field-content">
+                    <kendo-dropdownlist [data]="employeeGradeList" formControlName="grade">
+                    </kendo-dropdownlist>
+                </kendo-label>
+                <kendo-formerror>
+                    <div
+                        *ngIf="userCreationForm.controls.grade.touched && userCreationForm.controls.grade.errors?.required">
+                        {{'user.management.employee.grade.required'|translate}}
+                    </div>
+                </kendo-formerror>
+            </div>
+        </div>
+        <!--second row-->
+        <div class="main-divider">
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{'user.management.user.contact.no'|translate}}</div>
+                    <div class="ews-field-value">{{userManagement?.phoneNumber}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{'user.management.user.contact.no'|translate}} *"
+                    class="field-content">
+                    <input kendoTextBox formControlName="phoneNumber" (keypress)="numberOnly($event)"
+                        autocomplete="off" />
+                </kendo-label>
+                <kendo-formerror>
+                    <div
+                        *ngIf="userCreationForm.controls.phoneNumber.touched && userCreationForm.controls.phoneNumber.errors?.required">
+                        {{'user.management.user.contact.no.req'|translate}}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{'itrisk.management.common.status'|translate}}</div>
+                    <div class="ews-field-value">
+                        {{(userManagement?.accountActive==true)||(userManagement?.accountActive=='Y')?'On':'Off'}}
+                    </div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{'itrisk.management.common.status'|translate}} *"
+                    class="field-content">
+                    <kendo-switch [(ngModel)]="isActiveStatus" [ngModelOptions]="{standalone: true}"
+                        onLabel="{{ 'user.managment.status.on' | translate }}"
+                        offLabel="{{ 'user.managment.status.off' | translate }}" style="width: 75px;"
+                        (valueChange)="onChange($event)"></kendo-switch>
+                </kendo-label>
+                <kendo-formerror *ngIf="activeStatus=='N'">
+                    <div>
+                        {{'user.management.status.required'|translate}}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{'user.management.user.email.id'|translate}}</div>
+                    <div class="ews-field-value">{{userManagement?.email}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{'user.management.user.email.id'|translate}} *"
+                    class="field-content">
+                    <input kendoTextBox formControlName="email" />
+                </kendo-label>
+                
+                <kendo-formerror>
+                    <div
+                        *ngIf="userCreationForm.get('email')?.touched && userCreationForm.get('email')?.errors?.['required']">
+                        {{ 'user.management.email.is.required' | translate }}
+                    </div>
+                </kendo-formerror>
+
+                <kendo-formerror>
+                    <div
+                        *ngIf="userCreationForm.get('email')?.touched && userCreationForm.get('email')?.errors?.['pattern'] && !viewPage">
+                        Not a valid Email ID
+                    </div>
+                </kendo-formerror>
+            </div>
+        </div>
+
+        <hr kendoCardSeparator class="card-seperator m-t-10px" />
+        <!-- *************************************Organization Data******************************** -->
+        <div class="title-header">
+            <span class="page-header"> {{'user.management.oragnizarion.data'|translate}}</span>
+        </div>
+
+        <!--third row-->
+        <div class="main-divider">
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{'admo.master.management.auditable.entity'|translate}}</div>
+                    <div class="ews-field-value">{{auditableEntity}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{'admo.master.management.auditable.entity'|translate}} *"
+                    class="field-content">
+                    <kendo-dropdownlist [readonly]="isEditable" [data]="auditableEntityDetails"
+                        [textField]="'auditableEntity'" [valueField]="'auditableEntity'"
+                        (valueChange)="auditEntityChange($event)" formControlName="auditableEntity"
+                        [valuePrimitive]="true">
+                    </kendo-dropdownlist>
+                </kendo-label>
+                <kendo-formerror>
+                    <div
+                        *ngIf="userCreationForm.controls.auditableEntity.touched && userCreationForm.controls.auditableEntity.errors?.required">
+                        {{'admo.management.auditable.entity.required'|translate}}
+                    </div>
+                </kendo-formerror>
+            </div>
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{'admo.master.management.auditable.entity.string'|translate}}</div>
+                    <div class="ews-field-value">{{auditableEntityString}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{'admo.master.management.auditable.entity.string'|translate}} *"
+                    class="field-content">
+                    <input kendoTextBox readonly formControlName="auditableEntityString" />
+                </kendo-label>
+            </div>
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{'admo.master.management.auditable.entity.id'|translate}}</div>
+                    <div class="ews-field-value">{{auditableEntityId}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{'admo.master.management.auditable.entity.id'|translate}} *"
+                    class="field-content">
+                    <input kendoTextBox readonly formControlName="auditableEntityId" />
+                </kendo-label>
+            </div>
+
+            <div>
+                <hr kendoCardSeparator class="card-seperator m-t-10px" />
+                <div class="title-header">
+                    <span class="page-header">
+                        {{'user.management.reporting.user.mapping'|translate}}
+                    </span>
+                </div>
+                <div class="main-divider">
+                    <div class="divider">
+                        <div *ngIf="viewPage">
+                            <div class="ews-field-label">{{'user.management.group1'|translate}}</div>
+                            <div class="ews-field-value">{{groupName}}</div>
+                        </div>
+                        <kendo-label *ngIf="!viewPage" text="{{'user.management.group1'|translate}}*"
+                            class="field-content">
+                            <kendo-dropdownlist [readonly]="isEditable" [data]="groupList1" [textField]="'groupName'"
+                                [valueField]="'groupId'" [valuePrimitive]="true"
+                                (valueChange)="onSelectedGroupChangeAdmo($event,'group1')"
+                                formControlName="cnfgUserGroup">
+                            </kendo-dropdownlist>
+                        </kendo-label>
+                        <kendo-formerror>
+                            <div
+                                *ngIf="userCreationForm.controls.cnfgUserGroup.touched && userCreationForm.controls.cnfgUserGroup.errors?.required">
+                                {{'user.management.group.role.required'|translate}}
+                            </div>
+                        </kendo-formerror>
+                    </div>
+
+                    <div class="divider">
+                        <div *ngIf="viewPage">
+                            <div class="ews-field-label">{{'user.management.group2'|translate}}</div>
+                            <div class="ews-field-value">{{groupName2}}</div>
+                        </div>
+                        <kendo-label *ngIf="!viewPage" text="{{'user.management.group2'|translate}}"
+                            class="field-content">
+                            <kendo-dropdownlist [readonly]="isEditable" [data]="groupList2" [textField]="'groupName'"
+                                [valuePrimitive]="true" [valueField]="'groupId'"
+                                (valueChange)="onSelectedGroupChangeAdmo($event,'group2')"
+                                formControlName="cnfgUserGroup2">
+                            </kendo-dropdownlist>
+                        </kendo-label>
+                    </div>
+
+                    <div class="divider">
+                        <div *ngIf="viewPage">
+                            <div class="ews-field-label">{{'user.management.group3'|translate}}</div>
+                            <div class="ews-field-value">{{groupName3}}</div>
+                        </div>
+                        <kendo-label *ngIf="!viewPage" text="{{'user.management.group3'|translate}}"
+                            class="field-content">
+                            <kendo-dropdownlist [readonly]="isEditable" [data]="groupList3" [valuePrimitive]="true"
+                                [textField]="'groupName'" [valueField]="'groupId'"
+                                (valueChange)="onSelectedGroupChangeAdmo($event,'group3')"
+                                formControlName="cnfgUserGroup3">
+                            </kendo-dropdownlist>
+                        </kendo-label>
+
+                    </div>
+
+                    <div class="divider">
+                        <div *ngIf="viewPage">
+                            <div class="ews-field-label">{{'user.management.group4'|translate}}</div>
+                            <div class="ews-field-value">{{groupName4}}</div>
+                        </div>
+                        <kendo-label *ngIf="!viewPage" text="{{'user.management.group4'|translate}}"
+                            class="field-content">
+                            <kendo-dropdownlist [readonly]="isEditable" [data]="groupList4" [valuePrimitive]="true"
+                                [textField]="'groupName'" [valueField]="'groupId'"
+                                (valueChange)="onSelectedGroupChangeAdmo($event,'group4')"
+                                formControlName="cnfgUserGroup4">
+                            </kendo-dropdownlist>
+                        </kendo-label>
+                    </div>
+                    <div class="divider m-t-10px">
+                        <div *ngIf="viewPage">
+                            <div class="ews-field-label">{{'user.management.group5'|translate}}</div>
+                            <div class="ews-field-value">{{groupName5}}</div>
+                        </div>
+                        <kendo-label *ngIf="!viewPage" text="{{'user.management.group5'|translate}}"
+                            class="field-content">
+                            <kendo-dropdownlist [readonly]="isEditable" [data]="groupList5" [valuePrimitive]="true"
+                                [textField]="'groupName'" [valueField]="'groupId'"
+                                (valueChange)="onSelectedGroupChangeAdmo($event,'group5')"
+                                formControlName="cnfgUserGroup5">
+                            </kendo-dropdownlist>
+                        </kendo-label>
+                    </div>
+                    <div class="divider m-t-10px">
+                        <div *ngIf="viewPage">
+                            <div class="ews-field-label">{{'user.management.group6'|translate}}</div>
+                            <div class="ews-field-value">{{groupName6}}</div>
+                        </div>
+                        <kendo-label *ngIf="!viewPage" text="{{'user.management.group6'|translate}}"
+                            class="field-content">
+                            <kendo-dropdownlist [readonly]="isEditable" [data]="groupList6" [valuePrimitive]="true"
+                                [textField]="'groupName'" [valueField]="'groupId'"
+                                (valueChange)="onSelectedGroupChangeAdmo($event,'group6')"
+                                formControlName="cnfgUserGroup6">
+                            </kendo-dropdownlist>
+                        </kendo-label>
+                    </div>
+                </div>
+            </div>
+            <div style="display: flex;justify-content: end;" *ngIf="!viewPage ">
+                <button class="border-radius-4px" *ngIf="hasWriteAccess" kendoButton [primary]="true"
+                    (click)="clearGroup()">
+                    {{ 'clear.btn' | translate }}
+                </button>
+            </div>
+            <div *ngIf="!viewPage && !editable">
+                <hr kendoCardSeparator class="card-seperator m-t-10px" />
+                <div class="title-header">
+                    <span class="page-header"> {{'user.management.user.credential'|translate}}</span>
+                </div>
+                <div class="main-divider">
+                    <div class="divider">
+                        <div *ngIf="viewPage">
+                            <div class="ews-field-label">{{'user.management.user.password'|translate}}</div>
+                            <div class="ews-field-value">********</div>
+                        </div>
+                        <kendo-label *ngIf="!viewPage" text="{{'user.management.user.password'|translate}} *"
+                            class="field-content">
+                            <input kendoTextBox type="password" name="password" value="" autocomplete="new-password"
+                                formControlName="password" />
+                        </kendo-label>
+                        <kendo-formerror>
+                            <div
+                                *ngIf="userCreationForm.controls.password.touched && userCreationForm.controls.password.errors?.required">
+                                {{'user.management.user.password.required'|translate}}
+                            </div>
+                        </kendo-formerror>
+                    </div>
+                </div>
+            </div>
+            <div *ngIf="!viewPage" class="show-buttons-small">
+                <button class="ct-btn" kendoButton [primary]="false" (click)="cancel()" style="margin-right: 16px;">
+                    {{ 'master.common.cancel' | translate }}
+                </button>
+                <button *ngIf="!editable" class="ct-btn" kendoButton [primary]="true" (click)="createUser()"
+                    style="margin-right: 16px;">
+                    {{ 'master.common.create' | translate }}
+                </button>
+                <button *ngIf="editable" class="ct-btn" kendoButton [primary]="true" (click)="updateUser()"
+                    style="margin-right: 16px;">
+                    {{ 'policy.management.common.save' | translate }}
+                </button>
+            </div>
+        </div>
+
+        <hr *ngIf="groupMenu1" kendoCardSeparator class="card-seperator" />
+        <div class="m-t-10px page-header" *ngIf="groupMenu1"> {{'user.management.assign.privilege'|translate}} </div>
+        <div *ngIf="groupMenu1" class="access-right-grid">
+            <div class="grid-header">{{ 'user.management.access.rights.group1' | translate }} {{groupName}} </div>
+            <kendo-grid [data]="accessMenuGridData" [resizable]="true">
+                <kendo-grid-column field="menuName" title="{{'user.management.menu.items'|translate}}">
+                </kendo-grid-column>
+
+                <kendo-grid-column title="{{'user.management.menu.read'|translate}} " field="hasReadAccess">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <span *ngIf="dataItem.hasReadAccess" class="k-icon k-i-check"></span>
+                        <span *ngIf="!dataItem.hasReadAccess" class="k-icon k-i-close"></span>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column title="{{'user.management.menu.write'|translate}}" field="hasWriteAccess">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <span *ngIf="dataItem.hasWriteAccess" class="k-icon k-i-check"></span>
+                        <span *ngIf="!dataItem.hasWriteAccess" class="k-icon k-i-close"></span>
+                    </ng-template>
+                </kendo-grid-column>
+            </kendo-grid>
+        </div>
+        <div *ngIf="groupMenu2" class="access-right-grid">
+            <div class="grid-header">{{ 'user.management.access.rights.group2' | translate }} {{groupName2}}</div>
+            <kendo-grid [data]="accessMenuGridData2" [resizable]="true">
+                <kendo-grid-column field="menuName" title="{{'user.management.menu.items'|translate}}">
+                </kendo-grid-column>
+
+                <kendo-grid-column title="{{'user.management.menu.read'|translate}}" field="hasReadAccess">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <span *ngIf="dataItem.hasReadAccess" class="k-icon k-i-check"></span>
+                        <span *ngIf="!dataItem.hasReadAccess" class="k-icon k-i-close"></span>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column title="{{'user.management.menu.write'|translate}} " field="hasWriteAccess">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <span *ngIf="dataItem.hasWriteAccess" class="k-icon k-i-check"></span>
+                        <span *ngIf="!dataItem.hasWriteAccess" class="k-icon k-i-close"></span>
+                    </ng-template>
+                </kendo-grid-column>
+            </kendo-grid>
+        </div>
+
+
+        <div *ngIf="groupMenu3" class="access-right-grid">
+            <div class="grid-header">{{ 'user.management.access.rights.group3' | translate }}{{groupName3}}</div>
+            <kendo-grid [data]="accessMenuGridData3" [resizable]="true">
+                <kendo-grid-column field="menuName" title="{{'user.management.menu.items'|translate}}">
+                </kendo-grid-column>
+
+                <kendo-grid-column title="{{'user.management.menu.read'|translate}}" field="hasReadAccess">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <span *ngIf="dataItem.hasReadAccess" class="k-icon k-i-check"></span>
+                        <span *ngIf="!dataItem.hasReadAccess" class="k-icon k-i-close"></span>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column title="{{'user.management.menu.write'|translate}} " field="hasWriteAccess">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <span *ngIf="dataItem.hasWriteAccess" class="k-icon k-i-check"></span>
+                        <span *ngIf="!dataItem.hasWriteAccess" class="k-icon k-i-close"></span>
+                    </ng-template>
+                </kendo-grid-column>
+            </kendo-grid>
+        </div>
+
+        <div *ngIf="groupMenu4" class="access-right-grid">
+            <div class="grid-header">{{ 'user.management.access.rights.group4' | translate }} {{groupName4}}</div>
+            <kendo-grid [data]="accessMenuGridData4" [resizable]="true">
+                <kendo-grid-column field="menuName" title="{{'user.management.menu.items'|translate}}">
+                </kendo-grid-column>
+
+                <kendo-grid-column title="{{'user.management.menu.read'|translate}}" field="hasReadAccess">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <span *ngIf="dataItem.hasReadAccess" class="k-icon k-i-check"></span>
+                        <span *ngIf="!dataItem.hasReadAccess" class="k-icon k-i-close"></span>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column title="{{'user.management.menu.write'|translate}} " field="hasWriteAccess">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <span *ngIf="dataItem.hasWriteAccess" class="k-icon k-i-check"></span>
+                        <span *ngIf="!dataItem.hasWriteAccess" class="k-icon k-i-close"></span>
+                    </ng-template>
+                </kendo-grid-column>
+            </kendo-grid>
+        </div>
+
+
+        <div *ngIf="groupMenu5" class="access-right-grid">
+            <div class="grid-header">{{ 'user.management.access.rights.group5' | translate }} {{groupName5}}</div>
+            <kendo-grid [data]="accessMenuGridData5" [resizable]="true">
+                <kendo-grid-column field="menuName" title="{{'user.management.menu.items'|translate}}">
+                </kendo-grid-column>
+
+                <kendo-grid-column title="{{'user.management.menu.read'|translate}}" field="hasReadAccess">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <span *ngIf="dataItem.hasReadAccess" class="k-icon k-i-check"></span>
+                        <span *ngIf="!dataItem.hasReadAccess" class="k-icon k-i-close"></span>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column title="{{'user.management.menu.write'|translate}} " field="hasWriteAccess">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <span *ngIf="dataItem.hasWriteAccess" class="k-icon k-i-check"></span>
+                        <span *ngIf="!dataItem.hasWriteAccess" class="k-icon k-i-close"></span>
+                    </ng-template>
+                </kendo-grid-column>
+            </kendo-grid>
+        </div>
+        <div *ngIf="groupMenu6" class="access-right-grid">
+            <div class="grid-header">{{ 'user.management.access.rights.group6' | translate }} {{groupName6}}</div>
+            <kendo-grid [data]="accessMenuGridData6" [resizable]="true">
+                <kendo-grid-column field="menuName" title="{{'user.management.menu.items'|translate}}">
+                </kendo-grid-column>
+
+                <kendo-grid-column title="{{'user.management.menu.read'|translate}}" field="hasReadAccess">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <span *ngIf="dataItem.hasReadAccess" class="k-icon k-i-check"></span>
+                        <span *ngIf="!dataItem.hasReadAccess" class="k-icon k-i-close"></span>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column title="{{'user.management.menu.write'|translate}} " field="hasWriteAccess">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <span *ngIf="dataItem.hasWriteAccess" class="k-icon k-i-check"></span>
+                        <span *ngIf="!dataItem.hasWriteAccess" class="k-icon k-i-close"></span>
+                    </ng-template>
+                </kendo-grid-column>
+            </kendo-grid>
+        </div>
+    </div>
+</kendo-card>
+
+<kendo-card class="History-card" *ngIf="isHistoryTable">
+    <div class="p-10">
+        <span class="History-title">{{ 'admo.master.management.history' | translate }}</span>
+    </div>
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+            <kendo-grid [kendoGridBinding]="userHistoryDetails" [resizable]="true" [loading]="isHistoryLoading"
+                [pageable]="true" [pageSize]="pageSize" [skip]="skip"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }" #grid="kendoGrid">
+
+                <kendo-grid-column title="{{ 'admo.master.management.SrNO' | translate }}" width="60"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="operation" title="{{ 'admo.master.management.Operation' | translate }}"
+                    width="100">
+                </kendo-grid-column>
+                <kendo-grid-column field="username" title="{{ 'admo.master.management.updatedBy'  | translate }}"
+                    width="180">
+                </kendo-grid-column>
+                <kendo-grid-column field="revTimestamp" title="{{ 'admo.master.management.updatedDate' | translate }}"
+                    width="150">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        {{dataItem.revTimestamp | date: 'dd/MM/yyyy'}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="comment" title="{{ 'admo.master.management.Reason' | translate }}"
+                    width="100">
+                </kendo-grid-column>
+            </kendo-grid>
+        </div>
+    </div>
+</kendo-card>
+
+<grc-loading *ngIf="isLoading"></grc-loading>

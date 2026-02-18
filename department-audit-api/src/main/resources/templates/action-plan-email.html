@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+	<title>Action Plan Reminder</title>
+</head>
+
+<body>
+	<p>Dear Sir/Madam,</p>
+	<p>There  <span th:text="${kriCount > 1 ? 'are' : 'is'}"></span> <span th:text="${kriCount}"></span> <span th:text="${prePromptText}"></span> <span th:text="${dueDate}"></span> <span th:text="${postPromptText !='' ? 'that requires your initiation.' : 'for your initiation.'}"></span><span th:text="${promptText}"></span></p>
+	<p>Please find details of the actionable item(s) in the table below.</p>
+	<p><a th:href="${rt360url}">Click Here to Login</a></p>
+		
+	
+	<table border="1">
+		<thead>
+			<tr>
+				<th>Sr. No</th>
+				<th>KRI ID</th>
+				<th>KRI Name</th>
+				<th>Description</th>
+				<th>Nature of KRI</th>
+				<th>KRI Type</th>
+				<th>Enterprise KRI</th>
+				<th>Department</th>
+				<th>Risk Owner</th>
+				<th>Financial Year</th>	
+				<th>Financial Period</th>				
+				<th>Action Plan</th>
+				<th>Justification</th>
+				<th>Parties Responsible</th>				
+				<th>Action Status</th>
+				<th>Time line</th>
+
+			</tr>
+		</thead>
+		<tbody>
+			<tr th:each="kri, stat : ${kris}">
+				<td th:text="${stat.index + 1}"></td>
+				<td th:text="${kri.kriLibrary?.uniqueId}"></td>
+				<td th:text="${kri.kriLibrary?.kriName}"></td>
+				<td th:text="${kri.kriLibrary?.kriDesc}"></td>
+				<td th:text="${kri.kriLibrary?.natureOfKri}"></td>
+				<td th:text="${kri.kriLibrary?.riskIndicatorType}"></td>
+				<td th:text="${kri.kriLibrary?.enterpriseKi}"></td>
+				<td th:text="${kri.kriLibrary?.kriMapCategory?.department}"></td>
+				<td th:text="${kri.kriLibrary?.kriMapCategory?.owner}"></td>	
+				<td th:text="${kri.kriLibrary?.activeKriMetricsUpdate?.financialYear}"></td>
+				<td th:text="${kri.kriLibrary?.activeKriMetricsUpdate?.frequency}"></td>	
+				<td th:text="${kri.actionPlan}"></td>
+				<td th:text="${kri.justification}"></td>
+				<td th:text="${kri.partiesResponsible}"></td>	
+				<td th:text="${kri.status}"></td>	
+				<td th:text="${kri.actionCreatedDateString}"></td>	
+
+			</tr>
+		</tbody>
+	</table>
+	<p>Regards,<br />Risk Team<br />Lulu Exchange</p>
+	<p><small>This is a system-generated alert. Kindly do not respond to this.</small></p>
+</body>
+
+</html>

@@ -1,0 +1,87 @@
+<kendo-card class="create-user-card">
+    <div>
+        <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+            <span class="page-header">
+                {{ 'Risk Quantification' | translate }}
+            </span>
+        </kendo-splitter-pane>
+        <hr kendoCardSeparator class="card-seperator" />
+    </div>
+    <div class="main-divider m-t-10px">
+        <div class="divider">
+            <div>
+                <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.liklyhood' | translate }}
+                </div>
+                <div class="ews-field-value">{{riskQuantification?.likelihoodScore}}</div>
+            </div>
+        </div>
+
+        <div class="divider">
+            <div>
+                <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.impact' | translate }}
+                </div>
+                <div class="ews-field-value">{{riskQuantification?.impactScore}}</div>
+            </div>
+        </div>
+
+        <div class="divider">
+            <div>
+                <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.inherantRiskScore' |
+                    translate }}
+                </div>
+                <div class="ews-field-value">{{riskQuantification?.riskScore}}</div>
+            </div>
+        </div>
+
+        <div class="divider">
+            <div>
+                <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.inherantRiskRating' |
+                    translate
+                    }}</div>
+                <div class="ews-field-value">
+                    <span [class.greenText]="inherantRiskRating=='Low'"
+                        [class.yellowText]="inherantRiskRating=='Medium'"
+                        [class.amberText]="inherantRiskRating=='Medium High'"
+                        [class.redText]="inherantRiskRating=='High'"> {{inherantRiskRating}}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Second Row -->
+    <div class="main-divider m-t-10px">
+        <div class="divider">
+            <div>
+                <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.inherantRiskClass' |
+                    translate }}
+                </div>
+                <div class="ews-field-value">{{riskQuantification?.inherentRiskClass}}</div>
+            </div>
+        </div>
+
+        <div class="divider">
+            <div>
+                <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.RiskAppetite' | translate }}
+                </div>
+                <div class="ews-field-value" style="width:97% !important">{{riskQuantification?.riskAppetite}}</div>
+            </div>
+        </div>
+        <div class="divider">
+            <div>
+                <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.consequences' | translate }}
+                </div>
+                <div class="ews-field-value" style="width:90% !important">
+                    {{riskQuantification?.riskConsiquences}}
+                </div>
+            </div>
+        </div>
+        <div class="divider">
+            <div>
+                <div class="ews-field-label">{{ 'itrisk.management.risk.assessment.owner' | translate }}</div>
+                <div class="ews-field-value">{{riskQuantification?.riskOwner}}</div>
+            </div>
+        </div>
+    </div>
+</kendo-card>

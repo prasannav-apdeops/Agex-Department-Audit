@@ -1,0 +1,67 @@
+<div>
+    <ng-template #template let-anchor>
+        <span>{{ anchor.nativeElement.innerText }}</span>
+    </ng-template>
+    <div>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="1000">
+                 <kendo-grid [kendoGridBinding]="gridDataReduce" [resizable]="true" [loading]="loading"
+                filterable="menu" [filterable]="false" [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}"
+                [sortable]="true" [sort]="sort" [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                (edit)="editHandler($event)" (cancel)="cancelHandler($event)" (save)="saveHandler($event)"
+                (remove)="removeHandler($event)" (add)="addHandler($event)"
+                (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid">
+                <ng-template kendoGridToolbarTemplate>
+                    <button kendoGridAddCommand class="border-radius-4px" [primary]="true">
+                        {{ 'admo.risk.assessment.ae.add' | translate }}
+                    </button>
+                    <button kendoButton *ngIf="isViewActivityObjective" (click)="backPage()"
+                        class="border-radius-4px assign-privilege-admo" [primary]="false">
+                        {{ 'admo.master.management.cancel' | translate }}
+                    </button>
+                </ng-template>
+                <kendo-grid-column field="aeActivityUniqueId"
+                    title="{{ 'admo.risk.assessment.ae.activity.id' | translate }}" width="80">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input [ngClass]="{ 'placeholder-active': !formGroup.get(column.field)?.value }"
+                            class="k-textbox border-none" readonly name="aeActivityUniqueId"
+                            [formControl]="formGroup.get(column.field)" />
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="description" title="{{ 'admo.risk.assessment.ae.activity' | translate }}"
+                    width="250">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input name="description" (blur)="getTrimmedLevelValue()" (focusout)="duplicateVerify()" #justification class="k-textbox"
+                            [formControl]="formGroup.get(column.field)">
+                        <kendo-popup [anchor]="justification.wrapper"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched) && !isDuplicateDescription"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            {{ 'admo.ae.activity.req' | translate }}
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-command-column title="{{ 'itrisk.management.risk.register.it.risk.actions' | translate }}"
+                    width="200">
+                    <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem>
+                        <div>
+                            <button  *ngIf="(dataItem?.riskDetailExistsFlag).trim().toUpperCase() === 'N'" kendoGridEditCommand [primary]="true">
+                                {{'itrisk.management.common.edit' | translate }}</button>
+                            <button  *ngIf="(dataItem?.riskDetailExistsFlag).trim().toUpperCase() === 'N'" kendoGridRemoveCommand class="admo-left-10">
+                                {{ 'itrisk.management.common.remove' | translate }}
+                            </button>
+                            <button  *ngIf="(dataItem?.riskDetailExistsFlag).trim().toUpperCase() === 'N'" kendoGridSaveCommand
+                                [disabled]="formGroup?.invalid || isDuplicateDescription">
+                                {{isNew ? 'Add' : 'Update'}}
+                            </button>
+                            <button  *ngIf="(dataItem?.riskDetailExistsFlag).trim().toUpperCase() === 'N'" kendoGridCancelCommand class="admo-left-10">{{isNew ?
+                                'Discard' :'Cancel'}}
+                            </button>
+                        </div>
+                    </ng-template>
+                </kendo-grid-command-column>
+            </kendo-grid>
+        </div>
+    </div>
+</div>

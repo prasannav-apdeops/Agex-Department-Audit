@@ -1,0 +1,240 @@
+<div *ngIf="!readonly">
+<kendo-grid class="kendo-grid-table" [resizable]="true" [kendoGridBinding]="gridData"
+ (add)="addHandler($event)" #myGrid
+ [pageable]="true"
+    [pageSize]="10"
+    (cancel)="cancelHandler($event)" [rowClass]="isDisabled" kendoGridSelectBy="id"
+    [selectable]="{ mode: 'multiple', drag: true, multipleRanges: true }" [(selectedKeys)]="mySelection"
+    (remove)="removeHandler($event,'Deactivate')" (save)="saveHandler($event)" (edit)="editHandler($event)">
+    <ng-template kendoGridToolbarTemplate>
+        <div class="legend">
+            <div class="legend-item">
+                <span class="dot approved"></span> Approved
+            </div>
+
+            <div class="legend-item">
+                <span class="dot completed"></span> Completed
+            </div>
+            <div class="legend-item">
+                <span class="dot rejected"></span> Rejected
+            </div>
+            <div class="legend-item">
+                <span class="dot submitted"></span> Submitted
+            </div>
+            <div class="fg-2">
+                <button kendoButton [primary]="true" class="ft-right" (click)="submit_review()"
+                    *ngIf="!this.roleChecker && enable_review_button">Submit For Review</button>
+                <button kendoButton [primary]="true" class="ft-right" (click)="approval()"
+                    *ngIf="this.roleChecker && mySelection.length>=1">Approve</button>
+            </div>
+        </div>
+    </ng-template>
+    <!-- <kendo-grid-checkbox-column [width]="40"></kendo-grid-checkbox-column> -->
+    <kendo-grid-column field="auditees" title="S.No" width="60">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+            <span *ngIf="!isNew">{{rowIndex+1}}</span>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="riskId" title="{{'admo.rcm.inr.risk.details.grid.riskId'| translate}}" width="80">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+            <span title="{{dataItem.reviewerComment}}" alt="{{dataItem.reviewerComment}}"> {{dataItem.riskId}}</span>
+        </ng-template>
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+
+            <span
+                [ngClass]="dataItem.tab_status=='APPROVED'?'approved_txt':(dataItem.tab_status=='COMPLETED'&&dataItem.isActive!='N')?'cmp_text':dataItem.tab_status=='SUBMITTED_FOR_REVIEW'?'review_text':dataItem.tab_status=='DECLINED' || dataItem.tab_status=='REJECTED'?'reject_text':''">
+                {{dataItem.riskId}}</span>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="riskArea" title="{{'admo.rcm.inr.risk.details.grid.riskArea'| translate}}" width="100">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+
+
+            <kendo-textbox [formControl]="formGroup.get('riskArea')" class="text-box" [value]=""></kendo-textbox>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="riskDesc" title="{{'admo.rcm.inr.risk.details.grid.riskDesc'| translate}}" width="200">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+            <kendo-textbox [formControl]="formGroup.get('riskDesc')" class="text-box" [value]=""></kendo-textbox>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="riskType" title="{{'admo.rcm.inr.risk.details.grid.riskType'| translate}}" width="100">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+            <kendo-dropdownlist [data]="riskTypes" [formControl]="formGroup.get('riskType')" [textField]="'text'"
+                [readonly]="readonly" [valueField]="'value'" [valuePrimitive]="true">
+            </kendo-dropdownlist>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="reviewerComment" title="Remarks" width="100" >
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+            <span *ngIf="dataItem.status!=='APPROVED' && (dataItem.status!=='COMPLETED'||dataItem.isActive=='N')">{{dataItem.reviewerComment}}</span>
+            <span *ngIf="dataItem.status=='APPROVED' || (dataItem.status=='COMPLETED' &&  dataItem.isActive!='N') ">{{dataItem.status}}</span>
+            </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="auditees" title="Action" width="60">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+            <button kendoButton class="edit-icon add-cl" *ngIf="isNew" (click)="createRisk(dataItem)">
+                <i class="k-icon k-font-icon k-i-plus plus-icon mr-5"></i>
+            </button>
+
+            <div
+                *ngIf="(dataItem.status=='COMPLETED' ||dataItem.status=='DECLINED') && dataItem.isActive=='Y' && !this.roleChecker">
+                <!-- <i class="k-icon k-font-icon k-i-plus plus-icon mr-5" *ngIf="isNew" (click)="createRisk()"></i> -->
+
+
+                <button kendoButton class="edit-icon edit-cl" kendoGridSaveCommand *ngIf="!isNew">
+                    <i class="k-icon k-font-icon k-i-save plus-icon mr-5"></i>
+                </button>
+                <!-- <i class="k-icon k-font-icon k-i-edit plus-icon mr-5" *ngIf="!isNew" kendoGridEditCommand ></i> -->
+                <button kendoButton class="edit-icon edit-cl" kendoGridEditCommand>
+                    <i class="k-icon k-font-icon k-i-edit plus-icon mr-5"></i>
+                </button>
+                <button kendoButton class="edit-icon close-cl mg-l-5" kendoGridRemoveCommand>
+                    <i class="k-icon k-font-icon k-i-close plus-icon mr-5"></i>
+                </button>
+
+                <button kendoButton class="edit-icon close-cl mg-l-5" kendoGridCancelCommand
+                    title="{{dataItem.reviewerComment}}">
+                    <i class="k-icon k-font-icon k-i-close plus-icon mr-5" title="{{dataItem.reviewerComment}}"></i>
+                </button>
+            </div>
+            <div *ngIf="(dataItem.isActive=='N') && !this.roleChecker">
+                <!-- {{dataItem.reviewerComment}} -->
+            </div>
+            <div *ngIf="dataItem.status=='SUBMITTED_FOR_REVIEW' && this.roleChecker">
+                <!-- <button kendoButton class="edit-icon edit-cl mg-l-5"  >
+        <i class="k-icon k-font-icon k-i-check plus-icon mr-5" title="{{dataItem.reviewerComment}}" ></i>
+    </button> -->
+                <button kendoButton class="edit-icon close-cl mg-l-5" (click)="removeHandler({dataItem},'Decline')">
+                    <i class="k-icon k-font-icon k-i-close plus-icon mr-5" title="{{dataItem.reviewerComment}}"></i>
+                </button>
+            </div>
+        </ng-template>
+    </kendo-grid-column>
+</kendo-grid>
+</div>
+<div *ngIf="readonly">
+    <kendo-grid class="kendo-grid-table" [resizable]="true" [data]="gridData" 
+    [pageable]="true"
+    [pageSize]="10"
+    (cancel)="cancelHandler($event)" [rowClass]="isDisabled" kendoGridSelectBy="id"
+    [selectable]="{ mode: 'multiple', drag: true, multipleRanges: true,checkboxOnly: true }" [(selectedKeys)]="mySelection"
+    (remove)="removeHandler($event,'Deactivate')" (save)="saveHandler($event)" (edit)="editHandler($event)">
+    <ng-template kendoGridToolbarTemplate>
+        <div class="legend">
+            <div class="legend-item">
+                <span class="dot approved"></span> Approved
+            </div>
+
+            <div class="legend-item">
+                <span class="dot completed"></span> Completed
+            </div>
+            <div class="legend-item">
+                <span class="dot rejected"></span> Rejected
+            </div>
+            <div class="legend-item">
+                <span class="dot submitted"></span> Submitted
+            </div>
+            <div class="fg-2">
+                <button kendoButton [primary]="true" class="ft-right" (click)="submit_review()"
+                    *ngIf="!this.roleChecker && enable_review_button">Submit For Review</button>
+                <button kendoButton [primary]="true" class="ft-right" (click)="approval()"
+                    *ngIf="this.roleChecker && mySelection.length>=1">Approve</button>
+            </div>
+        </div>
+    </ng-template>
+    <kendo-grid-checkbox-column [width]="40">
+        <ng-template kendoGridCellTemplate let-dataItem>
+        <input type="checkbox" kendoCheckBox 
+        
+        *ngIf="dataItem.status!='APPROVED' && dataItem.isActive!='N' && dataItem.status!='COMPLETED'"
+        (change)="onCheckboxChange(dataItem.id, $event.target.checked)"
+          />
+          
+
+      </ng-template>
+    </kendo-grid-checkbox-column>
+    <kendo-grid-column field="auditees" title="S.No" width="60">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+            <span *ngIf="!isNew">{{rowIndex+1}}</span>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="riskId" title="{{'admo.rcm.inr.risk.details.grid.riskId'| translate}}" width="80">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+            <span title="{{dataItem.reviewerComment}}" alt="{{dataItem.reviewerComment}}"> {{dataItem.riskId}}</span>
+        </ng-template>
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+
+            <span
+                [ngClass]="dataItem.tab_status=='APPROVED'?'approved_txt':(dataItem.tab_status=='COMPLETED'&&dataItem.isActive!='N')?'cmp_text':dataItem.tab_status=='SUBMITTED_FOR_REVIEW'?'review_text':dataItem.tab_status=='DECLINED' || dataItem.tab_status=='REJECTED'?'reject_text':''">
+                {{dataItem.riskId}}</span>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="riskArea" title="{{'admo.rcm.inr.risk.details.grid.riskArea'| translate}}" width="100">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+
+
+            <kendo-textbox [formControl]="formGroup.get('riskArea')" class="text-box" [value]=""></kendo-textbox>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="riskDesc" title="{{'admo.rcm.inr.risk.details.grid.riskDesc'| translate}}" width="200">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+            <kendo-textbox [formControl]="formGroup.get('riskDesc')" class="text-box" [value]=""></kendo-textbox>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="riskType" title="{{'admo.rcm.inr.risk.details.grid.riskType'| translate}}" width="100">
+        <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+            <kendo-dropdownlist [data]="riskTypes" [formControl]="formGroup.get('riskType')" [textField]="'text'"
+                [readonly]="readonly" [valueField]="'value'" [valuePrimitive]="true">
+            </kendo-dropdownlist>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="reviewerComment" title="Remarks" width="100" >
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+            <span *ngIf="dataItem.status!=='APPROVED' && (dataItem.status!=='COMPLETED'||dataItem.isActive=='N')">{{dataItem.reviewerComment}}</span>
+            <span *ngIf="dataItem.status=='APPROVED' || (dataItem.status=='COMPLETED' &&  dataItem.isActive!='N') ">{{dataItem.status}}</span>
+            </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="auditees" title="Action" width="60">
+        <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex" let-isNew="isNew">
+            <button kendoButton class="edit-icon add-cl" *ngIf="isNew" (click)="createRisk(dataItem)">
+                <i class="k-icon k-font-icon k-i-plus plus-icon mr-5"></i>
+            </button>
+
+            <div
+                *ngIf="(dataItem.status=='COMPLETED' ||dataItem.status=='DECLINED') && dataItem.isActive=='Y' && !this.roleChecker">
+                <!-- <i class="k-icon k-font-icon k-i-plus plus-icon mr-5" *ngIf="isNew" (click)="createRisk()"></i> -->
+
+
+                <button kendoButton class="edit-icon edit-cl" kendoGridSaveCommand *ngIf="!isNew">
+                    <i class="k-icon k-font-icon k-i-save plus-icon mr-5"></i>
+                </button>
+                <!-- <i class="k-icon k-font-icon k-i-edit plus-icon mr-5" *ngIf="!isNew" kendoGridEditCommand ></i> -->
+                <button kendoButton class="edit-icon edit-cl" kendoGridEditCommand>
+                    <i class="k-icon k-font-icon k-i-edit plus-icon mr-5"></i>
+                </button>
+                <button kendoButton class="edit-icon close-cl mg-l-5" kendoGridRemoveCommand>
+                    <i class="k-icon k-font-icon k-i-close plus-icon mr-5"></i>
+                </button>
+
+                <button kendoButton class="edit-icon close-cl mg-l-5" kendoGridCancelCommand
+                    title="{{dataItem.reviewerComment}}">
+                    <i class="k-icon k-font-icon k-i-close plus-icon mr-5" title="{{dataItem.reviewerComment}}"></i>
+                </button>
+            </div>
+            <div *ngIf="(dataItem.isActive=='N') && !this.roleChecker">
+                <!-- {{dataItem.reviewerComment}} -->
+            </div>
+            <div *ngIf="dataItem.status=='SUBMITTED_FOR_REVIEW' && this.roleChecker">
+                <!-- <button kendoButton class="edit-icon edit-cl mg-l-5"  >
+        <i class="k-icon k-font-icon k-i-check plus-icon mr-5" title="{{dataItem.reviewerComment}}" ></i>
+    </button> -->
+                <button kendoButton class="edit-icon close-cl mg-l-5" (click)="removeHandler({dataItem},'Decline')">
+                    <i class="k-icon k-font-icon k-i-close plus-icon mr-5" title="{{dataItem.reviewerComment}}"></i>
+                </button>
+            </div>
+        </ng-template>
+    </kendo-grid-column>
+</kendo-grid>
+</div>
+<div kendoDialogContainer></div>

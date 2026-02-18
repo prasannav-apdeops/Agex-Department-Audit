@@ -1,0 +1,158 @@
+.group-creation-header{
+    background-color: #f6f6f6 !important;
+    border-style: none;
+    margin-bottom: 10px;
+}
+
+.page-header {
+    font-size: 18px;
+    color: rgba(0, 0, 0, 0.87);
+}
+
+.create-group-card{
+    width: 100% !important;
+    padding: 10px 15px;
+    margin-right: 50px !important;
+}
+
+/* .access-right-grid{
+    margin-top: 30px;
+} */
+.hd{
+    font-weight: 600;
+    margin: 5px;
+
+}
+.basic-details-splitter {
+    border-style: none;
+    background-color: transparent;
+    margin-top:15px;
+}
+
+.card-seperator{
+    margin-top: 15px;
+    margin-bottom: 15px;
+    margin-right: 50px;
+    width: 100%;
+}
+
+:host ::ng-deep .k-splitter-flex .k-splitbar {
+    visibility: hidden;
+}
+
+.ews-field-label{
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+.ews-field-value{
+    color: rgba(0, 0, 0, 0.87);
+}
+.k-grid{
+    width: 100%;
+    overflow-x: hidden;
+}
+.ct-btn{
+    margin-right: 16px;
+    margin-bottom: 10px;
+}
+.show-buttons-large{
+    display: block;
+    float: right;
+}
+.show-buttons-small{
+    display: none;
+    margin-top: 16px;
+}
+.divider{   
+    display: inline-block;
+    margin-right: 9%;
+    width: 24%;
+}
+.float-right{
+    float: right;
+}
+// for responcive screens
+
+@media screen and (max-width: 770px) {
+    .create-group-card{
+        width: 100% !important;
+        padding: 20px 20px;
+        overflow-x: hidden;
+    }
+    .main-divider{
+        display: block;
+    }
+    .show-buttons-small{
+        display: block;
+        margin-top: 16px;
+    }
+    .show-buttons-large{
+        display: none;        
+    }
+  }
+  @media screen and (max-width: 420px) {
+    .create-group-card{
+        width: 90% !important;
+        padding: 20px 20px;
+    }
+    .main-divider{
+        display: block;
+    }
+    .show-buttons-small{
+        display: block;
+    }
+    .show-buttons-large{
+        display: none;
+    }
+    .k-grid{
+        width: 280px;
+        overflow-x: hidden;
+    }
+    .ews-field-value{
+        margin-bottom: 14px;
+    }
+    .k-textbox-container, .k-floating-label-container {
+        margin-bottom: 15px;
+    }
+  }
+
+  @media screen and (max-width: 384px) {
+    .create-group-card{
+        width: 80% !important;
+        padding: 20px 20px;
+    }   
+    .k-grid{
+        width: 250px;
+        overflow-x: hidden;
+    }
+  }
+  @media screen and (max-width: 360px) {
+    .create-group-card{
+        width: 80% !important;
+        padding: 20px 20px;
+        overflow-x: hidden;
+    } 
+    .k-grid{
+        width: 250px;
+        overflow-x: hidden;
+    }
+}
+.change{
+    float: right;
+    
+    margin: 10px 0px;
+}
+.d-flex{
+    display: flex;
+    flex-direction: row;
+    
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .labl{
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  

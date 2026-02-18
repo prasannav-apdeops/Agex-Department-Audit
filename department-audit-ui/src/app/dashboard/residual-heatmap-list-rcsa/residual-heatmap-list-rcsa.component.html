@@ -1,0 +1,175 @@
+<kendo-card class="create-user-card m-t-10px">
+    <div class="header-container">
+        <div>
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header">{{ 'Residual Heatmap' | translate }}
+                </span>
+            </kendo-splitter-pane>
+        </div>
+        <div class="show-buttons-large">
+            <kendo-dropdownbutton class="export" [data]="exportBtn" [disabled]="isDownload"
+                (itemClick)="onExportItemClick($event)" [popupSettings]="{align: 'right',popupClass:'export-grid-menu'}"
+                [buttonClass]="'export-grid-menu-btn'">
+                <span>{{ 'itrisk.management.common.exportas' | translate }}</span>
+                <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+                <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                    <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                    <span>{{ updateLang(dataItem.text) }}</span>
+                </ng-template>
+            </kendo-dropdownbutton>
+        </div>
+
+    </div>
+    <div style="margin-top: 5px;">
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="250">
+            <kendo-grid [kendoGridBinding]="residualHeatMapList" [resizable]="true" [loading]="loading"
+                [pageable]="true" [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="true"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                (filterChange)="onFilterChange($event)" 
+                (sortChange)="onSortChange($event)" #grid="kendoGrid">
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="90"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="aeRiskUniqueId"
+                    title="{{ 'admo.risk.assessment.AE.risk.assessment.ID' | translate }}"
+                    width="200"></kendo-grid-column>
+
+                <kendo-grid-column field="aeRiskId" title="{{ 'admo.master.management.RiskId' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="auditableEntity"
+                    title="{{ 'admo.master.management.auditable.entity' | translate }}" width="200"></kendo-grid-column>
+
+                <kendo-grid-column field="auditableEntityUniqueId" title="{{'admo.master.management.auditable.entity.id' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="aeObjective" title="{{ 'admo.risk.assessment.objective' | translate }}"
+                    width="200"></kendo-grid-column>
+
+                <kendo-grid-column field="aeActivity" title="{{ 'admo.risk.assessment.activity' | translate }}"
+                    width="200"></kendo-grid-column>
+
+                <kendo-grid-column field="riskScenarioTitle"
+                    title="{{ 'admo.risk.assessment.riskScenarioTitle' | translate }}" width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskDescription"
+                    title="{{ 'admo.risk.assessment.riskDescriptionStatement' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="rootCause" title="{{ 'admo.risk.assessment.rootcause' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskType" title="{{ 'admo.master.management.Risk.category' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskOwner" title="{{ 'itrisk.management.register.riskowner' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="totalAverageInherentRating"
+                    title="{{ 'admo.risk.assessment.inherent.risk.rating' | translate }}" width="200">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <span [ngClass]="getRiskColorClass(dataItem?.totalAverageInherentRating)">
+                            {{ dataItem?.totalAverageInherentRating | translate }}
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="totalAverageResidualRating"
+                    title="{{ 'admo.residual.risk.management' | translate }}" width="200">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <span [ngClass]="getResidualRiskColorClass(dataItem?.totalAverageResidualRating)">
+                            {{ dataItem?.totalAverageResidualRating | translate }}
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="status" title="{{ 'admo.risk.assessment.status' | translate }}"
+                    width="200"></kendo-grid-column>
+
+             
+                <kendo-grid-pdf fileName="Residual Heatmap.pdf" paperSize="A0" [allPages]="true" [repeatHeaders]="true">
+                    <ng-template kendoGridPDFTemplate let-pageNum="pageNum" let-totalPages="totalPages">
+                        <div class="page-template-pdf">
+                            <div class="pdf-header-flex">
+                                <div class="pdf-header-flex-one">
+                                    <p>{{ 'pdf.reported.by' | translate }} : {{profileName}}</p>
+                                    <p>{{ 'pdf.created.on' | translate }} : {{dateTime}}</p>
+                                </div>
+                                <div class="pdf-header-flex-two">
+                                    <h1>{{ 'admo.residual.heatmap.list' | translate }}</h1>
+                                </div>
+                                <div class="pdf-header-flex-three">
+                                    <img [src]="headerImageUrl" alt="" width="380" height="100">
+                                </div>
+                            </div>
+                            <div class="header-border-lulu"></div>
+                            <div class="footer-pdf">
+                                <div class="footer-content">{{ 'pdf.bottom.page' | translate }} {{ pageNum }} {{
+                                    'pdf.bottom.page.of' | translate }} {{ totalPages }} </div>
+                            </div>
+                        </div>
+                    </ng-template>
+                    <kendo-grid-pdf-margin top="6cm" left="1cm" right="1cm" bottom="2cm"></kendo-grid-pdf-margin>
+                    <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="100"
+                        [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                            {{rowIndex+1}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="aeRiskUniqueId"
+                        title="{{ 'admo.risk.assessment.AE.risk.assessment.ID' | translate }}"
+                        width="200"></kendo-grid-column>
+
+                    <kendo-grid-column field="aeRiskId" title="{{ 'admo.master.management.RiskId' | translate }}"
+                        width="200"></kendo-grid-column>
+                    <kendo-grid-column field="auditableEntity"
+                        title="{{ 'admo.master.management.auditable.entity' | translate }}"
+                        width="200"></kendo-grid-column>
+
+                    <kendo-grid-column field="auditableEntityUniqueId"
+                        title="{{ 'admo.master.management.auditable.entity.id' | translate }}"
+                        width="200"></kendo-grid-column>
+                    <kendo-grid-column field="aeObjective" title="{{ 'admo.risk.assessment.objective' | translate }}"
+                        width="200"></kendo-grid-column>
+
+                    <kendo-grid-column field="aeActivity" title="{{ 'admo.risk.assessment.activity' | translate }}"
+                        width="200"></kendo-grid-column>
+
+                    <kendo-grid-column field="riskScenarioTitle"
+                        title="{{ 'admo.risk.assessment.riskScenarioTitle' | translate }}"
+                        width="200"></kendo-grid-column>
+                    <kendo-grid-column field="riskDescription"
+                        title="{{ 'admo.risk.assessment.riskDescriptionStatement' | translate }}"
+                        width="200"></kendo-grid-column>
+                    <kendo-grid-column field="rootCause" title="{{ 'admo.risk.assessment.rootcause' | translate }}"
+                        width="200"></kendo-grid-column>
+                    <kendo-grid-column field="riskType" title="{{ 'admo.master.management.Risk.category' | translate }}"
+                        width="200"></kendo-grid-column>
+                    <kendo-grid-column field="riskOwner"
+                        title="{{ 'itrisk.management.register.riskowner' | translate }}"
+                        width="200"></kendo-grid-column>
+                    <kendo-grid-column field="totalAverageInherentRating"
+                        title="{{ 'admo.risk.assessment.inherent.risk.rating' | translate }}" width="200">
+                        <ng-template kendoGridCellTemplate let-dataItem>
+                            <span [ngClass]="getRiskColorClass(dataItem?.totalAverageInherentRating)">
+                                {{ dataItem?.totalAverageInherentRating | translate }}
+                            </span>
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="totalAverageResidualRating"
+                        title="{{ 'admo.residual.risk.management' | translate }}" width="200">
+                        <ng-template kendoGridCellTemplate let-dataItem>
+                            <span [ngClass]="getResidualRiskColorClass(dataItem?.totalAverageResidualRating)">
+                                {{ dataItem?.totalAverageResidualRating | translate }}
+                            </span>
+                        </ng-template>
+                    </kendo-grid-column>
+
+                    <kendo-grid-column field="status" title="{{ 'admo.risk.assessment.status' | translate }}"
+                        width="200"></kendo-grid-column>
+                </kendo-grid-pdf>
+            </kendo-grid>
+        </div>
+    </div>
+
+</kendo-card>

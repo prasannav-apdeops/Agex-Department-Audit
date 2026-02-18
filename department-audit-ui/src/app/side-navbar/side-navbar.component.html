@@ -1,0 +1,51 @@
+<div class="{{langView}}">
+  <ews-header (selectedMenu)="addItem($event)"></ews-header>
+</div>
+<kendo-drawer-container>
+  <div style="z-index: 1000;">
+    <kendo-drawer #drawer (mouseenter)="mouseEnter() " (mouseleave)="mouseLeave()" [items]="items" [mode]="'overlay'"
+      [mini]="true" [animation]="{ type: 'slide', duration: 200 }" [expanded]="expanded" [autoCollapse]="false"
+      (select)="onSelect($event)" [ngStyle]="{'flex-basis': '240px !important' }">
+
+      <!--child menu changes-->
+      <ng-template kendoDrawerItemTemplate let-item>
+        <div class="k-level-{{ item.level }}">
+          <span class="k-icon {{ item.icon }}"></span>
+        </div>
+        <span class="item-text">{{ updateMenuItem(item.text) }}</span>
+
+        <!-- [ngStyle]="{
+            'color': showArrow ? 'blue' : 'white'        
+          }" -->
+        <!-- class="k-icon k-i-arrow-chevron-right" -->
+        <!-- <span
+            *ngIf="item.expanded && item.child"            
+            [ngClass]=" showArrow ? '' : 'k-icon k-i-arrow-chevron-down'"
+            style="position:absolute; right:0; line-height: inherit"></span>
+    
+          <span
+            *ngIf="!item.expanded && item.child"         
+            [ngClass]=" showArrow ? '' : 'k-icon k-i-arrow-chevron-right'"
+            style="position:absolute; right:0; line-height: inherit" ></span>  -->
+      </ng-template>
+
+    </kendo-drawer>
+  </div>
+
+  <!-- <ng-template kendoDrawerItemTemplate let-item>
+        <div class="k-drawer-link" [routerLink]="item.path"> -->
+
+  <kendo-drawer-content>
+    <div class="bread-crumb-container {{langView}}">
+      <ews-breadcrumb [breadCrumbItem]="breadCrumbItem"></ews-breadcrumb>
+    </div>
+
+    <div class="outlet-container {{langView}}" >
+      <router-outlet></router-outlet>
+    </div>
+  </kendo-drawer-content>
+  <div class="copy-rights">rt360@2025 BCT Digital</div>
+  <!-- </div>
+    </ng-template> -->
+
+</kendo-drawer-container>

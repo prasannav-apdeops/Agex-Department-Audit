@@ -1,0 +1,67 @@
+<kendo-card class="create-user-card">
+    <div>
+        <span class="user-details">Unique ID</span>
+        <span class="ct-btn">
+            <kendo-dropdownbutton class="export" [data]="exportBtn" (itemClick)="onExportItemClick($event)"
+                [popupSettings]="{align: 'right',popupClass:'export-grid-menu'}" [buttonClass]="'export-grid-menu-btn'">
+                <span>Export As</span>
+                <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+            </kendo-dropdownbutton>
+            <span class="ct-btn">
+                <button kendoButton [primary]="true" (click)="createCtrlUniqueID()" style="margin-left: auto;">Create
+                    Unique ID</button>
+            </span>
+        </span>
+    </div>
+
+    <div>
+
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+            <kendo-grid [kendoGridBinding]="gridData" [resizable]="true" [loading]="loading" [pageable]="true"
+                [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="true" (edit)="editHandler($event)"
+                (remove)="removeHandler($event)" [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}"
+                [sortable]="true" [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }" [sort]="sort"
+                (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid">
+
+                <kendo-grid-column title="Sr No" width="80" [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="runningSeries" title="Unique ID" width="140"></kendo-grid-column>
+                <kendo-grid-column field="preferenceModule" title="Module" width="140"></kendo-grid-column>
+                <kendo-grid-column field="preferenceModule" title="Tab/Component" width="180">
+                </kendo-grid-column>
+                <kendo-grid-column field="preferenceModule" title="Syntax" width="180">
+                    <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                        {{dataItem.preferenceOganization}} / {{dataItem.preferenceYear}} / {{dataItem.runningSeries}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-command-column title="Take Actions" width="240" [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <button kendoButton [icon]="'preview'" (click)="viewHandler(dataItem)">View</button>
+                        <button kendoGridEditCommand [icon]="'edit'">Edit</button>
+                        <button kendoGridRemoveCommand [icon]="'delete'">Delete</button>
+                    </ng-template>
+                </kendo-grid-command-column>
+
+            </kendo-grid>
+        </div>
+    </div>
+
+
+    <!--confirmation dialog for delete-->
+    <kendo-dialog title="Please confirm" *ngIf="showDeleteConfirmationDialog" (close)="closeDeleteConfirmationDialog()"
+        [minWidth]="250" [width]="450" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+        <p style="margin: 30px; text-align: center;">Are you sure you want to delete the Unique ID
+        </p>
+        <kendo-dialog-actions>
+            <button kendoButton (click)="deleteConfirmationDialogAction('no')">No</button>
+            <button kendoButton (click)="deleteConfirmationDialogAction('yes')" primary="true">Yes</button>
+        </kendo-dialog-actions>
+    </kendo-dialog>
+</kendo-card>

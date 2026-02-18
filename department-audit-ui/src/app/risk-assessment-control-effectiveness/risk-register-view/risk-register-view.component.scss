@@ -1,0 +1,93 @@
+.create-user-card {
+    width: 100% !important;
+    padding: 20px 20px 20px 20px;
+  }
+  
+  .user-details {
+    font-size: 18px;
+    color: rgba(0, 0, 0, 0.87);
+  }
+  
+  .user-details-header {
+    background-color: #f6f6f6 !important;
+    border-style: none;
+    margin-bottom: 10px;
+  }
+  
+  .ct-btn {
+    float: right;
+    margin-bottom: 10px;
+  }
+  
+  .export {
+    margin-right: 10px;
+  }
+  
+  /**grid header properties**/
+  :host ::ng-deep .k-grid-header {
+    background-color: #e4e4e4;
+    color: #626262;
+  }
+  
+  
+  ::ng-deep .export-grid-menu {
+    background-color: #ffffff;
+  }
+  
+  :host ::ng-deep .export-grid-menu-btn {
+    background-color: #1976d2;
+    color: #ffffff;
+    border: none;
+    background: #1976d2;
+  }
+  
+  // .down-arrow {
+  //   padding-left: 10px;
+  //   font-size: 12px;
+  // }
+  
+  ::ng-deep .export-grid-menu .k-item:hover {
+    background-color: #cde4fb;
+  }
+  
+  ::ng-deep .export-grid-menu .k-item:focus {
+    box-shadow: none;
+  }
+  
+  ::ng-deep .k-grid .k-grid-content td {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  :host ::ng-deep .create-user-menu-btn {
+    background-color: #1976d2;
+    color: #ffffff;
+    border: none;
+    background: #1976d2;
+  }
+  
+  ::ng-deep .create-user-menu .k-item:hover {
+    background-color: #cde4fb;
+  }
+  
+  ::ng-deep .create-user-menu .k-item:focus {
+    box-shadow: none;
+  }
+  .detail-grid-container {
+    width: 100%;
+  }
+  .scores-container{
+    margin-top: 20px;
+  }
+
+  .page-header {
+    font-size: 14px;
+    color:black;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+.card-seperator{
+  margin-top: 10px;
+  margin-bottom: 10px;
+}

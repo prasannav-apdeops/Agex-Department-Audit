@@ -1,0 +1,46 @@
+.success {
+    display: flex; /* Changed from block to flex */
+    align-items: center; /* Vertical centering */
+    justify-content: center; /* Horizontal centering */
+    width: 30px;
+    height: 30px;
+    margin: 0 auto;
+    background-color: #a2e5ce;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px #c5f3e1;
+}
+
+.sicon {
+    color: #27a938;
+    font-size: 15px; /* Optional: adjust icon size */
+}
+.retry {
+    display: flex; /* Changed from block to flex */
+    align-items: center; /* Vertical centering */
+    justify-content: center; /* Horizontal centering */
+    width: 30px;
+    height: 30px;
+    margin: 0 auto;
+    background-color: #f59d9c;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px #fee4e2;
+}
+.ricon{
+    color: #eb4b4b;
+    font-size: 15px; /* Optional: adjust icon size */
+}
+.action{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    align-content: space-between;
+    padding-top: 10px;
+}
+.text-area{
+    display: block;
+    width: 100%;
+}
+.mt-0{
+    margin-top: 0px;
+  }

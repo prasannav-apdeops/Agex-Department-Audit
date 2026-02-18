@@ -1,0 +1,113 @@
+<kendo-card class="create-user-card">
+
+    <div>
+        <div style="float: left;" [ngStyle]="{'margin-bottom': viewPage? '15px' : '0px' }">
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header">{{title}}</span>
+            </kendo-splitter-pane>
+        </div>
+        <div class="show-buttons-large" *ngIf="!viewPage">
+            <button class="ct-btn" kendoButton [primary]="false" (click)="cancel()">
+                Cancel
+            </button>
+            <button class="ct-btn" kendoButton [primary]="true" (click)="preview()"
+                [disabled]="!ERMRiskUniqueIdForm.valid">
+                Unique ID Preview
+            </button>
+            <button *ngIf="!editable" class="ct-btn" kendoButton [disabled]="btnDisable" [primary]="true"
+                (click)="createUID()">
+                Create
+            </button>
+            <button *ngIf="editable" class="ct-btn" kendoButton [disabled]="btnDisable" [primary]="true"
+                (click)="updateUID()">
+                Update
+            </button>
+        </div>
+    </div>
+
+    <div [formGroup]="ERMRiskUniqueIdForm">
+
+        <div class="main-divider">
+            <div class="divider">
+                <div class="radio-fields">
+                    <div *ngIf="viewPage">
+                        <div class="ews-field-label">Organization</div>
+                        <div class="ews-field-value">{{ERMuniqueId?.preferenceOganization}}</div>
+                    </div>
+                    <span *ngIf="!viewPage" class="resource-label">Organization : </span>
+                    <span><input type="radio" *ngIf="!viewPage" name="organization" value="Yes" #yes
+                            formControlName="organization" kendoRadioButton (change)="changeEve($event)" />
+                        <label *ngIf="!viewPage" class="database-label" [for]="yes">Yes</label>
+                        <input type="radio" *ngIf="!viewPage" name="organization" value="No" #no
+                            formControlName="organization" kendoRadioButton (change)="changeEve($event)" />
+                        <label *ngIf="!viewPage" class="ldap-label" [for]="no">No</label></span>
+                </div>
+            </div>
+
+            <div class="divider">
+                <input *ngIf="!viewPage" kendoTextBox formControlName="preferenceOganization" [readonly]="disableOrg" />
+            </div>
+
+        </div>
+        <div class="main-divider">
+            <div class="divider">
+                <div class="radio-fields">
+                    <div *ngIf="viewPage">
+                        <div class="ews-field-label">Year</div>
+                        <div class="ews-field-value">{{ERMuniqueId?.preferenceYear}}</div>
+                    </div>
+                    <span *ngIf="!viewPage" class="resource-label">Year : </span>
+                    <input type="radio" *ngIf="!viewPage" name="year" value="Yes" #yes formControlName="year"
+                        kendoRadioButton (change)="changeEveYear($event)" />
+                    <label *ngIf="!viewPage" class="database-label" [for]="yes">Yes</label>
+                    <input type="radio" *ngIf="!viewPage" name="year" value="No" #no formControlName="year"
+                        kendoRadioButton (change)="changeEveYear($event)" />
+                    <label *ngIf="!viewPage" class="ldap-label" [for]="no">No</label>
+                </div>
+            </div>
+            <div class="divider">
+                <input *ngIf="!viewPage" kendoTextBox formControlName="preferenceYear" [readonly]="disableYear" />
+            </div>
+        </div>
+
+        <div class="main-divider">
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">Module</div>
+                    <div class="ews-field-value">{{ERMuniqueId?.preferenceModule}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="Module *" class="field-label"></kendo-label>
+                <kendo-dropdownlist *ngIf="!viewPage" [data]="idPreferenceModuleValues" [valuePrimitive]="true"
+                    [textField]="'preferenceModule'" [valueField]="'preferenceModule'" [disabled]="freezeDD"
+                    formControlName="preferenceModule" (valueChange)="moduleChange($event,preferenceModule)">
+                </kendo-dropdownlist>
+
+            </div>
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">Running series</div>
+                    <div class="ews-field-value">{{ERMuniqueId?.runningSeries}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="Running series *" class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="runningSeries" (blur)="onChange()" />
+
+            </div>
+        </div>
+
+        <div *ngIf="showSyntax">
+            <kendo-label text="syntax" class="field-label" style="color: black;"></kendo-label><br>
+            <div style="border: 1px solid blue; align-items: center; color: blue;width: auto;">{{finalPreview}}</div>
+        </div>
+    </div>
+</kendo-card>
+
+<!--confirmation dialog for delete-->
+<kendo-dialog title="Please confirm" *ngIf="showUpdateConfirmationDialog" (close)="closeUpdateConfirmationDialog()"
+    [minWidth]="250" [width]="450" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+    <p style="margin: 30px; text-align: center;">Are you sure you want to change the Unique Id Syntax?
+    </p>
+    <kendo-dialog-actions>
+        <button kendoButton (click)="updateConfirmationDialogAction('no')">No</button>
+        <button kendoButton (click)="updateConfirmationDialogAction('yes')" primary="true">Yes</button>
+    </kendo-dialog-actions>
+</kendo-dialog>

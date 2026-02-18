@@ -1,0 +1,58 @@
+.create-bulk-user-card{
+    width: 100% !important;
+    padding: 20px 20px;
+}
+
+::ng-deep .k-splitter{
+    border-style: none;
+}
+
+.grid-header{
+    margin-bottom: 20px;
+}
+
+.bulk-user-creation-header{
+    background-color: #f6f6f6 !important;
+    border-style: none;
+    margin-bottom: 10px;
+}
+
+:host ::ng-deep .k-splitter-flex .k-splitbar {
+    visibility: hidden;
+}
+
+:host ::ng-deep .create-bulk-user-card .k-actions {
+    display: none;
+}
+
+.show-buttons-large{
+     display: block;
+    float: right;
+}
+.show-buttons-small{
+    display: none;
+}
+.ct-btn{
+    margin-right: 16px;
+    margin-bottom: 10px;
+}
+@media screen and (max-width: 770px) {
+    .show-buttons-small{
+        display: block;
+        margin-top: 16px;
+    }
+    .show-buttons-large{
+        display: none;        
+    }
+  }
+
+  @media screen and (max-width: 420px) {
+    .show-buttons-small{
+        display: block;
+    }
+    .show-buttons-large{
+        display: none;
+    }
+  }
+
+

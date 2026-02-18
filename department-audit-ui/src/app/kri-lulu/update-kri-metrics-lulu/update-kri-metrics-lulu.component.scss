@@ -1,0 +1,139 @@
+.user-details-header{
+    background-color: #f6f6f6 !important;
+    border-style: none;
+    margin-bottom: 10px;
+}
+.create-user-card{
+  border-radius: 3px;
+  border: solid 1px #ebebeb;
+  background-color: #ffffff;
+  padding: 22px 26px 24px 27px;
+  width: 100% !important;
+}
+.user-details {
+    font-size: 15px;
+    margin-bottom: 20px;
+    color: rgba(0, 0, 0, 0.87);
+    //float: left;
+}
+
+::ng-deep .create-user-menu{
+    //width: 140px;
+    background-color: #ffffff;
+   /*  color: #ffffff; */
+}
+
+:host ::ng-deep .create-user-menu-btn{
+    /* border: none;
+    background: transparent;
+    color:#ffff;
+    padding-top: 2px !important; */
+    background-color: #1976d2;
+    color: #ffffff;
+    border: none;
+    background: #1976d2;;  
+} 
+
+::ng-deep .create-user-menu .k-item:hover{
+    background-color: #cde4fb;
+}
+
+::ng-deep .create-user-menu .k-item:focus{
+    box-shadow: none;
+}
+
+.down-arrow{
+    padding-left:10px;
+    font-size: 12px;
+}
+.k-grid{
+    width: 100%;
+}
+.ct-btn{
+    float: right;
+    margin-bottom:10px ;
+}
+
+.ct-btn-1{
+  margin-right: 16px;
+  margin-bottom: 10px;
+}
+
+.export{
+    margin-right: 10px;
+}
+
+/**grid header properties**/
+:host ::ng-deep .k-grid-header{
+    background-color: #e4e4e4;
+    color: #626262;
+    //font-weight: bold;
+}
+
+::ng-deep .export-grid-menu{
+    //width: 140px;
+    background-color: #ffffff;
+    /* color: #ffffff; */
+  }
+  
+  :host ::ng-deep .export-grid-menu-btn{
+    /* border: none;
+    background: transparent;
+    color:#ffff;
+    padding-top: 2px !important; */
+    background-color: #1976d2;
+    color: #ffffff;
+    border: none;
+    background: #1976d2;
+  }
+  
+  .down-arrow{
+    padding-left:10px;
+    font-size: 12px;
+  }
+  
+  ::ng-deep .export-grid-menu .k-item:hover{
+    background-color: #cde4fb;
+  }
+  
+  ::ng-deep .export-grid-menu .k-item:focus{
+    box-shadow: none;
+  }
+  
+  ::ng-deep .k-grid .k-grid-content td {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+   
+@media screen and (max-width: 770px) {
+    .k-grid{
+        width: 650px;
+        overflow-x: hidden;
+    }
+  }
+
+  @media screen and (max-width: 420px) {
+      .k-grid{
+        width: 320px;
+        overflow-x: hidden;
+    }
+  }
+  :host ::ng-deep .export-grid-menu-btn{
+    /* border: none;
+    background: transparent;
+    color:#ffff;
+    padding-top: 2px !important; */
+    background-color: #1976d2;
+    color: #ffffff;
+    border: none;
+    background: #1976d2;
+  }
+  ::ng-deep .export-grid-menu{
+    //width: 140px;
+    background-color: #ffffff;
+    /* color: #ffffff; */
+  }
+  .export{
+    margin-right: 10px;
+  }

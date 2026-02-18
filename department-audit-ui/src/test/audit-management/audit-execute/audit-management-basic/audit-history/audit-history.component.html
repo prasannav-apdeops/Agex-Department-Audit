@@ -1,0 +1,28 @@
+<kendo-grid class="kendo-grid-table grid-x" [kendoGridBinding]="view" [resizable]="true" [pageable]="true"
+    [pageSize]="3">
+    <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.Sno' | translate }}" width="40"
+    width="40"
+            [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                {{rowIndex+1}}
+            </ng-template>
+        </kendo-grid-column>
+            <kendo-grid-column title="{{ 'admo.rcm.inr.audit.status' | translate }}" width="40"
+            [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+              {{dataItem.status}}
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column title="{{ 'admo.rcm.inr.audit.date' | translate }}" width="40"
+            [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+              {{dataItem.updatedOn | date:'dd-MM-yyyy'}}
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column title="{{ 'admo.rcm.inr.audit.remark' | translate }}" width="40"
+            [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+              {{dataItem.reviewerComment}}
+            </ng-template>
+        </kendo-grid-column>    
+</kendo-grid>

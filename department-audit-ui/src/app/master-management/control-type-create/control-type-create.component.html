@@ -1,0 +1,98 @@
+<kendo-card class="create-user-card">
+    <div class="header-container">
+        <div [ngStyle]="{'margin-bottom': viewPage? '15px' : '0px' }">
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header">{{title | translate}}</span>
+            </kendo-splitter-pane>
+        </div>
+        <div class="show-buttons-large" *ngIf="!viewPage">
+            <button *ngIf="hasWriteAccess" class="ct-btn grid-create-btn" kendoButton [primary]="false" (click)="cancel()">
+                {{ 'master.common.cancel' | translate }}
+            </button>
+            <button *ngIf="hasWriteAccess" class="ct-btn grid-create-btn" kendoButton [primary]="true" [disabled]="btnDisable"
+                (click)="createControlType()">
+                {{ 'itrisk.management.common.create' | translate }}
+            </button>
+        </div>
+    </div>
+    <hr kendoCardSeparator class="card-seperator" />
+    <div [formGroup]="controlTypeForm">
+
+        <div class="main-divider">
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'admo.master.management.controlType' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{controlType.controlTypeName}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'admo.master.management.controlType' | translate }} *"
+                    class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="controlTypeName"
+                    (keyup)="duplicateCheck($event)" />
+                <kendo-formerror>
+                    <div
+                        *ngIf="controlTypeForm.controls.controlTypeName.touched && controlTypeForm.controls.controlTypeName.errors?.required">
+                        {{ 'admo.master.management.controlType.required' | translate }}
+                    </div>
+                    <div *ngIf="showCustomError">
+                        {{customError}}
+                    </div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'admo.master.management.controlType.desc' | translate }}</div>
+                    <div class="ews-field-value">{{controlType.controlTypeDescription}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'admo.master.management.controlType.desc' | translate }}"
+                    class="field-label"></kendo-label>
+                <textarea *ngIf="!viewPage" kendoTextArea formControlName="controlTypeDescription"
+                    class="textareaSizingNormal"></textarea>
+            </div>
+        </div>
+
+    </div>
+</kendo-card>
+
+<kendo-card class="History-card" *ngIf="viewPage">
+
+    <div class="p-10">
+        <span class="History-title">{{ 'admo.master.management.history' | translate }}</span>
+    </div>
+
+    <!-- <hr kendoCardSeparator class="card-seperator" /> -->
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+            <kendo-grid [kendoGridBinding]="gridData" [resizable]="true" [loading]="loading" [pageable]="true"
+                [pageSize]="pageSize" [skip]="skip" [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}"
+                [sortable]="true" [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                #grid="kendoGrid">
+
+                <kendo-grid-column title="{{ 'admo.master.management.SrNO' | translate }}" width="60"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="operation" title="{{ 'admo.master.management.Operation' | translate }}"
+                    width="100">
+                </kendo-grid-column>
+                <kendo-grid-column field="createdBy" title="{{ 'admo.master.management.updatedBy' | translate }}"
+                    width="100">
+                </kendo-grid-column>
+                <kendo-grid-column field="modifiedDate" title="{{ 'admo.master.management.updatedDate' | translate }}"
+                    width="100"><ng-template kendoGridCellTemplate let-dataItem>
+                        {{dataItem.modifiedDate | date: 'date: 'dd/MM/yyyy HH:mm:ss'}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="reason" title="{{ 'admo.master.management.Reason' | translate }}" width="100">
+                </kendo-grid-column>
+            </kendo-grid>
+        </div>
+    </div>
+</kendo-card>

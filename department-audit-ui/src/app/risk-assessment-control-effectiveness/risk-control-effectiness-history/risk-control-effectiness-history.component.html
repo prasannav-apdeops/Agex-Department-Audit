@@ -1,0 +1,77 @@
+<kendo-card class="create-user-card">
+
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+            <kendo-grid [kendoGridBinding]="gridData" [resizable]="true" [loading]="loading" [pageable]="true"
+                [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="true"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                (filterChange)="onFilterChange($event)" [navigable]="true">
+
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="90"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="itriskUniqueId" title="{{ 'it.risk.control.risk.id' | translate }}"
+                    width="200"></kendo-grid-column>
+
+                <kendo-grid-column field="financialYear"
+                    title="{{ 'itrisk.management.risk.monitoring.financialyear' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="financialPeriod" title="{{ 'master.financialPeriod' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="organization"
+                    title="{{ 'itrisk.management.risk.register.assessment.organisation' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="department" title="{{ 'itrisk.management.register.department' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskOwner" title="{{ 'itrisk.management.register.riskowner' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskCategory"
+                    title="{{ 'itrisk.management.risk.library.riskcategory' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskSubCategory" title="{{ 'master.risk.sub.category' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskItem" title="{{ 'itrisk.management.itrisk.riskItem' | translate }}"
+                    width="180"></kendo-grid-column>
+                <kendo-grid-column field="riskOpportunityDesc"
+                    title="{{ 'it.risk.control.assessment.risk.opp.description' | translate }}"
+                    width="200"></kendo-grid-column>
+
+                <kendo-grid-column field="quantificationStatus"
+                    title="{{ 'it.risk.control.assessment.risk.quantificationStatus' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="analysisClassificationStatus"
+                    title="{{ 'it.risk.control.assessment.risk.analysis.classification.status' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="containmentStatus"
+                    title="{{ 'it.risk.control.assessment.risk.containment.status' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="approvalInitStatus"
+                    title="{{ 'policy.management.common.ApprovalStaus' | translate }}" width="150"></kendo-grid-column>
+
+                <ng-template kendoGridDetailTemplate let-dataItem>
+                    <div class="detail-grid-container">
+                        <div class="controls-container">
+                            <grc-view-risk-quantification [risk]="dataItem"></grc-view-risk-quantification>
+                        </div>
+                        <div class="scores-container">
+                            <grc-view-risk-analysis-classification
+                                [risk]="dataItem"></grc-view-risk-analysis-classification>
+                        </div>
+                        <div class="scores-container">
+                            <grc-view-risk-containment-status [risk]="dataItem"></grc-view-risk-containment-status>
+                        </div>
+                    </div>
+                </ng-template>
+
+            </kendo-grid>
+        </div>
+    </div>
+</kendo-card>

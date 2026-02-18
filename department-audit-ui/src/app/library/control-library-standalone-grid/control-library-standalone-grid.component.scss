@@ -1,0 +1,173 @@
+.user-details-header {
+  background-color: #f6f6f6 !important;
+  border-style: none;
+  margin-bottom: 10px;
+}
+
+.user-details {
+  font-size: 18px;
+  color: rgba(0, 0, 0, 0.87);
+  //float: left;
+}
+
+.create-user-card {
+  width: 100% !important;
+  padding: 20px 20px 20px 20px;
+}
+
+::ng-deep .create-user-menu {
+  //width: 140px;
+  background-color: #ffffff;
+  /*  color: #ffffff; */
+}
+
+:host ::ng-deep .create-user-menu-btn {
+  /* border: none;
+    background: transparent;
+    color:#ffff;
+    padding-top: 2px !important; */
+  background-color: #1976d2;
+  color: #ffffff;
+  border: none;
+  background: #1976d2;
+  ;
+}
+
+::ng-deep .create-user-menu .k-item:hover {
+  background-color: #cde4fb;
+}
+
+::ng-deep .create-user-menu .k-item:focus {
+  box-shadow: none;
+}
+
+.down-arrow {
+  padding-left: 10px;
+  font-size: 12px;
+}
+
+.k-grid {
+  width: 100%;
+}
+
+.ct-btn {
+  float: right;
+  margin-bottom: 10px;
+}
+
+.ct-btn1 {
+  float: right;
+  margin-bottom: 10px;
+}
+
+.cancelBtn {
+  margin-right: 10px;
+}
+
+.export {
+  margin-right: 10px;
+}
+
+/**grid header properties**/
+:host ::ng-deep .k-grid-header {
+  background-color: #e4e4e4;
+  color: #626262;
+  //font-weight: bold;
+}
+
+::ng-deep .export-grid-menu {
+  //width: 140px;
+  background-color: #ffffff;
+  /* color: #ffffff; */
+}
+
+:host ::ng-deep .export-grid-menu-btn {
+  /* border: none;
+    background: transparent;
+    color:#ffff;
+    padding-top: 2px !important; */
+  background-color: #1976d2;
+  color: #ffffff;
+  border: none;
+  background: #1976d2;
+}
+
+.down-arrow {
+  padding-left: 10px;
+  font-size: 12px;
+}
+
+::ng-deep .export-grid-menu .k-item:hover {
+  background-color: #cde4fb;
+}
+
+::ng-deep .export-grid-menu .k-item:focus {
+  box-shadow: none;
+}
+
+::ng-deep .k-grid .k-grid-content td {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media screen and (max-width: 770px) {
+  .k-grid {
+    width: 650px;
+    overflow-x: hidden;
+  }
+}
+
+@media screen and (max-width: 420px) {
+  .k-grid {
+    width: 320px;
+    overflow-x: hidden;
+  }
+}
+
+.page-template {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+}
+
+.page-template .header {
+  position: absolute;
+  top: 100;
+  left: 30px;
+  right: 30px;
+  border-bottom: 1px solid #888;
+  color: #888;
+}
+
+.page-template .footer {
+  position: absolute;
+  bottom: 30px;
+  left: 30px;
+  right: 30px;
+  border-top: 1px solid #888;
+  text-align: center;
+  color: #888;
+}
+
+.m-r-10px {
+  margin-right: 10px;
+}
+
+// ::ng-deep.k-grid td.k-state-selected, .k-grid tr.k-state-selected>td 
+// {
+//    background-color:lightgreen;
+// }
+
+::ng-deep .k-grid tr.k-state-selected>td {
+  background-color: white;
+}
+
+span.k-icon.k-i-preview,
+.k-i-edit,
+.k-i-delete {
+  color: #ffffff !important;
+
+}

@@ -1,0 +1,96 @@
+<div>
+    <span class="user-details">{{ 'admo.risk.observation.survey.header' | translate}}</span>
+    <span class="ct-btn">
+        <kendo-dropdownbutton class="export-dropdown" [data]="exportBtn" (itemClick)="onExportItemClick($event)"
+            [popupSettings]="{align: 'right',popupClass:'export-grid-menu '}" [disabled]="exportDisable"
+            [buttonClass]="'export-grid-menu-btn border-radius-4px'">
+            <span>{{ 'itrisk.management.common.exportas' | translate }}</span>
+            <span class="k-icon k-i-arrow-60-down down-arrow-dropdown"></span>
+            <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                <span>{{ updateLang(dataItem.text) }}</span>
+            </ng-template>
+        </kendo-dropdownbutton>
+    </span>
+</div>
+
+<!-- <kendo-grid class="kendo-grid-table" [kendoGridBinding]="gridViewTemplate" [group]="groupsByTemplate"
+    [loading]="loading"> -->
+<kendo-grid [data]="gridViewTemplate" class="kendo-grid-table" [resizable]="true" [loading]="loading"
+    [group]="groupsByTemplate">
+    <!-- <ng-template kendoGroupHeaderTemplate let-group>
+        <div class="group-header-row">
+            <strong>{{ Karthiii }} testtttttttttttttttttttttttt</strong>
+            <p>testtt</p>
+            <button *ngIf="rowIndex === 0" class="border-radius-50 eye-background" kendoButton icon="check-outline"
+                (click)="publishSurveyGroup(dataItem)" [disabled]="dataItem.isPublished === true"></button>
+
+        </div>
+    </ng-template> -->
+
+    <!-- S.NO -->
+    <kendo-grid-column title="S.NO." width="70">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            {{ rowIndex + 1 }}
+        </ng-template>
+    </kendo-grid-column>
+
+    <!-- DO NOT DISPLAY templateName COLUMN (group handles it) -->
+    <kendo-grid-column field="templateName" [hidden]="true"></kendo-grid-column>
+
+    <!-- AUDITEE -->
+    <kendo-grid-column field="auditeeName" title="Auditee"></kendo-grid-column>
+
+    <!-- PUBLISH (Merged RowSpan) -->
+    <kendo-grid-column title="Publish" width="120" *ngIf="roleMaker">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            <button *ngIf="rowIndex === 0" class="border-radius-50 eye-background" kendoButton icon="check-outline"
+                (click)="publishSurveyGroup(dataItem)" [disabled]="dataItem.isPublished === true"></button>
+        </ng-template>
+    </kendo-grid-column>
+
+    <!-- ACTIONS -->
+    <kendo-grid-column title="Take Actions" width="180">
+        <ng-template kendoGridCellTemplate let-dataItem>
+
+            <button kendoButton icon="file-txt" class="border-radius-50 eye-bg-map" (click)="viewTemplate(dataItem)">
+            </button>
+
+            <button kendoButton icon="preview" class="border-radius-50 eye-background m-r-l-5px"
+                (click)="goToFillSurvey(dataItem)" [disabled]="dataItem.status !== 'SUBMITTED'" *ngIf="roleMaker">
+            </button>
+
+            <button kendoButton icon="preview" class="border-radius-50 eye-background m-r-l-5px" *ngIf="roleAuditee"
+                (click)="goToFillSurvey(dataItem)" [disabled]="dataItem.status === 'NOT_PUBLISHED'">
+            </button>
+
+        </ng-template>
+    </kendo-grid-column>
+
+</kendo-grid>
+
+
+
+<kendo-dialog title="View Template" [minWidth]="250" [width]="1050" *ngIf="showViewTemplate" [maxHeight]="200"
+    [minHeight]="500" [height]="200" (close)="closeTemplate()">
+    <kendo-grid [data]="gridView" [ngStyle]="{'min-height': minGridHeight1}" class="kendo-grid-table" [resizable]="true"
+        [loading]="loading" [group]="groups" [showGroupPanel]="false">
+
+        <!-- <kendo-grid-grouping>
+            <ng-template kendoGridGroupHeaderTemplate let-group>
+                <div class="section-header">
+                    {{ group.value }}
+                </div>
+            </ng-template>
+        </kendo-grid-grouping> -->
+        <kendo-grid-column field="section" [hidden]="true"></kendo-grid-column>
+        <kendo-grid-column field="questions" title="Question" width="500"></kendo-grid-column>
+        <kendo-grid-column field="mandatory" title="Mandatory" width="120"></kendo-grid-column>
+        <kendo-grid-column field="questionType" title="Question Type" width="150"></kendo-grid-column>
+
+    </kendo-grid>
+
+
+
+</kendo-dialog>
+<div kendoDialogContainer></div>

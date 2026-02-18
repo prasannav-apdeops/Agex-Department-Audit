@@ -1,0 +1,67 @@
+.action-lb{
+    color: #1976d2;
+    text-decoration: underline;
+    cursor: pointer;
+}
+:host ::ng-deep .k-grid tr.k-disabled {
+    // cursor: none; 
+    pointer-events: none;
+    background-color: #dad5d5;
+    cursor: not-allowed !important;
+    
+    }
+    .ft-right{
+        float: right;
+    }
+    .edit-icon{
+    
+        padding: 2px;
+        border-radius: 15px;
+        
+        color: #fff;
+    
+    }
+    .close-cl{
+        border-color: #f72916;
+        background: #f72916;
+    }
+    .approved_txt{
+     color: #4CAF50;   
+    }
+    .cmp_text{
+        color: #1976d2;
+    }
+    .review_text{
+        color: #FF9800;
+    }
+    .reject_text{
+        color: #f72916;
+    }
+
+    .legend {
+        display: flex;
+        gap: 20px;
+        font-family: sans-serif;
+        font-size: 14px;
+        align-items: center;
+      }
+    
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+    
+      .dot {
+        height: 12px;
+        width: 12px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+    .fg-2{
+        flex-grow: 2;
+    }
+      .completed { background-color: #1976d2; }  /* Green */
+      .approved  { background-color: #4CAF50; }  /* Blue */
+      .rejected  { background-color: #f72916; }  /* Red */
+      .submitted { background-color: #FF9800; }  /* Orange */

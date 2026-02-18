@@ -1,0 +1,100 @@
+<kendo-card class="create-user-card">
+    <div class="header-container">
+        <div [ngStyle]="{'margin-bottom': viewPage? '15px' : '0px' }">
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header">{{ title | translate }}</span>
+            </kendo-splitter-pane>
+        </div>
+        <div class="show-buttons-large" *ngIf="!viewPage && (isAuditMakerR || isAuditMakerW)">
+            <button class="ct-btn" kendoButton [primary]="false" (click)="cancel()" [icon]="'error'">
+                {{ 'itrisk.management.common.cancel' | translate }}
+            </button>
+            <button *ngIf="!editable" class="ct-btn" kendoButton [primary]="true" [disabled]="btnDisable"
+                (click)="createAudit()" [icon]="'plus'">
+                {{ 'itrisk.management.common.create' | translate }}
+            </button>
+            <button *ngIf="editable" class="ct-btn" kendoButton [primary]="true" [disabled]="btnDisable"
+                (click)="updateAudit()" [icon]="'refresh'">
+                {{ 'itrisk.management.common.update' | translate }}
+            </button>
+        </div>
+        <div class="show-buttons-large" *ngIf="viewPage && (isAuditMakerR || isAuditMakerW)">
+            <button class="ct-btn" kendoButton [primary]="false" (click)="cancel()" [icon]="'error'">
+                {{ 'itrisk.management.common.cancel' | translate }}
+            </button>
+            <button *ngIf="!editable" class="ct-btn" kendoButton [primary]="true" [icon]="'edit'"
+                [disabled]="auditPlan.status != 'IN_PROGRESS'" (click)="editRisk()">
+                {{ 'itrisk.management.common.edit' | translate }}
+            </button>
+        </div>
+    </div>
+
+    <div [formGroup]="auditCreationForm">
+        <div class="main-divider">
+            <div class="divider">
+                <div *ngIf="viewPage || editable">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.monitoring.financialyear' | translate }}
+                    </div>
+                    <div class="ews-field-value">{{auditPlan.fy}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage && !editable"
+                    text="{{ 'itrisk.management.risk.monitoring.financialyear' | translate }}"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist *ngIf="!viewPage && !editable" [data]="fyList" [valuePrimitive]="true"
+                    formControlName="fy" [textField]="'fy'" [valueField]="'fy'" (valueChange)="onChange($event)">
+                </kendo-dropdownlist>
+                <kendo-formerror>
+                    <div
+                        *ngIf="auditCreationForm.controls.fy.touched && auditCreationForm.controls.fy.errors?.required">
+                        {{ 'itrisk.management.risk.monitoring.financialyearisrequired' | translate }}</div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider" style="width: 25%;">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'itrisk.management.common.description' | translate }}</div>
+                    <div class="ews-field-value height-150-scroll textSpacing">{{auditPlan.desc}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'itrisk.management.common.description' | translate }} *"
+                    class="field-label"></kendo-label>
+                <textarea *ngIf="!viewPage" kendoTextArea formControlName="desc" class="textareaSizing"></textarea>
+                <kendo-formerror>
+                    <div
+                        *ngIf="auditCreationForm.controls.desc.touched && auditCreationForm.controls.desc.errors?.required">
+                        {{ 'admo.master.audit.auditDescIsRequired' | translate }}</div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider-1">
+                <div>
+                    <div class="ews-field-label">{{ 'admo.master.audit.IDpreview' | translate }} *</div>
+                    <div *ngIf="viewPage || editable || idFetched;else other_content" class="ews-field-value">
+                        {{auditPlan.masterAuditPlanId}}
+                    </div>
+                    <ng-template #other_content>
+                        <div *ngIf="!idFetched">
+                            <kendo-formerror>Please select year to fetch</kendo-formerror>
+                        </div>
+                    </ng-template>
+                </div>
+            </div>
+
+        </div>
+
+
+        <div *ngIf="!viewPage" class="show-buttons-small">
+            <button class="ct-btn" kendoButton [primary]="false" (click)="cancel()" style="margin-right: 16px;">
+                {{ 'itrisk.management.common.cancel' | translate }}
+            </button>
+            <button *ngIf="!editable" class="ct-btn" kendoButton [primary]="true" (click)="createAudit()"
+                style="margin-right: 16px;">
+                {{ 'itrisk.management.common.create' | translate }}
+            </button>
+            <button *ngIf="editable" class="ct-btn" kendoButton [primary]="true" (click)="updateKri()"
+                style="margin-right: 16px;">
+                {{ 'itrisk.management.common.save' | translate }}
+            </button>
+        </div>
+    </div>
+
+</kendo-card>

@@ -1,0 +1,189 @@
+<div class="audit-charter-custom-panel">
+  <kendo-card class="full-width-card-admo custom-audit-card">
+    <div class="tabstrip-wrapper">
+      <kendo-tabstrip (tabSelect)="onTabSelect($event)">
+        <kendo-tabstrip-tab title="Sub-Scope Ratings" [selected]="selectedTabIndex === 0"></kendo-tabstrip-tab>
+        <kendo-tabstrip-tab title="Main Scope Ratings" [selected]="selectedTabIndex === 1"></kendo-tabstrip-tab>
+      </kendo-tabstrip>
+      <!-- Buttons visually inside tabstrip header -->
+
+      <div class="tabstrip-actions">
+        <ng-container *ngIf="selectedTabIndex === 1 && userGroup === 'Maker' && !viewMode">
+          <div class="status-button">
+            <div class="d-flex">
+              <label class="toggle">
+                <input type="checkbox" [(ngModel)]="isForcedRating" (ngModelChange)="onForcedRatingToggle($event)" />
+                <span class="slider"></span>
+              </label>
+              <strong style="margin-left: 5px; margin-top: 1px;">
+                Forced Rating
+              </strong>
+            </div>
+          </div>
+        </ng-container>
+        <button class="border-radius-4px" kendoButton [icon]="'arrow-left'" [primary]="true" (click)="onBackClick()">
+          Back
+        </button>
+      </div>
+    </div>
+    <kendo-card-body>
+      <ng-container *ngIf="selectedTabIndex === 0">
+        <kendo-grid [kendoGridBinding]="gridData" class="report-grid" [ngStyle]="{ 'max-width': subScopeMaxWidth }">
+
+          <!-- CELL REF -->
+          <kendo-grid-column field="cellRef" title="Cell Ref" width="60" headerClass="center-header">
+          </kendo-grid-column>
+
+          <!-- MAIN & SUB-SCOPE -->
+          <kendo-grid-column field="mainAndSubScope" title="Main & Sub-scope" width="250" headerClass="center-header">
+            <ng-template kendoGridCellTemplate let-dataItem>
+              <span *ngIf="dataItem.isSection" class="section-title">
+                {{ dataItem.mainAndSubScope }}
+              </span>
+              <span *ngIf="dataItem.isTotal" class="total-row">
+                {{ dataItem.mainAndSubScope }}
+              </span>
+              <span *ngIf="!dataItem.isSection && !dataItem.isTotal">
+                {{ dataItem.mainAndSubScope }}
+              </span>
+            </ng-template>
+          </kendo-grid-column>
+
+          <!-- 🔥 SPANNED RISK RATING AREA -->
+          <kendo-grid-span-column>
+
+            <!-- These columns will be merged when span template renders -->
+            <kendo-grid-column field="riskRatingHighCnt" title="High" width="100"
+              headerClass="center-header"></kendo-grid-column>
+            <kendo-grid-column field="riskRatingMediumHighCnt" title="Medium High" width="120"
+              headerClass="center-header"></kendo-grid-column>
+            <kendo-grid-column field="riskRatingMediumCnt" title="Medium" width="100"
+              headerClass="center-header"></kendo-grid-column>
+            <kendo-grid-column field="riskRatingLowCnt" title="Low" width="100"
+              headerClass="center-header"></kendo-grid-column>
+
+            <!-- This template spans across the 4 columns ABOVE -->
+            <ng-template kendoGridCellTemplate let-dataItem>
+
+              <!-- SECTION ROW → show Risk Level -->
+              <div *ngIf="dataItem.isSection" class="risk-span-cell" [ngClass]="{
+             'risk-high': dataItem.overallRisk === 'High',
+             'risk-medium-high': dataItem.overallRisk === 'Medium High',
+             'risk-medium': dataItem.overallRisk === 'Medium',
+             'risk-low': dataItem.overallRisk === 'Low'
+           }">
+                {{ dataItem.overallRisk }}
+              </div>
+
+              <!-- DETAIL + TOTAL ROWS → show normal numbers -->
+              <ng-container *ngIf="!dataItem.isSection">
+                <div class="risk-row-values">
+                  <span>{{ dataItem.riskRatingHighCnt }}</span>
+                  <span>{{ dataItem.riskRatingMediumHighCnt }}</span>
+                  <span>{{ dataItem.riskRatingMediumCnt }}</span>
+                  <span>{{ dataItem.riskRatingLowCnt }}</span>
+                </div>
+              </ng-container>
+
+            </ng-template>
+
+          </kendo-grid-span-column>
+
+        </kendo-grid>
+
+
+      </ng-container>
+      <ng-container *ngIf="selectedTabIndex === 1">
+        <kendo-grid [kendoGridBinding]="mainScopeRatings" [skip]="skip" class="report-grid" [resizable]="true"
+          (pageChange)="onPageChange($event)" [ngStyle]="{ 'max-width': maxGridWidth }" [filterable]="false"
+           [reorderable]="true" (filterChange)="onFilterChange($event)"
+          (sortChange)="onSortChange($event)">
+          <ng-container *ngFor="let header of displayScoringCardHeader; let i = index">
+            <kendo-grid-column [field]="header.fieldName" [width]="header.width">
+              <!-- Header Template -->
+              <ng-template kendoGridHeaderTemplate>
+                <!-- Hide Forced Rating & Remarks headers when toggle is OFF -->
+                <ng-container
+                  *ngIf="isForcedRating || (header.fieldName !== 'forcedRating' && header.fieldName !== 'remarksOverride')">
+                  <ng-container *ngIf="header.fieldName === 'sno'; else normalHeader">
+                    <div class="d-flex gap-6 align-items-center">
+                      <span>{{ header.displayName }}</span>
+                      <div class="k-icon k-i-arrow-down"></div>
+                    </div>
+                  </ng-container>
+                  <ng-template #normalHeader>
+                    {{ header.displayName }}
+                  </ng-template>
+
+                </ng-container>
+              </ng-template>
+              <!-- Cell Template -->
+              <ng-template let-dataItem="dataItem" let-rowIndex="rowIndex" kendoGridCellTemplate>
+                <div [ngClass]="{ 'summary-row': dataItem.isSummaryRow }" [class]="header?.className || ''"
+                  [style]="header?.style || ''">
+                  <!-- Serial No -->
+                  <ng-container *ngIf="header.fieldName === 'sno' && !dataItem.isSummaryRow">
+                    {{ rowIndex + 1 + skip }}
+                  </ng-container>
+
+                  <!-- Ratings with color -->
+                  <ng-container *ngIf="header.fieldName === 'riskRating'">
+                    <span [ngClass]="{
+      'rating-high': dataItem.riskRating === 'High',
+      'rating-medium': dataItem.riskRating === 'Medium',
+      'rating-medium-high': dataItem.riskRating === 'Medium High',
+      'rating-low': dataItem.riskRating === 'Low',
+      'fw-bold': dataItem.isSummaryRow
+    }">
+                      {{ dataItem.riskRating }}
+                    </span>
+                  </ng-container>
+                  <!-- Forced Rating Dropdown -->
+                  <ng-container *ngIf="header.fieldName === 'forcedRating' && isForcedRating && !dataItem.isSummaryRow">
+                    <kendo-dropdownlist [data]="forcedRatingOptions" [(ngModel)]="dataItem.forcedRating"
+                      (ngModelChange)="onRatingsChange($event, dataItem)" [valuePrimitive]="true"
+                      [disabled]="!isForcedRating">
+                      <ng-template kendoDropDownListValueTemplate let-value>
+                        <span [ngClass]="getFinalRatingClass(value)">
+                          {{ value }}
+                        </span>
+                      </ng-template>
+                    </kendo-dropdownlist>
+                  </ng-container>
+                  <ng-container *ngIf="header.fieldName === 'remarksOverride' && isForcedRating && !dataItem.isSummaryRow">
+                    <kendo-textbox [(ngModel)]="dataItem.remarksOverride" placeholder="Remarks"  [disabled]="!dataItem.isRemarkEnabled"
+                    (ngModelChange)="onRemarksChange()">
+                    </kendo-textbox>
+                  </ng-container>
+                  <!-- Normal Field -->
+                  <ng-container *ngIf="
+  header.fieldName !== 'sno' &&
+  header.fieldName !== 'forcedRating' &&
+  header.fieldName != 'riskRating' &&
+  header.fieldName !== 'remarksOverride'
+">
+                   {{ dataItem[header.fieldName] }}
+                  </ng-container>
+                </div>
+              </ng-template>
+            </kendo-grid-column>
+          </ng-container>
+        </kendo-grid>
+        <ng-container *ngIf='isForcedRating'>
+          <div class="status-button-footer">
+            <button class="border-radius-4px" kendoButton [icon]="'x-outline'" (click)="cancelClick()">
+              Cancel
+            </button>
+            <button class="border-radius-4px" kendoButton [icon]="'save'" [primary]="true" [disabled]="!isSubmit" (click)="onSubmit()">
+              Submit
+            </button>
+          </div>
+        </ng-container>
+      </ng-container>
+    </kendo-card-body>
+  </kendo-card>
+</div>
+
+<div class="overlay" *ngIf="isLoading">
+  <div class="loader"></div>
+</div>

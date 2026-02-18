@@ -1,0 +1,307 @@
+<kendo-card class="create-user-card">
+    <div>
+        <span class="user-details">{{ 'Summary' | translate}} -
+            <span class="iad-header">
+                {{this.iaPlan?.individualAuditPlanId}}
+            </span>
+        </span>
+        <span class="ct-btn">
+            <!-- <kendo-dropdownbutton class="export-dropdown" [data]="exportBtn" (itemClick)="onExportItemClick($event)"
+                [disabled]="exportDisable" [popupSettings]="{align: 'right',popupClass:'export-grid-menu '}"
+                [buttonClass]="'export-grid-menu-btn border-radius-4px'">
+                <span>{{ 'itrisk.management.common.exportas' | translate }}</span>
+                <span class="k-icon k-i-arrow-60-down down-arrow-dropdown"></span>
+                <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                    <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                    <span>{{ updateLang(dataItem.text) }}</span>
+                </ng-template>
+            </kendo-dropdownbutton> -->
+            <button kendoButton [disabled]="!isAuditGridLoaded" [primary]="true" (click)="openMilestone()"
+                style="margin-left: auto;">
+                <i class="fas fa-sign" style="margin-right: 5px;"></i>
+                {{'Milestone' | translate }}
+            </button>
+            <button kendoButton [primary]="true" (click)="redirectToIAP()" [icon]="'arrow-left'"
+                style="margin-left: 10px;">{{
+                'Back' |
+                translate }}</button>
+        </span>
+        <kendo-dialog [title]="'Milestone - '+ iapId" [minWidth]="250" [width]="1050" *ngIf="mileStoneConfirmDialog"
+            [maxHeight]="200" [minHeight]="500" [height]="200" (close)="closeMsConfirmDialog()">
+            <grc-milestone-history (saveCompleted)="closeAndRedirect()"></grc-milestone-history>
+        </kendo-dialog>
+    </div>
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+
+            <kendo-grid [kendoGridBinding]="gridData" class="kendo-grid-table" [resizable]="true" [loading]="loading"
+                [ngStyle]="{'min-height': minGridHeight1,'max-width':maxGridWidth}"
+                (excelExport)="onExcelExport($event)">
+                <!-- <kendo-grid-checkbox-column [showSelectAll]="true" [width]="50" [columnMenu]="false">
+                    </kendo-grid-checkbox-column> -->
+
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="70"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="masterAuditId" title="{{ 'admo.master.audit.auditplanID' | translate }}"
+                    width="170"></kendo-grid-column>
+                <kendo-grid-column field="aeid" title="{{ 'admo.master.management.audit.AEid' | translate }}"
+                    width="80"></kendo-grid-column>
+                <kendo-grid-column field="auditableString"
+                    title="{{ 'admo.master.management.auditable.entity' | translate}}" width="200">
+                </kendo-grid-column>
+                <kendo-grid-column field="desc" title="{{ 'itrisk.management.common.description' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="fy"
+                    title="{{ 'itrisk.management.risk.monitoring.financialyear' | translate }}"
+                    width="150"></kendo-grid-column>
+                <kendo-grid-column field="financialPeriods" title="{{ 'master.financialPeriod' | translate}}"
+                    width="150"></kendo-grid-column>
+            </kendo-grid>
+        </div>
+    </div>
+</kendo-card>
+<kendo-card class="create-user-card" style="margin-top: 5px;">
+    <div>
+        <span class="user-details">{{ 'admo.master.audit.title.coverage' | translate}}</span>
+        <span class="ct-btn">
+            <button kendoButton *ngIf="isEditable" class="custom-icon-btn" [primary]="false" (click)="onCancel()"
+                [icon]="'error'" style="margin-left: 10px;">{{
+                'Cancel' |
+                translate }}</button>
+            <button kendoButton *ngIf="isEditable" [disabled]="!iACreationForm.valid" [primary]="true"
+                (click)="saveIAP()" [icon]="'save'" style="margin-left: 10px;">{{
+                'Save' |
+                translate }}</button>
+            <button kendoButton *ngIf="!isEditable && (isAuditMakerR || isAuditMakerW)" [disabled]="exportDisable"
+                [primary]="true" (click)="onEdit()" [icon]="'edit'" style="margin-left: auto;">{{
+                'Edit' |
+                translate }}</button>
+        </span>
+    </div>
+    <hr kendoCardSeparator class="card-seperator" />
+
+    <div [formGroup]="iACreationForm">
+        <div class="main-divider">
+            <div class="divider" style="width: 26%;">
+                <div *ngIf="!isEditable">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.monitoring.fromdate' | translate }} *</div>
+                    <div class="ews-field-value" *ngIf="iaPlan">
+                        {{iaPlan.fromDate | kendoDate: 'dd-MM-yyyy'}}
+                    </div>
+                </div>
+                <kendo-label *ngIf="isEditable" text="{{ 'itrisk.management.risk.monitoring.fromdate' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-datepicker *ngIf="isEditable" formControlName="fromDate" format="dd-MM-yyyy"
+                    [disabledDates]="isDateDisabled" [focusedDate]="firstAllowedDate"
+                    formatPlaceholder="formatPattern"></kendo-datepicker>
+                <kendo-formerror>
+                    <div
+                        *ngIf="iACreationForm.controls.fromDate.touched && iACreationForm.controls.fromDate.errors?.required">
+                        {{ 'itrisk.management.risk.monitoring.fromdate.isrequired' | translate }}
+                    </div>
+
+                    <div
+                        *ngIf="iACreationForm.controls.fromDate.touched && iACreationForm.controls.fromDate.errors?.dateRange">
+                        From Date cannot be after To Date
+                    </div>
+
+                </kendo-formerror>
+            </div>
+
+            <div class="divider" style="width: 24%;">
+                <div *ngIf="!isEditable">
+                    <div class="ews-field-label">{{ 'itrisk.management.risk.monitoring.todate' | translate }} *</div>
+                    <div class="ews-field-value">
+                        {{iaPlan?.toDate | kendoDate: 'dd-MM-yyyy'}}
+                    </div>
+                </div>
+                <kendo-label *ngIf="isEditable" text="{{ 'itrisk.management.risk.monitoring.todate' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-datepicker *ngIf="isEditable" formControlName="toDate" format="dd-MM-yyyy"
+                    [disabledDates]="isDateDisabled" [focusedDate]="firstAllowedDate"
+                    formatPlaceholder="formatPattern"></kendo-datepicker>
+                <kendo-formerror>
+                    <div
+                        *ngIf="iACreationForm.controls.toDate.touched && iACreationForm.controls.toDate.errors?.required">
+                        {{ 'itrisk.management.risk.monitoring.todate.isrequired' | translate }}</div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="!isEditable">
+                    <div class="ews-field-label">{{ 'admo.master.audit.title.objectives' | translate }} *</div>
+                    <div class="ews-field-value height-150-scroll textSpacing">
+                        {{iaPlan?.objective}}
+                    </div>
+                </div>
+                <kendo-label *ngIf="isEditable" text="{{ 'admo.master.audit.title.objectives' | translate }} *"
+                    class="field-label"></kendo-label>
+                <textarea *ngIf="isEditable" kendoTextArea formControlName="objective" class="textareaSizing"
+                    style="height: 152px;"></textarea>
+                <kendo-formerror>
+                    <div
+                        *ngIf="iACreationForm.controls.objective.touched && iACreationForm.controls.objective.errors?.required">
+                        {{ 'admo.master.audit.title.objectivesReq' | translate }}</div>
+                </kendo-formerror>
+            </div>
+        </div>
+
+        <div class="main-divider adj-div">
+            <div class="divider">
+                <div *ngIf="!isEditable">
+                    <div class="ews-field-label">{{ 'admo.master.audit.title.auditees' | translate }} *
+                    </div>
+                    <div class="ews-field-value">
+                        {{iaPlan?.individualAuditee}}
+                    </div>
+                </div>
+                <kendo-label *ngIf="isEditable" text="{{ 'admo.master.audit.title.auditees' | translate }} *"
+                    class="field-label"></kendo-label>
+                    
+                <kendo-multiselect *ngIf="isEditable" [data]="auditeeDDvalues" [valuePrimitive]="true"
+                    (valueChange)="auditeeChange($event)" [textField]="'userId'" [valueField]="'userId'"
+                    formControlName="individualAuditee" [autoClose]="false">
+                    <ng-template kendoMultiSelectHeaderTemplate>
+                        <span style="margin-left:11px">
+                            <input type="checkbox" id="chk" kendoCheckBox [checked]="isChecked"
+                                [indeterminate]="isIndet" (click)="onClick()" />
+                            <kendo-label for="chk">{{ toggleAllText }}</kendo-label>
+                        </span>
+                    </ng-template>
+
+                    <ng-template kendoMultiSelectItemTemplate let-dataItem>
+                        <span>
+                            <kendo-label for="chk-{{ dataItem.userId }}">
+                                <input type="checkbox" id="chk-{{ dataItem.userId }}" kendoCheckBox
+                                    [checked]="isItemSelected(dataItem)" />
+                            </kendo-label>
+                        </span>
+                        <span>{{ dataItem.userId }}</span>
+                    </ng-template>
+                </kendo-multiselect>
+                <kendo-formerror>
+                    <div
+                        *ngIf="iACreationForm.controls.individualAuditee.touched && iACreationForm.controls.individualAuditee.errors?.required">
+                        {{ 'admo.master.audit.individualAuditeeIsReq' | translate }}</div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider"></div>
+        </div>
+
+        <div class="main-divider ">
+            <div class="divider">
+                <div *ngIf="!isEditable">
+                    <div class="ews-field-label">{{ 'admo.master.audit.title.reviewedby' | translate }} *
+                    </div>
+                    <div class="ews-field-value">
+                        {{iaPlan?.individualReviewer}}
+                    </div>
+                </div>
+                <kendo-label *ngIf="isEditable" text="{{ 'admo.master.audit.title.reviewedby' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist *ngIf="isEditable" [data]="reviewedByDDvalues" [valuePrimitive]="true"
+                    [textField]="'userName'" [valueField]="'userName'" formControlName="individualReviewer">
+                </kendo-dropdownlist>
+                <kendo-formerror>
+                    <div
+                        *ngIf="iACreationForm.controls.individualReviewer.touched && iACreationForm.controls.individualReviewer.errors?.required">
+                        {{ 'admo.master.audit.reviewedbyIsReq' | translate }}</div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider"></div>
+        </div>
+
+        <div class="main-divider" style="margin-top: 60px;">
+            <div class="divider divider-width">
+                <div *ngIf="!isEditable">
+                    <div class="ews-field-label">{{ 'policy.management.common.scope' | translate }} *</div>
+                    <div class="ews-field-value height-150-scroll textSpacing">
+                        {{iaPlan?.scope}}
+                    </div>
+                </div>
+                <kendo-label *ngIf="isEditable" text="{{ 'policy.management.common.scope' | translate }} *"
+                    class="field-label"></kendo-label>
+                <textarea style="height: 152px;" *ngIf="isEditable" kendoTextArea formControlName="scope"
+                    class="textareaSizing"></textarea>
+                <kendo-formerror>
+                    <div
+                        *ngIf="iACreationForm.controls.scope.touched && iACreationForm.controls.scope.errors?.required">
+                        {{ 'policy.management.common.validate.scope.required' | translate }}</div>
+                </kendo-formerror>
+            </div>
+
+            <div class="divider divider-width">
+                <div *ngIf="!isEditable">
+                    <div class="ews-field-label">{{ 'itrisk.management.itrisk.assessment.rationale' | translate }}</div>
+                    <div class="ews-field-value height-150-scroll textSpacing">
+                        {{iaPlan?.rationale}}
+                    </div>
+                </div>
+                <kendo-label *ngIf="isEditable"
+                    text="{{ 'itrisk.management.itrisk.assessment.rationale' | translate }} "
+                    class="field-label"></kendo-label>
+                <textarea style="height: 85px;" *ngIf="isEditable" kendoTextArea formControlName="rationale"
+                    class="textareaSizing"></textarea>
+                <!-- <kendo-formerror>
+                    <div
+                        *ngIf="iACreationForm.controls.rationale.touched && iACreationForm.controls.rationale.errors?.required">
+                        {{ 'admo.master.audit.assessment.rationaleIsReq' | translate }}</div>
+                </kendo-formerror> -->
+            </div>
+        </div>
+    </div>
+
+</kendo-card>
+<kendo-card class="create-user-card" style="margin-top: 5px;">
+    <div>
+        <span [class.disabled-AT]="!enableAuditTM" class="user-details at-link" (click)="openATdialog()">{{
+            'admo.master.audit.title.auditTeam' |
+            translate}}</span>
+    </div>
+    <hr kendoCardSeparator class="card-seperator" />
+
+    <div *ngIf="isAuditGridLoaded">
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+
+            <kendo-grid [kendoGridBinding]="assignedRoleGridData" class="kendo-grid-table" [resizable]="true"
+                [loading]="loading" [ngStyle]="{'min-height': minGridHeight1,'max-width':maxGridWidth}">
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="70"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <!-- <kendo-grid-column field="auditorName" title="{{ 'individual.audit.iap.engagementLead' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="engagementRole"
+                    title="{{ 'individual.audit.iap.engagementManager' | translate }}" width="200"></kendo-grid-column>
+                <kendo-grid-column field="engagementDirector"
+                    title="{{ 'individual.audit.iap.engagementDirector' | translate}}" width="200">
+                </kendo-grid-column>
+                <kendo-grid-column field="engagementMember"
+                    title="{{ 'individual.audit.iap.engagementMember' | translate }}" width="200"></kendo-grid-column> -->
+                <kendo-grid-column *ngFor="let col of gridColumns" [field]="col" [title]="col">
+                </kendo-grid-column>
+            </kendo-grid>
+        </div>
+    </div>
+
+    <kendo-dialog title="Audit Team" [minWidth]="250" [width]="1050" *ngIf="confirmDialog" [maxHeight]="200"
+        [minHeight]="500" [height]="200" (close)="closeConfirmDialog()">
+        <grc-audit-team-history (saveCompleted)="atCloseAndRedirection()"></grc-audit-team-history>
+    </kendo-dialog>
+</kendo-card>

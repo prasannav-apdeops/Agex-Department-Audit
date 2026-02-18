@@ -1,0 +1,161 @@
+<!-- Grid -->
+<kendo-card class="full-width-card-admo custom-audit-card">
+    <kendo-card-header class="custom-header">
+        <div class="header-content">
+            <h3 class="title">Approve Risk Assessment</h3>
+            <div class="button-box">
+                <kendo-dropdownbutton class="export-btn"
+                    [data]="[{ text: 'Excel', icon: 'excel' }]"
+                    [popupSettings]="{ align: 'right', popupClass: 'export-grid-menu' }"
+                    [buttonClass]="'export-grid-menu-btn'" (itemClick)="onExportClick($event)">
+                    <div class="button-expo">
+                        <span class="k-icon k-i-download"></span>
+                        <span class="export-text">Export As</span>
+                        <span class="k-icon k-i-arrow-60-down k-i-arrow-chevron-down" style=" color: #272D37;"></span>
+                    </div>
+                </kendo-dropdownbutton>
+            </div>
+        </div>
+    </kendo-card-header>
+    <kendo-card-body>
+        <kendo-grid [kendoGridBinding]="riskAssessmentData" [skip]="skip" [pageSize]="pageSize" [pageable]="{
+    buttonCount: buttonCount,
+    info: info,
+    type: type,
+    previousNext: previousNext,
+    position: position
+  }" class="report-grid" [resizable]="true" (pageChange)="onPageChange($event)"
+            [ngStyle]="{ 'max-width': maxGridWidth }" [filterable]="true" [sortable]="true" [reorderable]="true"
+            (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)">
+
+            <ng-container *ngFor="let header of riskHeader; let i = index">
+                <kendo-grid-column [field]="header.fieldName" [width]="header.width"
+                    [filterable]="header.fieldName !== 'sno' && header.fieldName !== 'isChecked' && header.fieldName !== 'takeAction'">
+                    <!-- Header Template -->
+                    <ng-template kendoGridHeaderTemplate>
+                        <ng-container *ngIf="header.fieldName === 'sno'; else normalHeader">
+                            <div class="d-flex gap-6 align-items-center">
+                                <span>{{ header.displayName }}</span>
+                                <div class="k-icon k-i-arrow-down"></div>
+                            </div>
+                        </ng-container>
+                        <ng-template #normalHeader>
+                            {{ header.displayName }}
+                        </ng-template>
+                    </ng-template>
+
+                    <!-- Cell Template -->
+                    <ng-template let-dataItem="dataItem" let-rowIndex="rowIndex" kendoGridCellTemplate>
+                        <div [class]="header?.className || ''" [style]="header?.style || ''">
+
+                            <!-- Checkbox Column -->
+                            <!-- <ng-container *ngIf="header.fieldName === 'isChecked'">
+                                <input type="checkbox" [checked]="dataItem.isChecked"
+                                    (change)="onCheckboxChange($event, dataItem)" />
+                            </ng-container> -->
+
+                            <!-- Serial No -->
+                            <ng-container *ngIf="header.fieldName === 'sno'">
+                                {{ rowIndex + 1 + skip }}
+                            </ng-container>
+
+                            <!-- Action Buttons -->
+                            <ng-container *ngIf="header.fieldName === 'takeAction'">
+                                <div class="status-button">
+                                    <div class="pencil-wrapper">
+                                        <button kendoButton [icon]="'reload'" class="reload-background"
+                                            (click)="onHistoryClick(dataItem)" [disabled]="userGroup !== 'Approver'"></button>
+                                    </div>
+                                    <div class="pencil-wrapper">
+                                        <button kendoButton [icon]="'check-circle'" class="check-background"
+                                            (click)="onApproveClick(dataItem)" [disabled]="userGroup !== 'Approver'"></button>
+                                    </div>
+                                </div>
+                            </ng-container>
+
+                            <!-- Normal Field -->
+                            <ng-container
+                                *ngIf="header.fieldName !== 'sno' && header.fieldName !== 'takeAction' && header.fieldName !== 'isChecked'">
+                                {{
+                                header.pipeFormat
+                                ? (dataItem[header.fieldName] | date : header.pipeFormat)
+                                : dataItem[header.fieldName]
+                                }}
+                            </ng-container>
+                        </div>
+                    </ng-template>
+                </kendo-grid-column>
+            </ng-container>
+        </kendo-grid>
+    </kendo-card-body>
+</kendo-card>
+
+
+<ng-container *ngIf="showHistory">
+    <kendo-dialog [width]="1000" class="audit-custom-panel" (close)="onCloseHistory()">
+        <kendo-dialog-titlebar class="gap-10 border1-secondary">
+            Review Risk Assessment Versions
+        </kendo-dialog-titlebar>
+        <div class="p-3" style="max-height: 80vh; overflow-y: auto;">
+            <kendo-grid [data]="assessmentHistory" [pageSize]="10" [pageable]="true" [sortable]="true"
+                [resizable]="true">
+                <kendo-grid-column field="versionNo" title="Version No" width="120"></kendo-grid-column>
+                <kendo-grid-column field="riskAssessmentId" title="Risk Assessment ID" width="120"></kendo-grid-column>
+                <kendo-grid-column field="financialYear" title="Financial Year" width="150"></kendo-grid-column>
+                <kendo-grid-column field="financialPeriod" title="Financial Period" width="150"></kendo-grid-column>
+                <kendo-grid-column field="departmentName" title="Department Name" width="150"></kendo-grid-column>
+                <kendo-grid-column field="approverName" title="Approver Name" width="150"></kendo-grid-column>
+                <kendo-grid-column field="status" title="Status" width="150"></kendo-grid-column>
+                <kendo-grid-column field="createdBy" title="Created By" width="150"></kendo-grid-column>
+                <kendo-grid-column field="createdDate" title="Created At" width="180">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        {{ dataItem.createdDate | date:'dd/MM/yyyy HH:mm a' }}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="updatedBy" title="Updated By" width="150"></kendo-grid-column>
+                <kendo-grid-column field="updatedDate" title="Updated At" width="180">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        {{ dataItem.updatedDate ? (dataItem.updatedDate | date:'dd/MM/yyyy HH:mm a') : '' }}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="acceptedById" title="Accepted By" width="150"></kendo-grid-column>
+                <kendo-grid-column field="acceptedAt" title="Accepted At" width="180">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        {{ dataItem.acceptedAt ? (dataItem.acceptedAt | date:'dd/MM/yyyy HH:mm a') : '' }}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="acceptedReason" title="Accepted Reason" width="150"></kendo-grid-column>
+                <kendo-grid-column field="declinedById" title="Declined By" width="150"></kendo-grid-column>
+                <kendo-grid-column field="declinedAt" title="Declined At" width="180">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        {{ dataItem.declinedAt ? (dataItem.declinedAt | date:'dd/MM/yyyy HH:mm a') : '' }}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="declinedReason" title="Declined Reason" width="150"></kendo-grid-column>
+                <kendo-grid-column field="approvedById" title="Approved By" width="150"></kendo-grid-column>
+                <kendo-grid-column field="approvedAt" title="Approved At" width="180">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        {{ dataItem.approvedAt ? (dataItem.approvedAt | date:'dd/MM/yyyy HH:mm a') : '' }}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="approvedReason" title="Approved Reason" width="150"></kendo-grid-column>
+
+                <kendo-grid-column field="riskAssementRejectedById" title="Rejected By" width="150"></kendo-grid-column>
+                <kendo-grid-column field="rejectedAt" title="Rejected At" width="180">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        {{ dataItem.rejectedAt ? (dataItem.rejectedAt | date:'dd/MM/yyyy HH:mm a') : '' }}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="rejectedReason" title="Rejected Reason" width="150"></kendo-grid-column>
+            </kendo-grid>
+        </div>
+    </kendo-dialog>
+</ng-container>
+
+
+
+
+
+<div class="overlay" *ngIf="isLoading">
+    <div class="loader"></div>
+</div>

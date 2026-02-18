@@ -1,0 +1,595 @@
+<!-- Summary Grid -->
+<kendo-card class="full-width-card-admo custom-audit-card">
+  <kendo-card-header class="custom-header">
+    <div class="header-content">
+      <h3 class="title">Summary</h3>
+      <div class="button-box">
+        <ng-container *ngIf="canEnableSubmit()">
+          <div class="show-buttons-large">
+            <button class="border-radius-4px" [icon]="'preview'" kendoButton [primary]="true" (click)="onScoreClick()">
+              View Score Card
+            </button>
+          </div>
+        </ng-container>
+        <div class="show-buttons-large">
+          <button class="border-radius-4px" [icon]="'arrow-left'" kendoButton [primary]="true" (click)="onBackClick()">
+            Back
+          </button>
+        </div>
+      </div>
+    </div>
+  </kendo-card-header>
+  <kendo-card-body>
+    <kendo-grid [kendoGridBinding]="riskAssessmentData" class="report-grid" [resizable]="true"
+      [ngStyle]="{ 'max-width': maxGridWidth }">
+      <ng-container *ngFor="let header of riskHeader; let i = index">
+        <kendo-grid-column [field]="header.fieldName" [width]="header.width" [filterable]="header.fieldName !== 'sno'">
+          <!-- Header Template -->
+          <ng-template kendoGridHeaderTemplate>
+            <ng-container *ngIf="header.fieldName === 'sno'; else normalHeader">
+              <div class="d-flex gap-6 align-items-center">
+                <span>{{ header.displayName }}</span>
+              </div>
+            </ng-container>
+            <ng-template #normalHeader>
+              {{ header.displayName }}
+            </ng-template>
+          </ng-template>
+          <!-- Cell Template -->
+          <ng-template let-dataItem="dataItem" let-rowIndex="rowIndex" kendoGridCellTemplate>
+            <!-- Serial No -->
+            <ng-container *ngIf="header.fieldName === 'sno'">
+              {{ rowIndex + 1 }}
+            </ng-container>
+            <!-- Normal Field -->
+            <ng-container
+              *ngIf="header.fieldName !== 'sno' && header.fieldName !== 'takeAction' && header.fieldName !== 'isChecked'">
+              {{
+              header.pipeFormat
+              ? (dataItem[header.fieldName] | date : header.pipeFormat)
+              : dataItem[header.fieldName]
+              }}
+            </ng-container>
+          </ng-template>
+        </kendo-grid-column>
+      </ng-container>
+    </kendo-grid>
+
+  </kendo-card-body>
+</kendo-card>
+
+
+<!-- Tab Grid -->
+<kendo-card class="full-width-card-admo custom-audit-card">
+  <div class="tabstrip-wrapper">
+    <kendo-tabstrip (tabSelect)="onTabSelect($event)">
+      <kendo-tabstrip-tab title="Risk Details" [selected]="selectedTabIndex === 0"></kendo-tabstrip-tab>
+      <kendo-tabstrip-tab title="Inherent Risk" [selected]="selectedTabIndex === 1"></kendo-tabstrip-tab>
+      <kendo-tabstrip-tab title="Risk Mitigation & Residual Risk" [selected]="selectedTabIndex === 2"
+        [disabled]="!canEnablePostInherentTabs()"></kendo-tabstrip-tab>
+      <kendo-tabstrip-tab title="Contingency Plan" [selected]="selectedTabIndex === 3"
+        [disabled]="!canEnablePostInherentTabs()"></kendo-tabstrip-tab>
+    </kendo-tabstrip>
+
+    <!-- Buttons visually inside tabstrip header -->
+    <ng-container *ngIf="!viewMode">
+      <div class="tabstrip-actions">
+        <button class="border-radius-4px" kendoButton icon="save" [primary]="true" (click)="onSubmitClick()"
+          [disabled]="!(canEnableSubmit() && isSubmitBtn)">
+          Submit for Review
+        </button>
+      </div>
+    </ng-container>
+  </div>
+  <kendo-card-body>
+    <ng-container *ngIf="selectedTabIndex === 0">
+      <kendo-grid [kendoGridBinding]="newRiskDetails" class="report-grid" [resizable]="true"
+        [ngStyle]="{ 'max-width': maxGridWidth }">
+
+        <!-- S. No -->
+        <kendo-grid-column width="80" [filterable]="false">
+          <ng-template kendoGridHeaderTemplate>
+            <span>S. No.</span>
+          </ng-template>
+          <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+            {{ rowIndex + 1 }}
+          </ng-template>
+        </kendo-grid-column>
+
+        <!-- Risk ID -->
+        <!-- <kendo-grid-column title="Risk ID" width="180">
+          <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+            {{ currentRiskId }}
+          </ng-template>
+        </kendo-grid-column> -->
+
+        <!-- Main Scope -->
+        <kendo-grid-column title="Main Scope" width="200">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            <kendo-dropdownlist [data]="mainScopeOptions" [(ngModel)]="selectedMainScope" [filterable]="false"
+              textField="name" valueField="id" [valuePrimitive]="false" [disabled]="viewMode"
+              (valueChange)="onMainScopeChange($event, dataItem)">
+            </kendo-dropdownlist>
+          </ng-template>
+        </kendo-grid-column>
+
+        <!-- Sub Scope -->
+        <kendo-grid-column title="Sub-Scope" width="200">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            <kendo-dropdownlist [data]="subScopeOptions || []" [(ngModel)]="selectedSubScope" [filterable]="false"
+              textField="name" valueField="id" [valuePrimitive]="false" [disabled]="viewMode">
+            </kendo-dropdownlist>
+          </ng-template>
+        </kendo-grid-column>
+
+        <!-- Risk Name -->
+        <kendo-grid-column title="Risk Name" width="220">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            <kendo-textbox [(ngModel)]="selectedRiskName" placeholder="Enter Risk Name" [disabled]="viewMode">
+            </kendo-textbox>
+          </ng-template>
+        </kendo-grid-column>
+
+        <!-- Risk Description -->
+        <kendo-grid-column title="Risk Description" width="280">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            <kendo-textarea [(ngModel)]="selectedRiskDescription" placeholder="Enter Risk Description"
+              [disabled]="viewMode">
+            </kendo-textarea>
+          </ng-template>
+        </kendo-grid-column>
+
+        <!-- Risk Category -->
+        <kendo-grid-column title="Risk Category" width="200">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            <kendo-dropdownlist [data]="riskCategoryOptions" [(ngModel)]="selectedRiskCategory" [filterable]="false"
+              [disabled]="viewMode">
+            </kendo-dropdownlist>
+          </ng-template>
+        </kendo-grid-column>
+
+        <!-- Risk Owner -->
+        <kendo-grid-column title="Risk Owner" width="200">
+          <ng-template kendoGridCellTemplate let-dataItem>
+            <kendo-dropdownlist [data]="riskOwnerOptions" [(ngModel)]="selectedRiskOwner" [filterable]="false"
+              textField="name" valueField="id" [valuePrimitive]="false" [disabled]="viewMode">
+            </kendo-dropdownlist>
+          </ng-template>
+        </kendo-grid-column>
+
+        <!-- Action -->
+        <kendo-grid-column title="Take Action" width="120" [filterable]="false">
+          <ng-template kendoGridCellTemplate>
+            <div class="status-button">
+              <div class="plus-wrapper">
+                <button kendoButton [icon]="'plus'" class="plus-background" (click)="addNewRisk()"
+                  [disabled]="isValid()"></button>
+              </div>
+            </div>
+          </ng-template>
+        </kendo-grid-column>
+      </kendo-grid>
+    </ng-container>
+    <ng-container *ngIf="selectedTabIndex !== 0">
+      <kendo-grid [kendoGridBinding]="inherentRiskDetails" class="report-grid" [resizable]="true"
+        [ngStyle]="{ 'max-width': maxGridWidth }">
+        <ng-container *ngFor="let header of inherentRiskHeader; let i = index">
+          <ng-container *ngIf=" (!header.visibleTabs || header.visibleTabs.includes(selectedTabIndex)) && !(viewMode &&
+            header.fieldName==='takeAction' ) ">
+            <kendo-grid-column [field]=" header.fieldName" [width]="header.width"
+              [filterable]="header.fieldName !== 'sno' && header.fieldName !== 'isChecked' && header.fieldName !== 'takeAction'">
+              <!-- Header Template -->
+              <ng-template kendoGridHeaderTemplate>
+                <ng-container *ngIf="header.fieldName === 'sno'; else normalHeader">
+                  <div class="d-flex gap-6 align-items-center">
+                    <span>{{ header.displayName }}</span>
+                    <div class="k-icon k-i-arrow-down"></div>
+                  </div>
+                </ng-container>
+                <ng-template #normalHeader>
+                  {{ header.displayName }}
+                </ng-template>
+              </ng-template>
+
+              <!-- Cell Template -->
+              <ng-template let-dataItem="dataItem" let-rowIndex="rowIndex" kendoGridCellTemplate>
+                <div [class]="header?.className || ''" [style]="header?.style || ''"
+                  [ngClass]="{ 'disabled-row': !dataItem.isActive}">
+
+                  <!-- Checkbox Column -->
+                  <ng-container *ngIf="header.fieldName === 'isChecked'">
+                    <input type="checkbox" [checked]="dataItem.isChecked"
+                      (change)="onCheckboxChange($event, dataItem)" />
+                  </ng-container>
+
+                  <!-- Serial No -->
+                  <ng-container *ngIf="header.fieldName === 'sno'">
+                    {{ rowIndex + 1 }}
+                  </ng-container>
+
+                  <!-- Action Buttons -->
+                  <ng-container *ngIf="header.fieldName === 'takeAction'">
+                    <div class="status-button">
+                      <!-- <div class="pencil-wrapper">
+                        <button kendoButton [icon]="'preview'" class="eye-background"></button>
+                      </div> -->
+                      <!-- <div class="pencil-wrapper">
+                        <button kendoButton [icon]="'pencil'" class="pencil-background"></button>
+                      </div> -->
+                      <div class="d-flex">
+                        <label class="toggle">
+                          <input type="checkbox" [checked]="dataItem.isActive"
+                            (change)="onToggleChange($event, dataItem)" />
+                          <span class="slider"></span>
+                        </label>
+                      </div>
+                    </div>
+                  </ng-container>
+                  <!-- Inherent Risk Column -->
+                  <ng-container *ngIf="header.fieldName === 'inherentRisk'">
+                    <div style="display: flex;justify-content: center;">
+                      <span class="link-text" [ngClass]="{
+    enabled: selectedTabIndex === 1,
+    disabled: selectedTabIndex !== 1
+  }" (click)="selectedTabIndex === 1 && openInherentDialog(dataItem, hasInherentRisk(dataItem) ? 'view' : 'add', 'Inherent Risk')">
+                        {{viewMode ?(hasInherentRisk(dataItem) ? 'View' : '' ):(hasInherentRisk(dataItem) ? 'View' :
+                        'Add'
+                        ) }}
+                      </span>
+                    </div>
+                  </ng-container>
+                  <!-- Risk Mitigation & Residual Risk Column -->
+                  <ng-container *ngIf="header.fieldName === 'residualRisk'">
+                    <div style="display: flex;justify-content: center;">
+                      <span class="link-text" [ngClass]="{
+    enabled: selectedTabIndex === 2,
+    disabled: selectedTabIndex !== 2
+  }" (click)="selectedTabIndex === 2 && openInherentDialog(dataItem, hasResidualRisk(dataItem) ? 'view' : 'add', 'Risk Mitigation & Residual Risk')">
+                        {{viewMode ?(hasResidualRisk(dataItem) ? 'View' : '' ):(hasResidualRisk(dataItem) ? 'View' :
+                        'Add'
+                        ) }}
+
+                      </span>
+                    </div>
+                  </ng-container>
+                  <!-- Contingency Plan -->
+                  <ng-container *ngIf="header.fieldName === 'contingencyPlan'">
+                    <div style="display: flex;justify-content: center;">
+                      <span class="link-text" [ngClass]="{
+    enabled: selectedTabIndex === 3,
+    disabled: selectedTabIndex !== 3
+  }" (click)="selectedTabIndex === 3 && openInherentDialog(dataItem, hasContingencyPlan(dataItem) ? 'view' : 'add', 'Contingency Plan')">
+                        {{viewMode ?(hasContingencyPlan(dataItem) ? 'View' : '' ):(hasContingencyPlan(dataItem) ? 'View'
+                        :
+                        'Add' ) }}
+
+                      </span>
+                    </div>
+                  </ng-container>
+                  <!-- Normal Field -->
+                  <ng-container
+                    *ngIf="header.fieldName !== 'sno' && header.fieldName !== 'takeAction' &&  header.fieldName !== 'inherentRisk' && header.fieldName !== 'residualRisk' && 'inherentRisk' && header.fieldName !== 'contingencyPlan'">
+                    {{
+                    header.pipeFormat
+                    ? (dataItem[header.fieldName] | date : header.pipeFormat)
+                    : dataItem[header.fieldName]
+                    }}
+                  </ng-container>
+                </div>
+              </ng-template>
+            </kendo-grid-column>
+          </ng-container>
+        </ng-container>
+      </kendo-grid>
+    </ng-container>
+  </kendo-card-body>
+</kendo-card>
+
+
+<!-- Details Grid -->
+<ng-container *ngIf="selectedTabIndex === 0 && riskDetails?.length > 0">
+  <kendo-card class="full-width-card-admo custom-audit-card">
+    <kendo-card-header class="custom-header">
+      <div class="header-content">
+        <h3 class="title">Risk Details</h3>
+        <div class="button-box">
+          <kendo-dropdownbutton class="export-btn" [data]="[{ text: 'Excel', icon: 'excel' }]"
+            [popupSettings]="{ align: 'right', popupClass: 'export-grid-menu' }" [buttonClass]="'export-grid-menu-btn'"
+            (itemClick)="onExportClick($event)">
+            <div class="button-expo">
+              <span class="k-icon k-i-download"></span>
+              <span class="export-text">Export As</span>
+              <span class="k-icon k-i-arrow-60-down k-i-arrow-chevron-down" style=" color: #272D37;"></span>
+            </div>
+          </kendo-dropdownbutton>
+          <div class="k-icon arrow-updown-darkprime" [ngClass]="{
+      'k-i-arrow-chevron-up': !isCollapsed,
+      'k-i-arrow-chevron-down': isCollapsed
+    }" (click)="toggleCollapse($event)"></div>
+        </div>
+      </div>
+    </kendo-card-header>
+    <ng-container *ngIf="!isCollapsed">
+      <kendo-card-body>
+        <kendo-grid [kendoGridBinding]="riskDetails" class="report-grid" [resizable]="true"
+          [ngStyle]="{ 'max-width': maxGridWidth }">
+
+          <ng-container *ngFor="let header of riskDetailHeader">
+            <kendo-grid-column *ngIf="!(viewMode && header.fieldName === 'takeAction')" [field]="header.fieldName"
+              [width]="header.width" [filterable]="header.fieldName !== 'sno'">
+              <!-- Header -->
+              <ng-template kendoGridHeaderTemplate>
+                <ng-container *ngIf="header.fieldName === 'sno'; else normalHeader">
+                  <div class="d-flex gap-6 align-items-center">
+                    <span>{{ header.displayName }}</span>
+                  </div>
+                </ng-container>
+                <ng-template #normalHeader>
+                  {{ header.displayName }}
+                </ng-template>
+              </ng-template>
+              <!-- Cell -->
+              <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-rowIndex="rowIndex">
+                <div [class]="header?.className || ''" [ngClass]="{ 'disabled-row': !dataItem.isActive}"
+                  [style]="header?.style || ''">
+                  <!-- Serial No -->
+                  <ng-container *ngIf="header.fieldName === 'sno'">
+                    {{ rowIndex + 1 }}
+                  </ng-container>
+                  <!-- Action Buttons -->
+                  <ng-container *ngIf="header.fieldName === 'takeAction'">
+                    <div class="status-button">
+                      <!-- <div class="pencil-wrapper">
+                      <button kendoButton icon="preview" class="eye-background"></button>
+                    </div> -->
+                      <div class="pencil-wrapper">
+                        <button kendoButton icon="pencil" class="pencil-background" (click)="editRisk(dataItem.riskId)">
+                        </button>
+                      </div>
+                      <div class="d-flex">
+                        <label class="toggle">
+                          <input type="checkbox" [checked]="dataItem.isActive"
+                            (change)="onToggleChange($event, dataItem)" />
+                          <span class="slider"></span>
+                        </label>
+                      </div>
+                    </div>
+                  </ng-container>
+                  <!-- Normal Field -->
+                  <ng-container *ngIf="header.fieldName !== 'sno' && header.fieldName !== 'takeAction'">
+                    <span [ngClass]="
+      header.fieldName === 'impactLabel'
+        ? getImpactColumn(dataItem[header.fieldName])
+        : header.fieldName === 'keyControlLevel'
+        ? getKeyControlColumn(dataItem[header.fieldName])
+        : ''
+    ">
+                      {{
+                      header.pipeFormat
+                      ? (dataItem[header.fieldName] | date : header.pipeFormat)
+                      : dataItem[header.fieldName]
+                      }}
+                    </span>
+                  </ng-container>
+                </div>
+              </ng-template>
+
+            </kendo-grid-column>
+          </ng-container>
+        </kendo-grid>
+
+
+      </kendo-card-body>
+    </ng-container>
+  </kendo-card>
+</ng-container>
+
+<!-- Add Dialogue -->
+<kendo-dialog *ngIf="showInherentRiskDialog" (close)="closeInherentDialog()" class="full-width-dialog">
+  <kendo-dialog-titlebar>
+    {{dialogueType}} - {{selectedRiskId}}
+  </kendo-dialog-titlebar>
+  <!-- Inherent Risk Content -->
+  <ng-container *ngIf="selectedTabIndex === 1">
+    <div class="dropdown-grid-box">
+      <div class="dropdown-box">
+        <div class="label-with-icon" kendoTooltip #impactTooltip="kendoTooltip" showOn="none" position="bottom"
+          [tooltipTemplate]="dynamicTooltipTemplate" filter=".impact-info">
+          <kendo-label text="Impact *"></kendo-label>
+          <span class="impact-info info-icon" (click)="showDynamicTooltip($event, 'impact', impactTooltip)">
+            <span class="k-icon k-i-information"></span>
+          </span>
+        </div>
+        <kendo-dropdownlist [data]="impactOption" [(ngModel)]="selectedImpact" [filterable]="false"
+          [readonly]="viewMode" textField="label" valueField="value" [valuePrimitive]="false">
+        </kendo-dropdownlist>
+      </div>
+      <div class="dropdown-box">
+        <div class="label-with-icon" kendoTooltip #likelihoodTooltip="kendoTooltip" showOn="none" position="bottom"
+          [tooltipTemplate]="dynamicTooltipTemplate" filter=".likelihood-info">
+          <kendo-label text="Likelihood *"></kendo-label>
+          <span class="likelihood-info info-icon" (click)="showDynamicTooltip($event, 'likelihood', likelihoodTooltip)">
+            <span class="k-icon k-i-information"></span>
+          </span>
+        </div>
+        <kendo-dropdownlist [data]="likelihoodOption" [(ngModel)]="selectedLikelihood" [filterable]="false"
+          (ngModelChange)="onRiskValueChange()" [readonly]="viewMode" textField="label" valueField="value"
+          [valuePrimitive]="false" [disabled]="!hasRiskValue(selectedImpact)">
+        </kendo-dropdownlist>
+      </div>
+
+      <ng-container *ngIf="hasRiskValue(selectedLikelihood)">
+        <div class="dropdown-box">
+          <kendo-label text="Inherent Risk Score  *"></kendo-label>
+          <kendo-textbox [(ngModel)]="selectedInherentRiskScore" [readonly]="true">
+          </kendo-textbox>
+        </div>
+        <div class="dropdown-box">
+          <kendo-label text="Inherent Risk Rating  *"></kendo-label>
+          <kendo-textbox [(ngModel)]="selectedInherentRiskRating" [readonly]="true"
+            [ngClass]="getImpactClass(selectedInherentRiskRating)">
+          </kendo-textbox>
+        </div>
+      </ng-container>
+
+      <div class="dropdown-box">
+        <kendo-label text="Remarks *"></kendo-label>
+        <kendo-textarea [(ngModel)]="selectedInherentRemarks" placeholder="Enter Remarks" [rows]="2"
+          [readonly]="viewMode"></kendo-textarea>
+      </div>
+      <ng-container *ngIf="hasRiskValue(selectedLikelihood)">
+        <div class="dropdown-box">
+        </div>
+        <div class="dropdown-box">
+        </div>
+      </ng-container>
+      <ng-container *ngIf="!viewMode">
+        <div class="dropdown-box" style="justify-content: end; align-items: end;">
+          <div class="dialogue-footer">
+            <button kendoButton class="dialogue-footer-button" icon="x-outline" (click)="closeInherentDialog()">
+              Cancel
+            </button>
+            <button kendoButton class="dialogue-footer-button" icon="save" [primary]="true"
+              (click)="saveInherentDialog()" [disabled]="!hasValue()">
+              Save
+            </button>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </ng-container>
+
+  <!-- Residual Risk Content -->
+  <ng-container *ngIf="selectedTabIndex === 2">
+    <div class="dropdown-grid-box">
+      <div class="dropdown-box">
+        <kendo-label text="Key Controls *"></kendo-label>
+        <kendo-textarea [(ngModel)]="selectedResidualKeyControls" placeholder="Enter Key Controls" [rows]="2"
+          [readonly]="viewMode"></kendo-textarea>
+      </div>
+      <div class="dropdown-box">
+        <kendo-label text="Key Control Level *"></kendo-label>
+        <kendo-dropdownlist [data]="keyControlLevelOption" [(ngModel)]="selectedResidualKeyControlsLevel"
+          textField="label" valueField="value" [valuePrimitive]="false" (ngModelChange)="onResidualValueChange()"
+          [disabled]="!hasRiskValue(selectedResidualKeyControls)" [filterable]="false" [readonly]="viewMode">
+          <ng-template kendoDropDownListValueTemplate let-dataItem>
+            <span [ngClass]="getKeyControlLevelClass(dataItem?.value)">
+              {{ dataItem?.label }}
+            </span>
+          </ng-template>
+        </kendo-dropdownlist>
+      </div>
+      <ng-container *ngIf="hasRiskValue(selectedResidualKeyControlsLevel)">
+        <div class="dropdown-box">
+          <kendo-label text="Key Control Score  *"></kendo-label>
+          <kendo-textbox [(ngModel)]="selectedKeyControlScore" [readonly]="true">
+          </kendo-textbox>
+        </div>
+        <div class="dropdown-box">
+          <kendo-label text="Residual Risk Rating  *"></kendo-label>
+          <kendo-textbox [(ngModel)]="selectedResidualRiskRating" [readonly]="true"
+            [ngClass]="getResidualRiskClass(selectedResidualRiskRating)">
+          </kendo-textbox>
+        </div>
+        <div class="dropdown-box">
+          <kendo-label text="Residual Risk Score  *"></kendo-label>
+          <kendo-textbox [(ngModel)]="selectedResidualRiskScore" [readonly]="true">
+          </kendo-textbox>
+        </div>
+      </ng-container>
+      <div class="dropdown-box">
+        <kendo-label text="Remarks *"></kendo-label>
+        <kendo-textarea [(ngModel)]="selectedResidualRemarks" placeholder="Enter Remarks" [rows]="2"
+          [readonly]="viewMode"></kendo-textarea>
+      </div>
+    </div>
+    <ng-container *ngIf="!viewMode">
+      <div class="dropdown-box" style="justify-content: end; align-items: end;">
+        <div class="dialogue-footer">
+          <button kendoButton class="dialogue-footer-button" icon="x-outline" (click)="closeInherentDialog()">
+            Cancel
+          </button>
+          <button kendoButton class="dialogue-footer-button" icon="save" [primary]="true" (click)="saveInherentDialog()"
+            [disabled]="!hasValue()">
+            Save
+          </button>
+        </div>
+      </div>
+    </ng-container>
+  </ng-container>
+  <!-- Contingency Plan -->
+  <ng-container *ngIf="selectedTabIndex === 3">
+    <div class="dropdown-grid-box">
+      <div class="dropdown-box">
+        <kendo-label text="Contingency Plan *"></kendo-label>
+        <kendo-textarea [(ngModel)]="selectedContingencyPlan" placeholder="Enter Contingency Plan" [rows]="2"
+          [readonly]="viewMode"></kendo-textarea>
+      </div>
+      <div class="dropdown-box">
+        <kendo-label text="Risk Owner *"></kendo-label>
+        <kendo-dropdownlist [data]="riskOwnerOptions" [(ngModel)]="selectedContingencyPlanRiskOwner" textField="name"
+          valueField="id" [valuePrimitive]="false" [filterable]="false" [readonly]="viewMode">
+        </kendo-dropdownlist>
+      </div>
+      <div class="dropdown-box">
+        <kendo-label text="Due Date *"></kendo-label>
+        <kendo-datepicker [(ngModel)]="selectedContingencyPlanDueDate" placeholder="DD/MM/YYYY" [format]="'dd/MM/yyyy'"
+          [readonly]="viewMode"></kendo-datepicker>
+      </div>
+      <div class="dropdown-box">
+        <kendo-label text="Remarks *"></kendo-label>
+        <kendo-textarea [(ngModel)]="selectedContingencyPlanRemarks" placeholder="Enter Remarks" [rows]="2"
+          [readonly]="viewMode"></kendo-textarea>
+      </div>
+    </div>
+    <div class="dropdown-grid-footer-box">
+      <div class="dropdown-box-footer">
+      </div>
+      <ng-container *ngIf="!viewMode">
+        <div class="dropdown-box-footer footer-actions">
+          <div class="dialogue-footer">
+            <button kendoButton class="dialogue-footer-button" icon="x-outline" (click)="closeInherentDialog()">
+              Cancel
+            </button>
+            <button kendoButton class="dialogue-footer-button" icon="save" [primary]="true"
+              (click)="saveInherentDialog()" [disabled]="!hasValue()">
+              Save
+            </button>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </ng-container>
+</kendo-dialog>
+
+<ng-template #dynamicTooltipTemplate>
+  <div class="impact-tooltip-content" *ngIf="activeTooltipKey">
+    <strong class="tooltip-title">
+      {{ tooltipContentMap[activeTooltipKey].title }}
+    </strong>
+    <div class="impact-table">
+      <!-- Header -->
+      <div class="impact-row impact-header">
+        <div class="impact-cell" style="font-weight: 600;">
+          {{ tooltipContentMap[activeTooltipKey].headers[0] }}
+        </div>
+        <div class="impact-cell" style="font-weight: 600;">
+          {{ tooltipContentMap[activeTooltipKey].headers[1] }}
+        </div>
+      </div>
+      <!-- Rows -->
+      <div class="impact-row" *ngFor="let row of tooltipContentMap[activeTooltipKey].rows">
+        <div class="impact-cell impact-row-header">
+          {{ row.label }}
+        </div>
+        <div class="impact-cell">
+          {{ row.description }}
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<div class="overlay" *ngIf="isLoading">
+  <div class="loader"></div>
+</div>

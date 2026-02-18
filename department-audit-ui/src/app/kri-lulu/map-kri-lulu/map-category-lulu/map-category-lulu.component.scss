@@ -1,0 +1,57 @@
+.divider{   
+    display: inline-block;
+    width: 23%;
+    vertical-align: top;
+}
+.main-divider{
+    margin-bottom: 25px;
+}
+
+.main-wrapper{
+    margin-left: 50px;
+}
+
+.field-container {
+    width: 71%;
+}
+
+.qnt-impact{
+    width:40%;
+}
+
+.currency{
+    width: 25%;
+}
+
+.erm-field-label{
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.erm-field-value{
+    color: rgba(0, 0, 0, 0.87);
+}
+
+.floating-btn{
+    float: right;
+}
+
+.cancel-btn{
+    margin-right: 20px;
+}
+
+.risk-rating{
+    padding: 2px 10px;
+    color: white;
+}
+
+.field, .field-label{
+    display: block;
+}
+
+.field{
+    width: 66%;
+}
+.quantitative-impact{
+    display: block;
+}

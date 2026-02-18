@@ -1,0 +1,176 @@
+<!-- <p>stage-wise-breakup works!</p>
+<kendo-grid [data]="gridData" [height]="400" (cellClick)="editHandler($event)" (cellClose)="cellCloseHandler($event)">
+    <kendo-grid-column field="aeid" title="AE ID" [editable]="false"></kendo-grid-column>
+    <kendo-grid-column field="auditableEntity" title="Auditable Entity" [editable]="false"></kendo-grid-column>
+
+    <kendo-grid-column *ngFor="let stage of stageKeys" [field]="stage" [title]="stage" kendoGridCellTemplate
+        editor="numeric"></kendo-grid-column>
+    <kendo-grid-column field="stage" title="Price" [width]="200">
+        <ng-template kendoGridCellTemplate let-dataItem let-column="column">
+            <kendo-numerictextbox></kendo-numerictextbox>
+        </ng-template>
+    </kendo-grid-column>
+    <kendo-grid-column field="totalStageValue" title="Total Stage Wise Man-Days" [editable]="false">
+    </kendo-grid-column>
+</kendo-grid>
+
+<button class="k-button k-primary" (click)="save()">Save</button> -->
+<div>
+    <!-- <span class="user-details">{{ 'admo.master.audit.auditplan' | translate}}</span> -->
+    <span class="ct-btn">
+        <kendo-dropdownbutton class="export-dropdown" [data]="exportBtn" (itemClick)="onExportItemClick($event)"
+            [popupSettings]="{align: 'right',popupClass:'export-grid-menu '}" [disabled]="exportDisable"
+            [buttonClass]="'export-grid-menu-btn border-radius-4px'">
+            <span>{{ 'itrisk.management.common.exportas' | translate }}</span>
+            <span class="k-icon k-i-arrow-60-down down-arrow-dropdown"></span>
+            <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                <span>{{ updateLang(dataItem.text) }}</span>
+            </ng-template>
+        </kendo-dropdownbutton>
+        <button kendoButton *ngIf="isEditable" [disabled]="disSave" [primary]="true" (click)="saveAP()" [icon]="'save'"
+            style="margin-left: auto;">{{
+            'Save' |
+            translate }}</button>
+        <button kendoButton *ngIf="!isEditable && (isAuditMakerR || isAuditMakerW)"
+            [disabled]="auditPlanData.status == 'APPROVED'" [primary]="true" (click)="editAP()" [icon]="'edit'"
+            style="margin-left: auto;">{{
+            'Edit' |
+            translate }}</button>
+        <button kendoButton *ngIf="isEditable" class="custom-icon-btn" [primary]="false" (click)="onCancel()"
+            [icon]="'error'" style="margin-left: 10px;">{{
+            'Cancel' |
+            translate }}</button>
+    </span>
+</div>
+
+
+
+
+<div>
+    <ng-template #template let-anchor>
+        <span>{{ anchor.nativeElement.innerText }}</span>
+    </ng-template>
+    <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td" (mouseover)="showTooltip($event)"
+        tooltipWidth="400">
+
+        <kendo-grid [kendoGridBinding]="gridData" class="kendo-grid-table" [resizable]="true" [loading]="loading"
+            [pageable]="true" [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="true"
+            [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+            [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }" [sort]="sort"
+            (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid"
+            (excelExport)="onExcelExport($event)">
+
+            <!-- <kendo-grid-checkbox-column [showSelectAll]="true" [width]="50" [columnMenu]="false">
+                </kendo-grid-checkbox-column> -->
+
+            <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="80"
+                [includeInChooser]="false">
+                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                    {{rowIndex+1}}
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="aeid" title="{{ 'admo.master.management.audit.AEid' | translate }}"
+                width="100"></kendo-grid-column>
+            <kendo-grid-column field="auditableString"
+                title="{{ 'admo.master.management.auditable.entity' | translate}}" width="200">
+                <ng-template kendoGridFooterTemplate>
+                    Total Stage Wise Man-Days
+                </ng-template>
+            </kendo-grid-column>
+
+            <kendo-grid-column *ngFor="let stage of stageKeys" [field]="stage" [title]="stage" width="120">
+                <ng-template kendoGridCellTemplate let-dataItem>
+                    <ng-container *ngIf="isEditable; else readOnlyCell">
+                        <input type="number" [ngModel]="getStageValue(dataItem, stage)" [min]="0"
+                            (keydown)="preventNegativeInput($event)"
+                            (ngModelChange)="updateStageValue(dataItem, stage, $event)" class="k-input k-textbox">
+                    </ng-container>
+                    <ng-template #readOnlyCell>
+                        {{ getStageValue(dataItem, stage) }}
+                    </ng-template>
+                </ng-template>
+                <ng-template kendoGridFooterTemplate>
+                    {{ getStageColumnTotal(stage) }}
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="total" title="Total Stage Wise Man-Days" width="120">
+                <ng-template kendoGridCellTemplate let-dataItem>
+                    {{ dataItem.total }}
+                </ng-template>
+                <ng-template kendoGridFooterTemplate>
+                    {{ getGrandTotal() }}
+                </ng-template>
+            </kendo-grid-column>
+
+            <!--Excel Grid-->
+            <kendo-grid-excel [fetchData]="allData" fileName="Stage-Wise-Breakup-List.xlsx">
+            </kendo-grid-excel>
+            <!--PDF Grid-->
+            <kendo-grid-pdf fileName="Stage-Wise-Breakup-List.pdf" paperSize="A0" [allPages]="true"
+                [repeatHeaders]="true">
+                <ng-template kendoGridPDFTemplate let-pageNum="pageNum" let-totalPages="totalPages">
+                    <div class="page-template-pdf">
+                        <div class="pdf-header-flex">
+                            <div class="pdf-header-flex-one">
+                                <img [src]="headerImageUrl" alt="" width="400" height="150">
+                            </div>
+                            <div class="pdf-header-flex-two">
+                                <h1>{{ 'pdf.title.masteraudit.stagwisebreakup.list' | translate }}</h1>
+                            </div>
+                            <div class="pdf-header-flex-three">
+                                <p>{{ 'pdf.reported.by' | translate }} : {{profileName}}</p>
+                                <p>{{ 'pdf.created.on' | translate }} : {{today | date: 'dd-MM-yyyy
+                                    HH:mm:ss':'UTC+4'}}</p>
+                            </div>
+                        </div>
+                        <div class="header-border-lulu"></div>
+                        <div class="footer-pdf">
+                            <div class="footer-content">{{ 'pdf.bottom.page' | translate }} {{ pageNum }} {{
+                                'pdf.bottom.page.of' | translate }} {{ totalPages }} </div>
+                        </div>
+                    </div>
+                </ng-template>
+                <kendo-grid-pdf-margin top="6cm" left="1cm" right="1cm" bottom="2cm"></kendo-grid-pdf-margin>
+                <<kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="80"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="aeid" title="{{ 'admo.master.management.audit.AEid' | translate }}"
+                        width="150"></kendo-grid-column>
+                    <kendo-grid-column field="auditableString"
+                        title="{{ 'admo.master.management.auditable.entity' | translate}}" width="200">
+                        <ng-template kendoGridFooterTemplate>
+                            Total Stage Wise Man-Days
+                        </ng-template>
+                    </kendo-grid-column>
+
+                    <kendo-grid-column *ngFor="let stage of stageKeys" [field]="stage" [title]="stage" width="120">
+                        <ng-template kendoGridCellTemplate let-dataItem>
+                            <ng-container *ngIf="!isEditable; else readOnlyCell">
+                                <input type="number" [ngModel]="getStageValue(dataItem, stage)"
+                                    (ngModelChange)="updateStageValue(dataItem, stage, $event)"
+                                    class="k-input k-textbox">
+                            </ng-container>
+                            <ng-template #readOnlyCell>
+                                {{ getStageValue(dataItem, stage) }}
+                            </ng-template>
+                        </ng-template>
+                        <ng-template kendoGridFooterTemplate>
+                            {{ getStageColumnTotal(stage) }}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="total" title="Total Stage Wise Man-Days" width="120">
+                        <ng-template kendoGridCellTemplate let-dataItem>
+                            {{ dataItem.total }}
+                        </ng-template>
+                        <ng-template kendoGridFooterTemplate>
+                            {{ getGrandTotal() }}
+                        </ng-template>
+                    </kendo-grid-column>
+            </kendo-grid-pdf>
+        </kendo-grid>
+    </div>
+</div>

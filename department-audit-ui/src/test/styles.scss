@@ -1,0 +1,961 @@
+/* You can add global styles to this file, and also import other style files */
+@import './assets/styles/rt360_theme.css';
+@import './assets/styles/variables.scss';
+@import '~roboto-fontface/css/roboto/roboto-fontface.css';
+
+@import '~@fortawesome/fontawesome-free/css/all.min.css';
+@import './assets/styles/fontawesome.min.css';
+// @import '~ngx-org-chart/_theming.scss';
+
+html,
+body {
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  background-color: #f4f4f4;
+  font-family: Roboto, Helvetica, Arial, sans-serif;
+  font-size: 14px;
+
+}
+
+.fas,
+.far {
+  font-size: 16px !important;
+}
+
+.k-expander-indicator {
+  position: relative;
+  bottom: 25px;
+}
+
+.translated-ltr {
+  margin-top: -40px;
+}
+
+.translated-ltr {
+  margin-top: -40px;
+}
+
+.goog-te-banner-frame {
+  display: none;
+  margin-top: -20px;
+}
+
+.goog-logo-link {
+  display: none !important;
+}
+
+.goog-te-gadget {
+  color: transparent !important;
+}
+
+.k-window-content,
+.k-prompt-container {
+  // overflow-y: scroll;
+  overflow: none;
+}
+
+.k-dialog-wrapper .k-dialog {
+  // overflow-y: scroll;
+}
+
+.k-notification-group {
+  z-index: 99999999999;
+}
+
+
+.k-scheduler-fullday {
+  display: none
+}
+
+
+.setHeight {
+  height: 600px;
+  overflow: auto;
+
+}
+
+.cdk-drag {
+  z-index: 10000000000000 !important;
+}
+
+.k-stepper .k-step-disabled .k-step-label {
+  display: block;
+  font-weight: bold;
+}
+
+.k-stepper .k-step-label .k-step-text {
+  width: 100%;
+  font-weight: bold;
+}
+
+.k-stepper>.k-progressbar .k-selected {
+  background: linear-gradient(to right, #ffc837, #ff8008);
+}
+
+.custom-step {
+  width: 40px;
+  height: 40px;
+  border: 2px solid lightblue;
+  background-clip: padding-box;
+  border-radius: 20px;
+  box-sizing: border-box;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: white;
+  color: lightblue;
+}
+
+.k-step-done .custom-step {
+  background-color: #1978ab;
+  color: white;
+}
+
+.k-step:not(.k-step-done):not(.k-step-current) .custom-step {
+  border: 2px solid #ccc;
+  background-color: white;
+  color: grey;
+
+}
+
+.k-step-link .step-label {
+  color: rgba(0, 0, 0, 0.87);
+  white-space: pre-wrap;
+}
+
+.k-step-list-horizontal~.k-progressbar {
+  top: 35px;
+}
+
+.att-link {
+  color: #1978ab;
+  cursor: pointer;
+}
+
+.header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+//for PDF logo and file name export
+.page-template-pdf {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  left: 0;
+}
+
+.page-template-pdf .pdf-header-flex {
+  display: flex;
+}
+
+.page-template-pdf .pdf-header-flex .pdf-header-flex-one {
+  flex: 1;
+  text-align: left;
+  padding-left: 30px;
+}
+
+.page-template-pdf .pdf-header-flex .pdf-header-flex-two {
+  flex: 1;
+  text-align: center;
+  margin-top: 30px;
+}
+
+.page-template-pdf .pdf-header-flex .pdf-header-flex-three {
+  flex: 1;
+  text-align: right;
+  padding-right: 35px;
+  margin-top: 10px;
+}
+
+.page-template-pdf .pdf-header-flex .pdf-header-flex-three p {
+  color: #656565;
+  font-size: 16px;
+}
+
+.page-template-pdf .header-border {
+  position: absolute;
+  top: 110px;
+  border-bottom: 1px solid;
+  left: 30px;
+  right: 30px;
+}
+
+.page-template-pdf .header-border-lulu {
+  position: absolute;
+  top: 150px;
+  border-bottom: 1px solid;
+  left: 30px;
+  right: 30px;
+}
+
+.page-template-pdf .footer-pdf {
+  position: absolute;
+  bottom: 30px;
+  left: 30px;
+  right: 30px;
+  border-top: 1px solid;
+}
+
+.page-template-pdf .footer-pdf .footer-content {
+  text-align: center;
+  font-size: 24px;
+  margin-top: 10px;
+}
+
+.page-template-pdf .footer-pdf .footer-content span {
+  float: right;
+  font-size: 24px;
+  margin-top: 10px;
+  font-size: 20px;
+}
+
+.height-150-scroll {
+  height: 175px;
+  overflow: auto;
+}
+
+
+/* width */
+
+.height-150-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+
+.height-150-scroll::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.height-150-scroll::-webkit-scrollbar-thumb {
+  background: #B2A5A3;
+  border-radius: 3px;
+}
+
+.pdf-middle-content {
+  padding-left: 30px;
+  padding-right: 30px;
+}
+
+
+
+.content-table {
+  font-family: arial, sans-serif;
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.content-table th {
+  border: 1px solid #dddddd;
+  text-align: center;
+  padding: 8px;
+  background-color: #E4E4E4;
+}
+
+.content-table td {
+  border: 1px solid #dddddd;
+  text-align: center;
+  padding: 8px;
+  padding: 20px;
+}
+
+.pdf-table-content {
+  margin-bottom: 10px;
+  padding: 30px;
+}
+
+.table-content {
+  margin-bottom: 10px;
+}
+
+.m-b-10 {
+  margin-bottom: 10px;
+}
+
+.content-table tr td {
+  color: #4e95dc;
+  font-weight: bold;
+}
+
+.cancelButton {
+  margin-right: 10px;
+}
+
+.m-t-5px {
+  margin-top: 5px;
+}
+
+.width-95per {
+  width: 95% !important;
+}
+
+.m-l-10px {
+  margin-left: 10px;
+}
+
+.m-t-10px {
+  margin-top: 10px;
+}
+
+.height-500px {
+  height: 500px;
+  overflow-y: auto;
+}
+
+.template-height-350px {
+  height: 350px;
+  overflow-y: auto;
+}
+
+.downloadBtn {
+  margin-left: 10px;
+}
+
+#fileDetails {
+  margin-top: 10px;
+}
+
+.file-download-link {
+  display: inline-block;
+  width: 330px;
+  white-space: nowrap;
+  overflow: hidden !important;
+  text-overflow: ellipsis;
+  border: none;
+}
+
+#fileDetails td {
+  border: none !important;
+}
+
+#fileDetails td:nth-child(2) {
+  border: 1px solid #ddd !important;
+}
+
+#fileDetails {
+  border: 1px solid #ddd !important;
+}
+
+.file-download-link p {
+  margin: 8px 0px 0px 0px;
+}
+
+
+.loader {
+  width: 48px;
+  height: 48px;
+  border: 5px solid #1976d2;
+  border-bottom-color: transparent;
+  border-radius: 50%;
+  display: inline-block;
+  box-sizing: border-box;
+  animation: rotation 1s linear infinite;
+  margin-left: 48%;
+  margin-top: 15px;
+}
+
+@keyframes rotation {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+
+
+.text-styling {
+  width: 244px !important;
+  white-space: initial !important;
+  height: 175px;
+  overflow-y: auto;
+}
+
+.notification-container {
+  background: #dedede;
+  padding: 10px 10px;
+  margin-bottom: 5px;
+}
+
+.font-size-20 {
+  font-size: 20px;
+  color: #ededed;
+  cursor: pointer;
+}
+
+.k-font-icon {
+  cursor: pointer;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+
+.user-details-header {
+  font-size: 18px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.87);
+}
+
+.user-details {
+    font-size: 14px;
+    font-weight: bold;
+    color: rgba(0, 0, 0, 0.87);
+}
+
+.create-user-card-width {
+  width: 100% !important;
+  padding: 20px 20px 20px 20px;
+}
+
+.create-user-card {
+  width: 100% !important;
+  padding: 20px 20px 20px 20px;
+}
+
+.down-arrow-dropdown {
+  padding-left: 10px;
+  font-size: 12px;
+}
+
+.float-right-btn {
+  float: right;
+  margin-bottom: 10px;
+}
+
+.export-dropdown {
+  margin-right: 10px;
+}
+
+.border-radius-4px {
+  border-radius: 4px;
+}
+
+.create-user-btn-menu {
+  color: #ffffff;
+  border: none;
+  background: #1976d2;
+}
+
+.create-user-btn-menu:hover {
+  color: #ffffff;
+  border: none;
+  background: #1976d2;
+}
+
+.border-radius-50 {
+  border-radius: 50px;
+  cursor: pointer;
+}
+
+.eye-background {
+  background: #1976d2;
+}
+
+.eye-background:hover {
+  background: #1976d2;
+}
+
+.delete-background {
+  background: red;
+}
+
+.delete-background:hover {
+  background: red;
+}
+
+.pencil-background:hover {
+  background: #59d3a6;
+}
+
+.pencil-background {
+  background: #59d3a6;
+}
+
+.delete-background:hover {
+  background: #f72916;
+}
+
+.delete-background {
+  background: #f72916;
+}
+
+.k-grid .k-command-cell {
+  padding: 10px 12px !important;
+}
+
+.m-r-l-5px {
+  margin: 0px 8px !important;
+}
+
+.btn-right {
+  float: right;
+  margin-bottom: 10px;
+}
+
+.field-label {
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+
+.greenText {
+  background-color: #00b050;
+  display: block;
+  color: white;
+  text-align: center;
+  border-radius: 10px;
+  height: 20px;
+  width: 120px;
+  padding: 4px 0px;
+
+}
+
+.yellowText {
+  background-color: #FFFF00;
+  display: block;
+  color: gray;
+  text-align: center;
+  border-radius: 10px;
+  height: 20px;
+  width: 120px;
+  padding: 4px 0px;
+}
+
+.amberText {
+  background-color: #FFC000;
+  display: block;
+  color: white;
+  text-align: center;
+  border-radius: 10px;
+  height: 20px;
+  width: 120px;
+  padding: 4px 0px;
+}
+
+.redText {
+  background-color: #FF0000;
+  display: block;
+  color: white;
+  text-align: center;
+  border-radius: 10px;
+  height: 20px;
+  width: 120px;
+  padding: 4px 0px;
+}
+
+
+.font-weight-bold {
+  font-weight: bold;
+}
+
+
+.mt-30 {
+  margin-top: 30px;
+}
+
+
+
+
+// ADMO STYLE
+.full-width-card {
+  width: 100% !important;
+  padding: 20px 20px 20px 20px;
+  margin-top: 10px;
+}
+
+.grid-create-btn {
+  border-radius: 4px;
+}
+
+.mr0 {
+  margin-right: 0px !important;
+  padding: 0px 20px 20px;
+}
+
+.header-container-admo {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.export-admo {
+  margin: 10px 10px;
+}
+
+.page-header-admo {
+  font-size: 16px;
+  font-weight: 500;
+  color: #656565;
+}
+
+.separator-horizontal-admo {
+  border-color: rgba(0, 0, 0, 0.08);
+  margin: 0;
+  border-width: 1px 0 0;
+  border-style: solid;
+  display: block;
+  flex: 0 0 auto;
+}
+
+.divider-admo {
+  display: inline-block;
+  width: 24%;
+  vertical-align: top;
+}
+
+.divider-admo .field-label {
+  display: block;
+  font-weight: bold;
+}
+
+.show-buttons-large-admo {
+  display: block;
+  float: right;
+}
+
+.card-seperator {
+  margin-top: 10px;
+  margin-bottom: 10px;
+}
+
+body.rtl .full-width-card {
+  margin-right: 50px;
+  margin-left: -15px;
+}
+
+.assign-privilege-admo {
+  float: right;
+}
+
+body.rtl .assign-privilege-admo {
+  float: left;
+}
+
+body.rtl .divider-admo-group {
+  display: inline-grid;
+  margin-right: 0%;
+  width: 33%;
+}
+
+.divider-admo-group {
+  display: inline-block;
+  margin-right: 9%;
+  width: 23%;
+}
+
+.delete-background .k-icon {
+  color: #ffffff;
+}
+
+.eye-background .k-icon {
+  color: #ffffff;
+}
+
+.delete-popup-content {
+  margin-bottom: 5px;
+  width: 100%;
+}
+
+.History-card {
+  margin-top: 20px;
+  width: 100% !important;
+  margin: 20px 50px 0 0;
+}
+
+.History-title {
+  font-size: 14px;
+  font-weight: bold;
+  margin-right: 10px;
+}
+
+.header-container-admo-group {
+  display: flex;
+  justify-content: space-between;
+}
+
+.create-user-card-width-admo {
+  width: 96% !important;
+  padding: 20px 20px 20px 20px;
+  margin-right: 50px !important;
+}
+
+.p-10 {
+  padding: 10px;
+}
+
+.switch-85 {
+  width: 85px;
+}
+
+.button-notificationLarge {
+  line-height: 1.5em;
+  height: 5em;
+  /* height is 2x line-height, so two lines will display */
+  overflow: hidden;
+  width: 440px;
+  font-size: 14px;
+}
+
+// Risk Assessment
+.admo-field-label {
+  display: block;
+  font-weight: bold;
+}
+
+body.rtl .divider-admo-create-risk {
+  display: inline-grid;
+  margin-right: 0%;
+  width: 25%;
+}
+
+.divider-admo-create-risk {
+  display: inline-block;
+  margin-right: 7%;
+  width: 18%;
+}
+
+.divider-admo-create-risk .k-dropdown,
+.k-dropdowntree {
+  width: 19.4em;
+}
+
+.divider-admo-create-risk .k-textbox {
+  width: 19.4em;
+}
+
+
+.full-width-card-admo {
+  width: 100% !important;
+  padding: 20px 20px 20px 20px;
+  margin-top: 10px;
+}
+
+body.rtl .full-width-card-admo {
+  margin-right: 50px;
+  margin-left: -15px;
+  width: 96% !important;
+
+}
+
+.admo-create-user-card {
+  width: 100% !important;
+  padding: 0px 20px 20px 20px;
+}
+
+.admo-left-10 {
+  margin-left: 10px;
+}
+.k-step-list-vertical .k-step-label{
+  max-width: 12em;
+}
+.k-stepper .k-step-label .k-step-text{
+  max-width: calc(13em - 20px);
+
+}
+
+
+.vt-rcm.k-widget.k-stepper.k-stepper-linear{
+  width: 250px !important;
+}
+kendo-label>.k-label-empty{
+  display: none;
+}
+.k-dialog-titlebar{
+  background-color: inherit !important;
+  color: inherit !important;
+}
+.k-window-title{
+  font-size: 15px;
+}
+.set-height{
+  height: 370px;
+}
+
+
+.k-grid-header .k-header{
+  font-weight: 600;
+}
+.k-window-title{
+  font-weight: 600;
+}
+
+.ks .k-tabstrip-top>.k-tabstrip-items .k-item.k-state-active{
+  
+}
+
+.ws.k-widget.k-tabstrip.k-floatwrap.k-header.k-tabstrip-top{
+  width: 100%;
+}
+.k-tabstrip-items .k-item.k-state-active, 
+.k-tabstrip-items .k-item.k-state-selected{
+  color:#1976d2
+}
+
+.k-tabstrip-items .k-item{
+  color:#656565
+}
+.k-tabstrip-top>.k-tabstrip-items .k-item{
+  margin-bottom:0px!important;
+}
+.k-tabstrip-items .k-item{
+  border: 0px;
+}
+.k-tabstrip>.k-content{
+  border: 0px;
+  margin-right: 10px;
+}
+
+.m-t-10-right-admo {
+  margin-top: 10px;
+  float: right;
+}
+
+.admo-input-box-shadow-none {
+  box-shadow: none !important;
+  border: none;
+}
+
+
+.add-view-txt {
+  color: #2d73f5;
+  font-weight: 500;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.custom-icon-btn .k-icon {
+  color: #656565 !important;
+}
+.k-widget.k-window.k-dialog{
+  overflow: auto;
+}
+.k-grid th,
+.k-grid td {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: break-word;
+}
+kendo-pdf-document .k-grid th,
+kendo-pdf-document .k-grid td {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: break-word !important;
+}
+
+.k-grid-header .k-with-icon,
+.k-grid-header .k-filterable {
+  font-weight: 600;
+  background-color: #e4e4e4;
+  color: #626262;
+}
+
+.k-grid .k-filter-row td {
+  background-color: #e4e4e4;
+}
+
+.k-tabstrip-items .k-link {
+  font-weight: 600;
+  color: #626262;
+}
+
+span.k-icon.k-i-preview,
+.k-i-edit,
+.k-i-delete {
+  color: #ffffff !important;
+}
+
+.admo-risk-red {
+  color: #fff;
+  background: #FF0000;
+  padding:4px 15px;
+  border-radius: 4px;
+  text-align: center;
+  width: 150px;
+}
+.admo-risk-red:hover {
+  color: #fff;
+  background: #FF0000;
+}
+.admo-risk-yellow {
+  color: #000;
+  background: #FFFF00;
+  text-align: center;
+   padding:4px 15px;
+  border-radius: 4px;
+  width: 150px;
+}
+.admo-risk-yellow:hover {
+  color: #000;
+  background: #FFFF00;
+}
+.admo-risk-orange {
+  width: 150px;
+  text-align: center;
+  color: #000;
+  background: #FFC000;
+   padding:4px 15px;
+  border-radius: 4px;
+}
+.admo-risk-orange:hover {
+  color: #000;
+  background: #FFC000;
+}
+
+.admo-risk-green {
+  width: 150px;
+  text-align: center;
+  color: #fff;
+  background: #00b050;
+   padding:4px 15px;
+  border-radius: 4px;
+}
+.admo-risk-green:hover {
+  color: #fff;
+  background: #00b050;
+}
+.wrapper-triple-expander-residual {
+    margin-top: 10px;
+    border-radius: 2px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.wrapper-two-expander-residual {
+    margin-top: 10px;
+    border-radius: 2px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+.wrapper-two-expander-exisiting {
+    margin-top: 10px;
+    border-radius: 2px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+.header-container-admo-residual{
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+.kendo-grid-table .grid-x .fieldWork .k-grid .k-grid-content td{
+      white-space: break-spaces !important;
+}
+.fieldWork .k-grid-content td{
+  white-space: break-spaces !important ;
+}

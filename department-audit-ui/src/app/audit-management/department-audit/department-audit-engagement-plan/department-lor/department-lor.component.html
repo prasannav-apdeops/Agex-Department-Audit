@@ -1,0 +1,522 @@
+<!--Summary Grid -->
+<kendo-card class="full-width-card-admo custom-audit-card">
+    <kendo-card-header class="custom-header">
+        <div class="header-content">
+            <h3 class="title">Summary</h3>
+            <div class="button-box">
+                <div class="show-buttons-large">
+                    <button class="border-radius-4px" [icon]="'arrow-left'" kendoButton [primary]="true"
+                        (click)="onBackClick()">
+                        Back
+                    </button>
+                </div>
+            </div>
+        </div>
+    </kendo-card-header>
+    <kendo-card-body>
+        <kendo-grid [kendoGridBinding]="engagementData" class="report-grid" [resizable]="true"
+            [ngStyle]="{ 'max-width': maxGridWidth }" [sortable]="true" [reorderable]="true"
+            (sortChange)="onSortChange($event)">
+            <ng-container *ngFor="let header of engagementHeader; let i = index">
+                <kendo-grid-column [field]="header.fieldName" [width]="header.width"
+                    [filterable]="header.fieldName !== 'sno' && header.fieldName !== 'takeAction'">
+                    <!-- Header Template -->
+                    <ng-template kendoGridHeaderTemplate>
+                        <ng-container *ngIf="header.fieldName === 'sno'; else normalHeader">
+                            <div class="d-flex gap-6 align-items-center">
+                                <span>{{ header.displayName }}</span>
+                                <div class="k-icon k-i-arrow-down"></div>
+                            </div>
+                        </ng-container>
+                        <ng-template #normalHeader>
+                            {{ header.displayName }}
+                        </ng-template>
+                    </ng-template>
+                    <!-- Cell Template -->
+                    <ng-template let-dataItem="dataItem" let-rowIndex="rowIndex" kendoGridCellTemplate>
+                        <div [class]="header?.className || ''" [style]="header?.style || ''">
+
+                            <!-- Serial No -->
+                            <ng-container *ngIf="header.fieldName === 'sno'">
+                                {{ rowIndex + 1 + skip }}
+                            </ng-container>
+                            <!-- Normal Field -->
+                            <ng-container *ngIf="header.fieldName !== 'sno' && header.fieldName !== 'takeAction'">
+                                {{
+                                header.pipeFormat
+                                ? (dataItem[header.fieldName] | date : header.pipeFormat)
+                                : dataItem[header.fieldName]
+                                }}
+                            </ng-container>
+                        </div>
+                    </ng-template>
+                </kendo-grid-column>
+            </ng-container>
+        </kendo-grid>
+    </kendo-card-body>
+</kendo-card>
+
+<!-- Tab Grid -->
+<kendo-card class="full-width-card-admo custom-audit-card">
+    <div class="tabstrip-wrapper">
+        <kendo-tabstrip (tabSelect)="onTabSelect($event)">
+            <kendo-tabstrip-tab title="LOR" [selected]="selectedTabIndex === 0"></kendo-tabstrip-tab>
+            <kendo-tabstrip-tab title="Kick-Off" [selected]="selectedTabIndex === 1"></kendo-tabstrip-tab>
+        </kendo-tabstrip>
+        <!-- Buttons visually inside tabstrip header -->
+        <ng-container *ngIf="selectedTabIndex === 0">
+            <div class="tabstrip-actions">
+
+                <button class="border-radius-4px" kendoButton icon="x-outline" (click)="onCancelLor()">
+                    Cancel
+                </button>
+
+                <button class="border-radius-4px" kendoButton icon="save" [primary]="true" (click)="onSaveClick()"
+                    [disabled]="!hasEmptyDocuments">
+                    Save
+                </button>
+
+            </div>
+        </ng-container>
+        <ng-container *ngIf="selectedTabIndex === 1">
+            <div class="tabstrip-actions">
+                <button class="border-radius-4px" kendoButton icon="save" [primary]="true" [disabled]="!formattedValue"
+                    (click)="onKickOfDatesubmit()">
+                    Submit
+                </button>
+            </div>
+        </ng-container>
+    </div>
+    <kendo-card-body>
+        <ng-container *ngIf="selectedTabIndex === 0">
+            <kendo-grid [kendoGridBinding]="lorDetails" class="report-grid" [resizable]="true"
+                [ngStyle]="{ 'max-width': maxGridWidth }">
+
+                <!-- S. No -->
+                <kendo-grid-column width="80" [filterable]="false">
+                    <ng-template kendoGridHeaderTemplate>
+                        <span>S. No.</span>
+                    </ng-template>
+
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+                        {{ dataItem.isAdd ? 1 : (rowIndex + 1 -1) }}
+                    </ng-template>
+                </kendo-grid-column>
+
+
+                <kendo-grid-column title="Audit Scope" width="200">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <ng-container *ngIf="dataItem.isAdd; else viewAuditScope">
+                            <kendo-dropdownlist [data]="auditScopeOptions" [(ngModel)]="selectedAuditScope"
+                                textField="name" valueField="id" [valuePrimitive]="false" [disabled]="viewMode"
+                                (valueChange)="onAuditScopeChange($event, dataItem)">
+                            </kendo-dropdownlist>
+                        </ng-container>
+                        <ng-template #viewAuditScope>
+                            <span class="lor-add-text" (click)="openDocumentDialog(dataItem)">{{ dataItem.auditScopeName
+                                }}
+                                <span *ngIf="getDocumentCount(dataItem.diapId) > 0">
+                                    ({{ getDocumentCount(dataItem.diapId) }})
+                                </span>
+                            </span>
+                        </ng-template>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column title="Scope Rating" width="220">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <ng-container *ngIf="dataItem.isAdd; else viewScopeRating">
+                            <span>{{ selectedScopeRating }}</span>
+                        </ng-container>
+                        <ng-template #viewScopeRating>
+                            <span>{{ dataItem.scopeRating }}</span>
+                        </ng-template>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column title="Reference Number" width="220">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <ng-container *ngIf="dataItem.isAdd; else viewReferenceNumber">
+                            <span>{{ selectedReferenceNumber }}</span>
+                        </ng-container>
+                        <ng-template #viewReferenceNumber>
+                            <span>{{ dataItem.referenceNumber }}</span>
+                        </ng-template>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column title="Remarks" width="220">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <ng-container *ngIf="dataItem.isAdd; else viewRemarks">
+                            <kendo-textbox [(ngModel)]="selectedRemarks" placeholder="Enter Remarks"
+                                [disabled]="viewMode">
+                            </kendo-textbox>
+                        </ng-container>
+                        <ng-template #viewRemarks>
+                            <span>{{ dataItem.remarks }}</span>
+                        </ng-template>
+                    </ng-template>
+                </kendo-grid-column>
+
+
+                <kendo-grid-column title="Responsible Person" width="200">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <ng-container *ngIf="dataItem.isAdd; else viewPerson">
+                            <kendo-dropdownlist [data]="responsiblePersonOptions"
+                                [(ngModel)]="selectedResponsiblePerson" textField="name" valueField="id"
+                                [valuePrimitive]="false" [disabled]="viewMode">
+                            </kendo-dropdownlist>
+                        </ng-container>
+                        <ng-template #viewPerson>
+                            <span>{{ dataItem.responsiblePersonName }}</span>
+                        </ng-template>
+                    </ng-template>
+                </kendo-grid-column>
+
+
+                <kendo-grid-column title="Due Date" width="200">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <ng-container *ngIf="dataItem.isAdd; else viewDate">
+                            <kendo-datepicker [(ngModel)]="selectedDueDate" format="dd/MM/yyyy" [readonly]="viewMode">
+                            </kendo-datepicker>
+                        </ng-container>
+                        <ng-template #viewDate>
+                            <span>{{ dataItem.dueDate | date:'dd/MM/yyyy' }}</span>
+                        </ng-template>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <!-- Action -->
+                <kendo-grid-column title="Take Action" width="120" [filterable]="false">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <div class="status-button">
+                            <ng-container *ngIf="dataItem.isAdd; else viewDate">
+                                <div class="plus-wrapper">
+                                    <button kendoButton [icon]="'plus'" class="plus-background" [disabled]="isValid()"
+                                        (click)="addNewLor()"></button>
+                                </div>
+                            </ng-container>
+                            <ng-template #viewDate>
+                                <div class="plus-wrapper">
+                                    <button kendoButton [icon]="'pencil'" class="pencil-background"
+                                        (click)="editLor(dataItem.diapId)"></button>
+                                </div>
+                                <div class="d-flex">
+                                    <label class="toggle">
+                                        <input type="checkbox" [checked]="dataItem.isActive"
+                                            (change)="onToggleChange($event, dataItem)" />
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                            </ng-template>
+                        </div>
+                    </ng-template>
+                </kendo-grid-column>
+            </kendo-grid>
+        </ng-container>
+
+        <!-- Kick-Off  -->
+        <ng-container *ngIf="selectedTabIndex === 1">
+            <div class="date-range-wrapper">
+                <kendo-label text="Review Period *"></kendo-label>
+                <div *ngIf="engagementData.status === 'Submitted'">
+                    {{ engagementData.dateRange }}
+                </div>
+                <div *ngIf="engagementData.status !== 'Submitted'">
+                    <kendo-daterange>
+                        <input #anchor class="k-textbox" readonly (click)="popup.toggle()" [value]="formattedValue" />
+                        <kendo-daterange-popup #popup [anchor]="anchor">
+                            <ng-template kendoDateRangePopupTemplate>
+                                <kendo-multiviewcalendar kendoDateRangeSelection [(selectionRange)]="range"
+                                    format="dd/MM/yyyy">
+                                </kendo-multiviewcalendar>
+                            </ng-template>
+                        </kendo-daterange-popup>
+                    </kendo-daterange>
+                </div>
+            </div>
+        </ng-container>
+    </kendo-card-body>
+</kendo-card>
+
+<!-- Kick-Off Meeting -->
+<ng-container *ngIf="selectedTabIndex === 1">
+    <!-- Meeting -->
+    <kendo-card class="full-width-card-admo custom-audit-card">
+        <kendo-card-header class="custom-header">
+            <div class="header-content">
+                <h3 class="title">Kick Off Meeting</h3>
+                <div class="button-box">
+                    <button class="border-radius-4px" kendoButton icon="x-outline">
+                        Cancel
+                    </button>
+                    <button class="border-radius-4px" kendoButton icon="save" [primary]="true">
+                        Save
+                    </button>
+                    <button class="border-radius-4px" kendoButton [primary]="true">
+                        Send
+                    </button>
+                </div>
+            </div>
+        </kendo-card-header>
+        <kendo-card-body>
+            <div class="row">
+                <!-- Meeting Name -->
+                <div class="col-3">
+                    <kendo-formfield class="form-section">
+                        <kendo-label text="Meeting Name"></kendo-label>
+                        <input kendoTextBox [(ngModel)]="momDetails.meeting.meetingName"
+                            (ngModelChange)="onFieldChange('meetingName')" [disabled]="readonlyMode"
+                            placeholder="Enter Meeting Name" />
+                    </kendo-formfield>
+                </div>
+                <!-- Meeting Date -->
+                <div class="col-3">
+                    <kendo-formfield class="form-section">
+                        <kendo-label text="Meeting Date"></kendo-label>
+                        <kendo-datepicker placeholder="DD/MM/YYYY" [(ngModel)]="momDetails.meeting.meetingDate"
+                            (ngModelChange)="onFieldChange('meetingDate')" [disabled]="readonlyMode" [min]="iap_from"
+                            [max]="iap_to">
+                        </kendo-datepicker>
+                    </kendo-formfield>
+                </div>
+                <!-- Start Time -->
+                <div class="col-3">
+                    <kendo-formfield class="form-section">
+                        <kendo-label text="Start Time"></kendo-label>
+                        <kendo-timepicker [steps]="{ minute: 15 }" [(ngModel)]="momDetails.meeting.startTime"
+                            (ngModelChange)="onFieldChange('startTime')" [disabled]="readonlyMode">
+                        </kendo-timepicker>
+                    </kendo-formfield>
+                </div>
+                <!-- End Time -->
+                <div class="col-3">
+                    <kendo-formfield class="form-section">
+                        <kendo-label text="End Time"></kendo-label>
+                        <kendo-timepicker [steps]="{ minute: 15 }" [(ngModel)]="momDetails.meeting.endTime"
+                            (ngModelChange)="onFieldChange('endTime')" [disabled]="readonlyMode">
+                        </kendo-timepicker>
+                    </kendo-formfield>
+                </div>
+                <!-- Location -->
+                <div class="col-3">
+                    <kendo-formfield class="form-section">
+                        <kendo-label text="Location"></kendo-label>
+                        <input kendoTextBox [(ngModel)]="momDetails.meeting.location"
+                            (ngModelChange)="onFieldChange('location')" [disabled]="readonlyMode"
+                            placeholder="Enter Location" />
+                    </kendo-formfield>
+                </div>
+                <!-- Reminder -->
+                <div class="col-3">
+                    <kendo-formfield class="form-section">
+                        <kendo-label text="Reminder (Minutes)"></kendo-label>
+                        <input kendoTextBox type="number" [(ngModel)]="momDetails.meeting.reminder"
+                            (ngModelChange)="onFieldChange('reminder')" [disabled]="readonlyMode" placeholder="0" />
+                    </kendo-formfield>
+                </div>
+                <!-- Attendees -->
+                <div class="col-6">
+                    <kendo-formfield class="form-section">
+                        <kendo-label text="Attendees"></kendo-label>
+                        <kendo-multiselect [data]="auditUserList" textField="userId" valueField="email"
+                            [(ngModel)]="momDetails.meeting.attendees" (ngModelChange)="onAttendeesChange($event)"
+                            [disabled]="readonlyMode" placeholder="Select Attendees">
+                        </kendo-multiselect>
+                    </kendo-formfield>
+                </div>
+                <!-- Agenda -->
+                <div class="col-6">
+                    <kendo-formfield class="form-section">
+                        <kendo-label text="Agenda"></kendo-label>
+                        <kendo-textarea rows="3" [(ngModel)]="momDetails.meeting.agenda"
+                            (ngModelChange)="onFieldChange('agenda')" [disabled]="readonlyMode"
+                            placeholder="Enter Agenda" style="width: 90%;">
+                        </kendo-textarea>
+                    </kendo-formfield>
+                </div>
+                <!-- SharePoint Link -->
+                <div class="col-6">
+                    <kendo-formfield class="form-section">
+                        <kendo-label text="Sharepoint Link"></kendo-label>
+                        <div>
+                            <button kendoButton (click)="openUrl(momDetails.meeting.attachment)">
+                                <span class="k-icon k-i-link-vertical"></span>
+                            </button>
+                            <input style="width: 60%;" kendoTextBox [(ngModel)]="momDetails.meeting.attachment"
+                                (ngModelChange)="onFieldChange('attachment')" [disabled]="readonlyMode"
+                                placeholder="Eg: https://www.sharepoint.com" />
+                            <button kendoButton (click)="copyUrl(momDetails.meeting.attachment)">
+                                <span class="k-icon k-i-copy"></span>
+                            </button>
+                        </div>
+                    </kendo-formfield>
+                </div>
+            </div>
+        </kendo-card-body>
+    </kendo-card>
+
+    <!-- MOM -->
+
+    <kendo-card class="full-width-card-admo custom-audit-card">
+        <kendo-card-header class="custom-header">
+            <div class="header-content">
+                <h3 class="title">MOM</h3>
+                <div class="button-box">
+                    <button class="border-radius-4px" kendoButton icon="x-outline">
+                        Cancel
+                    </button>
+                    <button class="border-radius-4px" kendoButton icon="save" [primary]="true">
+                        Save
+                    </button>
+                </div>
+            </div>
+        </kendo-card-header>
+        <kendo-card-body>
+            <kendo-grid [kendoGridBinding]="attendeesData" class="report-grid" [resizable]="true"
+                [ngStyle]="{ 'max-width': maxGridWidth }" [sortable]="true" [reorderable]="true"
+                (sortChange)="onSortChange($event)">
+                <ng-container *ngFor="let header of attendeesHeader; let i = index">
+                    <kendo-grid-column [field]="header.fieldName" [width]="header.width"
+                        [filterable]="header.fieldName !== 'sno' && header.fieldName !== 'isAttendance'">
+                        <!-- Header Template -->
+                        <ng-template kendoGridHeaderTemplate>
+                            <ng-container *ngIf="header.fieldName === 'sno'; else normalHeader">
+                                <div class="d-flex gap-6 align-items-center">
+                                    <span>{{ header.displayName }}</span>
+                                    <div class="k-icon k-i-arrow-down"></div>
+                                </div>
+                            </ng-container>
+                            <ng-template #normalHeader>
+                                {{ header.displayName }}
+                            </ng-template>
+                        </ng-template>
+                        <!-- Cell Template -->
+                        <ng-template let-dataItem="dataItem" let-rowIndex="rowIndex" kendoGridCellTemplate>
+                            <div [class]="header?.className || ''" [style]="header?.style || ''">
+
+                                <!-- Serial No -->
+                                <ng-container *ngIf="header.fieldName === 'sno'">
+                                    {{ rowIndex + 1 + skip }}
+                                </ng-container>
+
+                                <!-- Action Buttons -->
+                            <ng-container *ngIf="header.fieldName === 'isAttendance'">
+                                <div class="status-button">
+                                    <div class="d-flex">
+                                    <label class="toggle">
+                                        <input type="checkbox" [checked]="dataItem.isAttendance"
+                                            (change)="onToggleChange($event, dataItem)" />
+                                        <span class="slider"></span>
+                                    </label>
+                                </div>
+                                </div>
+                            </ng-container>
+                                <!-- Normal Field -->
+                                <ng-container *ngIf="header.fieldName !== 'sno' && header.fieldName !== 'isAttendance'">
+                                    {{
+                                    header.pipeFormat
+                                    ? (dataItem[header.fieldName] | date : header.pipeFormat)
+                                    : dataItem[header.fieldName]
+                                    }}
+                                </ng-container>
+                            </div>
+                        </ng-template>
+                    </kendo-grid-column>
+                </ng-container>
+            </kendo-grid>
+            <div style="display: flex; flex-direction: column; margin-top: 10px;">
+                <kendo-label text="Meeting Minutes"></kendo-label>
+                <kendo-textarea [(ngModel)]="meetingMinutes" placeholder="Enter meeting minutes" [rows]="10"
+                    style="width: 80%;">
+                </kendo-textarea>
+            </div>
+        </kendo-card-body>
+    </kendo-card>
+</ng-container>
+
+<!-- Add Document Dialogue -->
+
+<kendo-dialog *ngIf="showAddDialog" width="70%" (close)="closeAddDialog()" class="full-width-dialog">
+    <kendo-dialog-titlebar>
+        Document Required - {{selectedAuditScopeName}}
+    </kendo-dialog-titlebar>
+    <!-- Inherent Risk Content -->
+    <ng-container>
+        <kendo-grid [kendoGridBinding]="lorDocumentDetails" class="report-grid" [resizable]="true"
+            [ngStyle]="{ 'max-width': maxGridWidth }">
+
+            <!-- S. No -->
+            <kendo-grid-column width="50" [filterable]="false">
+                <ng-template kendoGridHeaderTemplate>
+                    <span>S. No.</span>
+                </ng-template>
+
+                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+                    {{ dataItem.isAdd ? 1 : (rowIndex + 1 -1) }}
+                </ng-template>
+            </kendo-grid-column>
+
+            <kendo-grid-column title="Document" width="500">
+                <ng-template kendoGridCellTemplate let-dataItem>
+                    <ng-container *ngIf="dataItem.isAdd; else viewRemarks">
+                        <kendo-textarea [(ngModel)]="selectedDocument" placeholder="Enter document"
+                            [disabled]="viewMode" [cols]="90">
+                        </kendo-textarea>
+                    </ng-container>
+                    <ng-template #viewRemarks>
+                        <span>{{ dataItem.document }}</span>
+                    </ng-template>
+                </ng-template>
+            </kendo-grid-column>
+
+            <!-- Action -->
+            <kendo-grid-column title="Take Action" width="80" [filterable]="false">
+                <ng-template kendoGridCellTemplate let-dataItem>
+                    <div class="status-button">
+                        <ng-container *ngIf="dataItem.isAdd; else viewDate">
+                            <div class="plus-wrapper">
+                                <button kendoButton [icon]="'plus'" class="plus-background"
+                                    [disabled]="!selectedDocument" (click)="addNewDocumentLor()"></button>
+                            </div>
+                        </ng-container>
+                        <ng-template #viewDate>
+                            <div class="plus-wrapper">
+                                <button kendoButton [icon]="'pencil'" class="pencil-background"
+                                    (click)="editDocuemntLor(dataItem)"></button>
+                            </div>
+                            <div class="plus-wrapper">
+                                <button kendoButton [icon]="'x-outline'" class="error-background"
+                                    (click)="deleteDocumentLor(dataItem)"></button>
+                            </div>
+
+                        </ng-template>
+                    </div>
+                </ng-template>
+            </kendo-grid-column>
+        </kendo-grid>
+        <ng-container>
+            <div class="document-actions">
+                <button class="border-radius-4px" kendoButton icon="x-outline" (click)="closeAddDialog()">
+                    Cancel
+                </button>
+                <button class="border-radius-4px" kendoButton icon="save" [primary]="true" (click)="onSubmitClick()">
+                    Save
+                </button>
+            </div>
+        </ng-container>
+    </ng-container>
+</kendo-dialog>
+
+
+
+
+
+
+
+
+
+
+<div class="overlay" *ngIf="isLoading">
+    <div class="loader"></div>
+</div>

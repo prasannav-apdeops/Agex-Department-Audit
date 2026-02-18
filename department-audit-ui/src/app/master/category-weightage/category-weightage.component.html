@@ -1,0 +1,49 @@
+<kendo-card class="create-user-card-width">
+    <div>
+        <span class="user-details-header">{{ 'itrisk.EWRA.category.weightage.heading' | translate }}  
+        </span>
+        <span *ngIf="isWeightageMessage" class="danger-text"> ({{ 'itrisk.EWRA.category.total.risk.category.weightage.new.update' | translate }})  </span>
+        <span class="btn-right">
+
+            <button *ngIf="hasWriteAccess" kendoButton class="add-information-btn border-radius-4px"  [disabled]="isSaveCategory" (click)="SaveData()"[primary]="true">
+                {{ 'Save' | translate }}
+            </button>
+        </span>
+    </div>
+
+    <div>
+
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+            <kendo-grid class="kendo-grid-table" [kendoGridBinding]="gridData" [resizable]="true" 
+                [pageable]="true" [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="true"
+                (edit)="editHandler($event)" [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}"
+                [sortable]="true" [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }" [sort]="sort"
+                (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid">
+                <kendo-grid-column title="{{ 'master.common.srno' | translate }}" width="80" [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="riskCategory"
+                    title="{{ 'itrisk.management.risk.library.riskcategory' | translate }}"
+                    width="180"></kendo-grid-column>
+                <kendo-grid-column title="{{ 'itrisk.EWRA.category.Weightage' | translate }}" [width]="150">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <kendo-numerictextbox placeholder="Weightage" [(ngModel)]="dataItem.weightage" [min]="1" [max]="100"
+                            (valueChange)="onChange($event)">
+                        </kendo-numerictextbox>
+                    </ng-template>
+                    <ng-template kendoGridFooterTemplate let-column="column">
+                        {{ 'itrisk.EWRA.category.TotalRisk' | translate }}:
+                        {{totalWeightage}} %</ng-template>
+                </kendo-grid-column>
+            </kendo-grid>
+        </div>
+    </div>
+</kendo-card>
+
+<grc-loading *ngIf="isLoading"></grc-loading>

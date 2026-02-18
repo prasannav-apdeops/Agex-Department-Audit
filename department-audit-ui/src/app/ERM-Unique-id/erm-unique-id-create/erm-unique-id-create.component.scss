@@ -1,0 +1,82 @@
+.create-user-card{
+    width: 100% !important;
+    padding: 20px 20px 20px 20px;
+  }
+.database-label{
+    margin-left: 20px;
+    margin-right: 20px;
+}
+
+.ldap-label{
+    margin-left: 20px;
+    margin-right: 20px;
+}
+
+.ews-field-label{
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.ews-field-value{
+    color: rgba(0, 0, 0, 0.87);
+}
+
+.page-header {
+    font-size: 14px;
+    color:black;
+    font-weight: bold;
+}
+
+.create-user-card{
+    width: 100% !important;
+    padding: 20px 20px;
+}
+.ct-btn{
+    margin-right: 16px;
+    margin-bottom: 10px;
+}
+.divider{   
+    display: inline-block;
+    width: 28%;
+    vertical-align: top;
+}
+.dividerTA{   
+    display: inline-block;
+    width: 48%;
+    vertical-align: top;
+}
+.main-divider{
+    margin-bottom: 25px;
+}
+
+.show-buttons-small{
+    display: none;
+}
+.show-buttons-large{
+    display: block;
+    float: right;
+}
+.textareaSizing{
+    width: 610px;
+}
+.field, .field-label{
+    display: block;
+}
+.field{
+    width: 66%;
+}
+.radio-fields{
+    margin-bottom: 30px;
+}
+.threshold-div{
+    margin-top: 50px;
+}
+.syntax{
+    position: absolute;
+    width: 150px;
+    height: 30px;
+    top: 50%;
+    left: 60%;
+    margin-top: -25px;
+    margin-left: -50px;
+}

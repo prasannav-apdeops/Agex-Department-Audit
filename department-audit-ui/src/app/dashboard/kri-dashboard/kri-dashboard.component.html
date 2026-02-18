@@ -1,0 +1,653 @@
+<!--Charts container-->
+
+<div class="chart-row">
+    <div class="chart-container" [formGroup]="inherantForm">
+        <div>
+            <span class="chart-title">Inherent Risk Heat Map</span>
+            <span class="chart-dropdwn">
+                <span class="chart-type">
+                    <button kendoButton rounded="full" style="margin-left: auto;margin-top: -5px;"
+                        (click)="viewAllInherantRisk()">Get All
+                        Count</button>
+                </span>
+                <span class="chart-type">
+                    <button kendoButton rounded="full" style="margin-left: auto;margin-top: -5px;"
+                        (click)="viewAllInherantRiskList('inherent')">Get All List</button>
+                </span>
+                <span class="export-chart">
+                    <kendo-dropdownbutton [disabled]="isExportInherent" class="export" [data]="exportInherentOptions"
+                        (itemClick)="downloadImage('Inherent')"
+                        [popupSettings]="{align: 'right',popupClass:'export-chart-menu'}"
+                        [buttonClass]="'export-chart-menu'">
+                        <span>{{ 'pm.policy.charts.export' | translate }}</span>
+                        <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+                    </kendo-dropdownbutton>
+                </span>
+            </span>
+        </div>
+        <hr kendoCardSeparator class="card-seperator" />
+        <div *ngIf="hasWriteAccess" class="main-divider">
+            <div class="divider-heatmap width-80per-heatmap">
+                <kendo-label text="{{ 'itrisk.management.risk.monitoring.financialyear' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist (valueChange)="resetStatusChange('Inherent')" [data]="financialYearList"
+                    [disabled]="isInherentDisable" [textField]="'financialYear'" formControlName="financialYear"
+                    [valueField]="'financialYear'" [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+            <div class="divider-heatmap width-80per-heatmap">
+                <kendo-label text="{{ 'master.financialPeriod' | translate }}  *" class="field-label"></kendo-label>
+                <kendo-dropdownlist (valueChange)="resetStatusChange('Inherent')" [disabled]="isInherentDisable"
+                    [data]="financialPeriodList" [textField]="'financialPeriod'" formControlName="financialPeriod"
+                    [valueField]="'financialPeriod'" [valuePrimitive]="true"></kendo-dropdownlist>
+                <!-- <kendo-multiselect
+                    [checkboxes]="true"
+                    [autoClose]="false"
+                    [data]="financialPeriodList" [textField]="'financialPeriod'"
+                    formControlName="financialPeriod" [valueField]="'financialPeriod'" [valuePrimitive]="true"
+                  ></kendo-multiselect> -->
+                <!-- <kendo-formfield>
+                    <kendo-multiselect [data]="dropDownValuesForFP" [textField]="'financialPeriod'"
+                        formControlName="financialPeriod" [(ngModel)]="valueInherant" [ngModelOptions]="{standalone: true}"
+                        [valueField]="'financialPeriod'" (valueChange)="onValueChangeInherant($event)"
+                        [autoClose]="false" (blur)="markAsTouchedInherant()">
+                        <ng-template kendoMultiSelectHeaderTemplate>
+                            <span style="margin-left:11px">
+                                <input type="checkbox" id="chk" kendoCheckBox [checked]="isChecked"
+                                    [indeterminate]="isIndetInherant" (click)="onClickInherant()" />
+                                <kendo-label for="chk">{{ toggleAllTextInherant }}</kendo-label>
+                            </span>
+                        </ng-template>
+
+                        <ng-template kendoMultiSelectItemTemplate let-dataItem>
+                            <span>
+                                <kendo-label for="chk-{{ dataItem.financialPeriod }}">
+                                    <input type="checkbox" id="chk-{{ dataItem.financialPeriod }}" kendoCheckBox
+                                        [checked]="isItemSelectedInherant(dataItem)" />
+                                </kendo-label>
+                            </span>
+                            <span>{{ dataItem.financialPeriod }}</span>
+                        </ng-template>
+                    </kendo-multiselect>
+                    <kendo-formerror>
+                        <div *ngIf="kriForm.controls.frequency.touched && kriForm.controls.frequency.errors?.required">
+                            {{ 'master.financialPeriod.required' | translate }}</div>
+                    </kendo-formerror>
+                </kendo-formfield> -->
+            </div>
+            <div class="divider-heatmap width-80per-heatmap">
+                <kendo-label text="{{ 'policy.management.common.organization' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist (valueChange)="resetStatusChange('Inherent')" [disabled]="isInherentDisable"
+                    [data]="organizationList" [textField]="'organizationName'" formControlName="organization"
+                    [valueField]="'organizationName'" [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+            <div class="divider-heatmap width-80per-heatmap">
+                <kendo-label text="{{ 'itrisk.management.register.department' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist (valueChange)="resetStatusChange('Inherent')" [disabled]="isInherentDisable"
+                    [data]="departmentList" [textField]="'departmentName'" formControlName="department"
+                    [valueField]="'departmentName'" [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+        </div>
+
+        <div *ngIf="hasWriteAccess" class="main-divider">
+
+            <div class="divider-heatmap width-80per-heatmap">
+                <kendo-label text="{{ 'itrisk.management.register.riskowner' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist (valueChange)="resetStatusChange('Inherent')" [disabled]="isInherentDisable"
+                    [data]="riskOwnerList" [textField]="'riskOwner'" formControlName="riskOwner"
+                    [valueField]="'riskOwner'" [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+            <div class="divider-heatmap width-80per-heatmap">
+                <kendo-label text="{{ 'itrisk.management.risk.library.riskcategory' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist (valueChange)="resetStatusChange('Inherent')" [disabled]="isInherentDisable"
+                    [data]="riskCategoryList" (valueChange)="categoryList($event)" [textField]="'riskCategory'"
+                    formControlName="riskCategory" [valueField]="'riskCategory'"
+                    [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+
+            <div class="divider-heatmap width-80per-heatmap">
+                <kendo-label text="{{ 'master.risk.sub.category' | translate }} *" class="field-label"></kendo-label>
+                <kendo-dropdownlist (valueChange)="resetStatusChange('Inherent')" [disabled]="isInherentDisable"
+                    [data]="riskSubCategoryList" [textField]="'riskSubCategory'" formControlName="riskSubCategory"
+                    [valueField]="'riskSubCategory'" [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+            <div class="divider-heatmap width-80per-heatmap">
+                <kendo-label text="{{ 'itrisk.management.register.riskstatus' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist [disabled]="isInherentDisable" [data]="riskStatusList"
+                    (valueChange)="statusValueChange()" [textField]="'riskStatusDesc'" formControlName="riskStatus"
+                    [valueField]="'riskStatusName'" [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+
+        </div>
+
+        <div *ngIf="hasWriteAccess" class="main-divider">
+            <div class="dividerbtn" *ngIf="isGetListInherant">
+                <button kendoButton [primary]="true" (click)="getInherantData()">Get
+                    List</button>
+                <button kendoButton style="margin-left: 10px;" [primary]="true"
+                    (click)="clearDisabled('Inherent')">Clear</button>
+            </div>
+        </div>
+
+        <div>
+            <div class="left-text">Likelihood -></div>
+            <div #inherentMap class="row" *ngIf="isInherent">
+                <div class="col3">Very Likely</div>
+                <div class="col1 cursor-pointer" (click)="redirectInherentMap('inherent','5','1')">
+                    <a>{{multi[0]?.series[0]?.value}}</a>
+                </div>
+                <div class="col2 cursor-pointer" (click)="redirectInherentMap('inherent','5','2')">
+                    <a>{{multi[0]?.series[1]?.value}}</a>
+                </div>
+                <div class="col4 cursor-pointer" (click)="redirectInherentMap('inherent','5','3')">
+                    <a>{{multi[0]?.series[2]?.value}}</a>
+                </div>
+                <div class="col cursor-pointer" (click)="redirectInherentMap('inherent','5','4')">
+                    <a>{{multi[0]?.series[3]?.value}}</a>
+                </div>
+                <div class="col cursor-pointer" (click)="redirectInherentMap('inherent','5','5')">
+                    <a>{{multi[0]?.series[4]?.value}}</a>
+                </div>
+
+                <div class="col3">Likely</div>
+                <div class="col1 cursor-pointer" (click)="redirectInherentMap('inherent','4','1')">
+                    <a>{{multi[1]?.series[0]?.value}}</a>
+                </div>
+                <div class="col2 cursor-pointer" (click)="redirectInherentMap('inherent','4','2')">
+                    <a>{{multi[1]?.series[1]?.value}}</a>
+                </div>
+                <div class="col4 cursor-pointer" (click)="redirectInherentMap('inherent','4','3')">
+                    <a>{{multi[1]?.series[2]?.value}}</a>
+                </div>
+                <div class="col cursor-pointer" (click)="redirectInherentMap('inherent','4','4')">
+                    <a>{{multi[1]?.series[3]?.value}}</a>
+                </div>
+                <div class="col cursor-pointer" (click)="redirectInherentMap('inherent','4','5')">
+                    <a>{{multi[1]?.series[4]?.value}}</a>
+                </div>
+
+                <div class="col3">Possible</div>
+                <div class="col1 cursor-pointer" (click)="redirectInherentMap('inherent','3','1')">
+                    <a>{{multi[2]?.series[0]?.value}}</a>
+                </div>
+                <div class="col2 cursor-pointer" (click)="redirectInherentMap('inherent','3','2')">
+                    <a>{{multi[2]?.series[1]?.value}}</a>
+                </div>
+                <div class="col2 cursor-pointer" (click)="redirectInherentMap('inherent','3','3')">
+                    <a>{{multi[2]?.series[2]?.value}}</a>
+                </div>
+                <div class="col4 cursor-pointer" (click)="redirectInherentMap('inherent','3','4')">
+                    <a>{{multi[2]?.series[3]?.value}}</a>
+                </div>
+                <div class="col4 cursor-pointer" (click)="redirectInherentMap('inherent','3','5')">
+                    <a>{{multi[2]?.series[4]?.value}}</a>
+                </div>
+
+                <div class="col3">Unlikely</div>
+                <div class="col1 cursor-pointer" (click)="redirectInherentMap('inherent','2','1')">
+                    <a>{{multi[3]?.series[0]?.value}}</a>
+                </div>
+                <div class="col1 cursor-pointer" (click)="redirectInherentMap('inherent','2','2')">
+                    <a>{{multi[3]?.series[1]?.value}}</a>
+                </div>
+                <div class="col2 cursor-pointer" (click)="redirectInherentMap('inherent','2','3')">
+                    <a>{{multi[3]?.series[2]?.value}}</a>
+                </div>
+                <div class="col2 cursor-pointer" (click)="redirectInherentMap('inherent','2','4')">
+                    <a>{{multi[3]?.series[3]?.value}}</a>
+                </div>
+                <div class="col2 cursor-pointer" (click)="redirectInherentMap('inherent','2','5')">
+                    <a>{{multi[3]?.series[4]?.value}}</a>
+                </div>
+
+                <div class="col3">Rare</div>
+                <div class="col1 cursor-pointer" (click)="redirectInherentMap('inherent','1','1')">
+                    <a>{{multi[4]?.series[0]?.value}}</a>
+                </div>
+                <div class="col1 cursor-pointer" (click)="redirectInherentMap('inherent','1','2')">
+                    <a>{{multi[4]?.series[1]?.value}}</a>
+                </div>
+                <div class="col1 cursor-pointer" (click)="redirectInherentMap('inherent','1','3')">
+                    <a>{{multi[4]?.series[2]?.value}}</a>
+                </div>
+                <div class="col1 cursor-pointer" (click)="redirectInherentMap('inherent','1','4')">
+                    <a>{{multi[4]?.series[3]?.value}}</a>
+                </div>
+                <div class="col1 cursor-pointer"
+                    (click)="redirectInherentMap('inherent','1','5')">
+                    <a>{{multi[4]?.series[4]?.value}}</a>
+                </div>
+
+                <div class="col3"></div>
+                <div class="col3">Negligible</div>
+                <div class="col3">Low</div>
+                <div class="col3">Moderate</div>
+                <div class="col3">High</div>
+                <div class="col3">Critical</div>
+            </div>
+            <div class="bottom-text"> Impact-></div>
+        </div>
+
+    </div>
+
+
+    <div class="chart-container" [formGroup]="residualForm">
+        <div>
+            <span class="chart-title">Residual Risk Heat Map</span>
+            <span class="chart-dropdwn" *ngIf="hasWriteAccess">
+                <span class="chart-type">
+                    <button kendoButton rounded="full" style="margin-left: auto;margin-top: -5px;"
+                        (click)="getAllResidualCount('On-Load')">Get All
+                        Count</button>
+                </span>
+                <span class="chart-type">
+                    <button kendoButton rounded="full" (click)="viewAllInherantRiskList('residual')"
+                        style="margin-left: auto;margin-top: -5px;">Get All List</button>
+                </span>
+                <span class="export-chart">
+                    <kendo-dropdownbutton class="export" [data]="exportInherentOptions"
+                        (itemClick)="downloadImage('Residual')" [disabled]="isExportResidual"
+                        [popupSettings]="{align: 'right',popupClass:'export-chart-menu'}"
+                        [buttonClass]="'export-chart-menu'">
+                        <span>{{ 'pm.policy.charts.export' | translate }}</span>
+                        <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+                    </kendo-dropdownbutton>
+                </span>
+            </span>
+        </div>
+        <hr kendoCardSeparator class="card-seperator" />
+        <div *ngIf="hasWriteAccess" class="main-divider">
+            <div class="divider-heatmap width-80per-heatmap">
+                <kendo-label text="{{ 'itrisk.management.risk.monitoring.financialyear' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist (valueChange)="resetStatusChange('Residual')" [disabled]="isResidualDisable"
+                    [data]="financialYearList" [textField]="'financialYear'" formControlName="financialYear"
+                    [valueField]="'financialYear'" [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+            <div class="divider-heatmap width-80per-heatmap">
+                <kendo-label text="{{ 'master.financialPeriod' | translate }} *" class="field-label"></kendo-label>
+                <kendo-dropdownlist (valueChange)="resetStatusChange('Residual')" [disabled]="isResidualDisable"
+                    [data]="financialPeriodList" [textField]="'financialPeriod'" formControlName="financialPeriod"
+                    [valueField]="'financialPeriod'" [valuePrimitive]="true"></kendo-dropdownlist>
+                <!-- <kendo-formfield>
+                    <kendo-multiselect [data]="dropDownValuesForFP" [textField]="'financialPeriod'"
+                        formControlName="financialPeriod" [(ngModel)]="valueResidual" [ngModelOptions]="{standalone: true}"
+                        [valueField]="'financialPeriod'" (valueChange)="onValueChangeResidual($event)"
+                        [autoClose]="false" (blur)="markAsTouchedResidual()">
+                        <ng-template kendoMultiSelectHeaderTemplate>
+                            <span style="margin-left:11px">
+                                <input type="checkbox" id="chk" kendoCheckBox [checked]="isChecked"
+                                    [indeterminate]="isIndetResidual" (click)="onClickResidual()" />
+                                <kendo-label for="chk">{{ toggleAllTextResidual }}</kendo-label>
+                            </span>
+                        </ng-template>
+
+                        <ng-template kendoMultiSelectItemTemplate let-dataItem>
+                            <span>
+                                <kendo-label for="chk-{{ dataItem.financialPeriod }}">
+                                    <input type="checkbox" id="chk-{{ dataItem.financialPeriod }}" kendoCheckBox
+                                        [checked]="isItemSelectedResidual(dataItem)" />
+                                </kendo-label>
+                            </span>
+                            <span>{{ dataItem.financialPeriod }}</span>
+                        </ng-template>
+                    </kendo-multiselect>
+                </kendo-formfield> -->
+            </div>
+            <div class="divider-heatmap width-80per-heatmap">
+                <kendo-label text="{{ 'policy.management.common.organization' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist (valueChange)="resetStatusChange('Residual')" [disabled]="isResidualDisable"
+                    [data]="organizationList" [textField]="'organizationName'" formControlName="organization"
+                    [valueField]="'organizationName'" [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+            <div class="divider-heatmap width-80per-heatmap">
+                <kendo-label text="{{ 'itrisk.management.register.department' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist (valueChange)="resetStatusChange('Residual')" [disabled]="isResidualDisable"
+                    [data]="departmentList" [textField]="'departmentName'" formControlName="department"
+                    [valueField]="'departmentName'" [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+        </div>
+        <div *ngIf="hasWriteAccess" class="main-divider">
+
+            <div class="divider-heatmap width-80per-heatmap">
+                <kendo-label text="{{ 'itrisk.management.register.riskowner' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist (valueChange)="resetStatusChange('Residual')" [disabled]="isResidualDisable"
+                    [data]="riskOwnerList" [textField]="'riskOwner'" formControlName="riskOwner"
+                    [valueField]="'riskOwner'" [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+            <div class="divider-heatmap width-80per-heatmap">
+                <kendo-label text="{{ 'itrisk.management.risk.library.riskcategory' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist (valueChange)="resetStatusChange('Residual')" [disabled]="isResidualDisable"
+                    [data]="riskCategoryList" (valueChange)="categoryList1($event)" [textField]="'riskCategory'"
+                    formControlName="riskCategory" [valueField]="'riskCategory'"
+                    [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+            <div class="divider-heatmap width-80per-heatmap">
+                <kendo-label text="{{ 'master.risk.sub.category' | translate }} *" class="field-label"></kendo-label>
+                <kendo-dropdownlist (valueChange)="resetStatusChange('Residual')" [disabled]="isResidualDisable"
+                    [data]="riskSubCategoryList" [textField]="'riskSubCategory'" formControlName="riskSubCategory"
+                    [valueField]="'riskSubCategory'" [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+            <div class="divider-heatmap width-80per-heatmap">
+                <kendo-label text="{{ 'itrisk.management.register.riskstatus' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist [disabled]="isResidualDisable" [data]="riskStatusList"
+                    (valueChange)="statusValueChangeResidual()" [textField]="'riskStatusDesc'"
+                    formControlName="riskStatus" [valueField]="'riskStatusName'"
+                    [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+        </div>
+
+        <div *ngIf="hasWriteAccess" class="main-divider">
+
+            <div class="dividerbtn" *ngIf="isResidualGetList">
+                <button kendoButton [primary]="true" (click)="getResidualList()">Get
+                    List</button>
+                <button kendoButton style="margin-left: 10px;" [primary]="true"
+                    (click)="clearDisabled('Residual')">Clear</button>
+
+            </div>
+        </div>
+
+        <div>
+            <div class="left-text-residual">Inherent Risk -></div>
+            <div #residualMap class="row" *ngIf="isResidual">
+                <div class="col3-residual">High</div>
+                <div class="col2 cursor-pointer" (click)="redirectInherentMap('residual','High','Effective')">
+                    <a>{{residualHeatList[0]?.series[0]?.value}}</a>
+                </div>
+                <div class="col4 cursor-pointer" (click)="redirectInherentMap('residual','High','Largely Effective')">
+                    <a>{{residualHeatList[0]?.series[1]?.value}}</a>
+                </div>
+                <div class="col cursor-pointer" (click)="redirectInherentMap('residual','High','Partially Effective')">
+                    <a>{{residualHeatList[0]?.series[2]?.value}}</a>
+                </div>
+                <div class="col cursor-pointer" (click)="redirectInherentMap('residual','High','In-Effective')">
+                    <a>{{residualHeatList[0]?.series[3]?.value}}</a>
+                </div>
+
+                <div class="col3-residual">Medium High</div>
+                <div class="col2 cursor-pointer" (click)="redirectInherentMap('residual','Medium High','Effective')">
+                    <a>{{residualHeatList[1]?.series[0]?.value}}</a>
+                </div>
+                <div class="col2 cursor-pointer"
+                    (click)="redirectInherentMap('residual','Medium High','Largely Effective')">
+                    <a>{{residualHeatList[1]?.series[1]?.value}}</a>
+                </div>
+                <div class="col4 cursor-pointer"
+                    (click)="redirectInherentMap('residual','Medium High','Partially Effective')">
+                    <a>{{residualHeatList[1]?.series[2]?.value}}</a>
+                </div>
+                <div class="col cursor-pointer" (click)="redirectInherentMap('residual','Medium High','In-Effective')">
+                    <a>{{residualHeatList[1]?.series[3]?.value}}</a>
+                </div>
+
+
+                <div class="col3-residual">Medium</div>
+                <div class="col1 cursor-pointer" (click)="redirectInherentMap('residual','Medium','Effective')">
+                    <a>{{residualHeatList[2]?.series[0]?.value}}</a>
+                </div>
+                <div class="col2 cursor-pointer" (click)="redirectInherentMap('residual','Medium','Largely Effective')">
+                    <a>{{residualHeatList[2]?.series[1]?.value}}</a>
+                </div>
+                <div class="col2 cursor-pointer"
+                    (click)="redirectInherentMap('residual','Medium','Partially Effective')">
+                    <a>{{residualHeatList[2]?.series[2]?.value}}</a>
+                </div>
+                <div class="col4 cursor-pointer" (click)="redirectInherentMap('residual','Medium','In-Effective')">
+                    <a>{{residualHeatList[2]?.series[3]?.value}}</a>
+                </div>
+
+
+                <div class="col3-residual">Low</div>
+                <div class="col1 cursor-pointer" (click)="redirectInherentMap('residual','Low','Effective')">
+                    <a>{{residualHeatList[3]?.series[0]?.value}}</a>
+                </div>
+                <div class="col1 cursor-pointer" (click)="redirectInherentMap('residual','Low','Largely Effective')">
+                    <a>{{residualHeatList[3]?.series[1]?.value}}</a>
+                </div>
+                <div class="col2 cursor-pointer" (click)="redirectInherentMap('residual','Low','Partially Effective')">
+                    <a>{{residualHeatList[3]?.series[2]?.value}}</a>
+                </div>
+                <div class="col4 cursor-pointer" (click)="redirectInherentMap('residual','Low','In-Effective')">
+                    <a>{{residualHeatList[3]?.series[3]?.value}}</a>
+                </div>
+
+                <div class="col3-residual2 m-l-20">Effective</div>
+                <div class="col3-residual2">Largely Effective</div>
+                <div class="col3-residual2">Partially Effective</div>
+                <div class="col3-residual2">In-Effective</div>
+            </div>
+            <div class="bottom-text-residual">Control Effectiveness -></div>
+        </div>
+
+
+    </div>
+</div>
+
+
+
+<div class="chart-row">
+    <div class="chart-container" [formGroup]="kriForm">
+        <div>
+            <span class="chart-title">KRI Charts</span>
+            <span class="chart-dropdwn" *ngIf="hasWriteAccess">
+                <span class="chart-type">
+                    <button kendoButton rounded="full" style="margin-left: auto;" (click)="getAllKri()">Get All
+                        List</button>
+                </span>
+                <span class="export-chart">
+                    <kendo-dropdownbutton class="export" [data]="exportOptions" [disabled]="!isShowExprtKri"
+                        (itemClick)="exportChart($event, chartDatas)"
+                        [popupSettings]="{align: 'right',popupClass:'export-chart-menu'}"
+                        [buttonClass]="'export-chart-menu'">
+                        <span>{{ 'pm.policy.charts.export' | translate }}</span>
+                        <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+                    </kendo-dropdownbutton>
+                </span>
+            </span>
+        </div>
+        <div *ngIf="hasWriteAccess" class="main-divider">
+            <div class="divider width-80per">
+                <kendo-label text="{{ 'itrisk.management.risk.monitoring.KRIname' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist [data]="dropDownValuesForKriName" formControlName="kriId" [textField]="'kriName'"
+                    [valueField]="'kriId'" (valueChange)="onkriChange($event)" [valuePrimitive]="true">
+                </kendo-dropdownlist>
+                <kendo-formerror>
+                    <div *ngIf="kriForm.controls.kriId.touched && kriForm.controls.kriId.errors?.required">
+                        {{ 'itrisk.management.risk.monitoring.KRInamisrequired' | translate }}</div>
+                </kendo-formerror>
+            </div>
+            <div class="divider1-2 width-80per">
+                <kendo-label text="{{ 'kri.view.grid.finacial.rwfreq' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist [data]="reviewFrequencyValues" [valuePrimitive]="true" [textField]="'frequencyName'"
+                    [valueField]="'frequencyDesc'" formControlName="reviewFrequency"
+                    (valueChange)="onValueChangeRF($event)">
+                </kendo-dropdownlist>
+                <kendo-formerror>
+                    <div
+                        *ngIf="kriForm.controls.reviewFrequency.touched && kriForm.controls.reviewFrequency.errors?.required">
+                        {{ 'itrisk.management.risk.monitoring.rwfreqisrequired' | translate }}</div>
+                </kendo-formerror>
+            </div>
+            <div class="divider width-80per margin-10px">
+                <kendo-label text="{{ 'kri.view.grid.finacial.year' | translate }} *" class="field-label"></kendo-label>
+                <kendo-dropdownlist [data]="dropDownValuesForFY" [valuePrimitive]="true" [textField]="'financialYear'"
+                    [valueField]="'financialYear'" formControlName="financialYear">
+                </kendo-dropdownlist>
+                <kendo-formerror>
+                    <div
+                        *ngIf="kriForm.controls.financialYear.touched && kriForm.controls.financialYear.errors?.required">
+                        {{ 'itrisk.management.risk.monitoring.financialyearisrequired' | translate }}</div>
+                </kendo-formerror>
+            </div>
+            <div class="divider width-80per margin-10px">
+                <kendo-label text="{{ 'itrisk.management.risk.kri.KRIFinancialPeriod' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-formfield>
+                    <kendo-multiselect [data]="dropDownValuesForFP" [textField]="'frequency'"
+                        formControlName="frequency" [(ngModel)]="value" [ngModelOptions]="{standalone: true}"
+                        [valueField]="'frequency'" (valueChange)="onValueChange($event)" [autoClose]="false"
+                        (blur)="markAsTouched()">
+                        <ng-template kendoMultiSelectHeaderTemplate>
+                            <span style="margin-left:11px">
+                                <input type="checkbox" id="chk" kendoCheckBox [checked]="isChecked"
+                                    [indeterminate]="isIndet" (click)="onClick()" />
+                                <kendo-label for="chk">{{ toggleAllText }}</kendo-label>
+                            </span>
+                        </ng-template>
+
+                        <ng-template kendoMultiSelectItemTemplate let-dataItem>
+                            <span>
+                                <kendo-label for="chk-{{ dataItem.frequency }}">
+                                    <input type="checkbox" id="chk-{{ dataItem.frequency }}" kendoCheckBox
+                                        [checked]="isItemSelected(dataItem)" />
+                                </kendo-label>
+                            </span>
+                            <span>{{ dataItem.frequency }}</span>
+                        </ng-template>
+                    </kendo-multiselect>
+                    <kendo-formerror>
+                        <div *ngIf="kriForm.controls.frequency.touched && kriForm.controls.frequency.errors?.required">
+                            {{ 'master.financialPeriod.required' | translate }}</div>
+                    </kendo-formerror>
+                </kendo-formfield>
+            </div>
+
+            <div class="divider1">
+                <button kendoButton [primary]="true" [icon]="'search'" (click)="loadKri()"
+                    [disabled]="!kriForm.valid">Get List</button>
+            </div>
+        </div>
+        <div *ngIf="isShowColumnChart">
+            <ews-chart #chart [chartDatas]="chartDatas"></ews-chart>
+        </div>
+        <div *ngIf="!isShowColumnChart" class="no-records-chart">No Data Found</div>
+
+    </div>
+    <div class="chart-container" [formGroup]="ragForm">
+        <div>
+            <span class="chart-title">RAG Threshold</span>
+            <span class="chart-dropdwn" *ngIf="hasWriteAccess">
+                <span class="chart-type">
+                    <button kendoButton rounded="full" style="margin-left: auto;" (click)="getAllRag()">Get All
+                        List</button>
+                </span>
+                <span class="export-chart">
+                    <kendo-dropdownbutton class="export" [data]="exportOptions" [disabled]="!isShowExprtRag"
+                        (itemClick)="exportRAGChart($event, this.pieChartDatas)"
+                        [popupSettings]="{align: 'right',popupClass:'export-chart-menu'}"
+                        [buttonClass]="'export-chart-menu'">
+                        <span>{{ 'pm.policy.charts.export' | translate }}</span>
+                        <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+                    </kendo-dropdownbutton>
+                </span>
+            </span>
+        </div>
+        <div class="main-divider-dd1" *ngIf="hasWriteAccess">
+            <div class="divider1-2 width-80per">
+                <kendo-label text="{{ 'kri.view.grid.finacial.rwfreq' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist [data]="reviewFrequencyValues" [valuePrimitive]="true" [textField]="'frequencyName'"
+                    [valueField]="'frequencyDesc'" formControlName="reviewFrequency"
+                    (valueChange)="onValueChangeRFRag($event)">
+                </kendo-dropdownlist>
+                <kendo-formerror>
+                    <div
+                        *ngIf="ragForm.controls.reviewFrequency.touched && ragForm.controls.reviewFrequency.errors?.required">
+                        {{ 'itrisk.management.risk.monitoring.rwfreqisrequired' | translate }}</div>
+                </kendo-formerror>
+            </div>
+            <div class="divider1-2 width-80per">
+                <kendo-label text="{{ 'kri.view.grid.finacial.year' | translate }} *" class="field-label"></kendo-label>
+                <kendo-dropdownlist [data]="dropDownValuesForFY" [valuePrimitive]="true" [textField]="'financialYear'"
+                    [valueField]="'financialYear'" formControlName="financialYear">
+                </kendo-dropdownlist>
+                <kendo-formerror>
+                    <div
+                        *ngIf="ragForm.controls.financialYear.touched && ragForm.controls.financialYear.errors?.required">
+                        {{ 'itrisk.management.risk.monitoring.financialyearisrequired' | translate }}</div>
+                </kendo-formerror>
+            </div>
+            <div class="divider1-2 width-80per margin-10px">
+                <kendo-label text="{{ 'itrisk.management.risk.kri.KRIFinancialPeriod' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-formfield>
+                    <kendo-multiselect [data]="dropDownValuesForFPRag" formControlName="frequency"
+                        [(ngModel)]="valueRag" [ngModelOptions]="{standalone: true}" [textField]="'frequency'"
+                        [valueField]="'frequency'" (valueChange)="onValueChangeRag($event)" [autoClose]="false">
+                        <ng-template kendoMultiSelectHeaderTemplate>
+                            <span style="margin-left:11px">
+                                <input type="checkbox" id="chk1" kendoCheckBox [checked]="isRagChecked"
+                                    [indeterminate]="isIndetRag" (click)="onClickRag()" />
+                                <kendo-label for="chk1">{{ toggleAllTextRag }}</kendo-label>
+                            </span>
+                        </ng-template>
+
+                        <ng-template kendoMultiSelectItemTemplate let-dataItem>
+                            <span>
+                                <kendo-label for="chk-1{{ dataItem.frequency }}">
+                                    <input type="checkbox" id="chk-1{{ dataItem.frequency }}" kendoCheckBox
+                                        [checked]="isItemSelectedRag(dataItem)" />
+                                </kendo-label>
+                            </span>
+                            <span>{{ dataItem.frequency }}</span>
+                        </ng-template>
+                    </kendo-multiselect>
+                    <kendo-formerror>
+                        <div *ngIf="ragForm.controls.frequency.touched && ragForm.controls.frequency.errors?.required">
+                            {{ 'master.financialPeriod.required' | translate }}</div>
+                    </kendo-formerror>
+                </kendo-formfield>
+
+            </div>
+            <div class="divider1-2 width-80per margin-10px">
+                <kendo-label text="{{ 'itrisk.management.risk.monitoring.ragValue' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist [data]="statusKRIValues" [valuePrimitive]="true" [textField]="'text'"
+                    [valueField]="'value'" [valuePrimitive]="true" formControlName="ragValue">
+                </kendo-dropdownlist>
+                <kendo-formerror>
+                    <div *ngIf="ragForm.controls.ragValue.touched && ragForm.controls.ragValue.errors?.required">
+                        {{ 'itrisk.management.risk.monitoring.ragValueIsRequired' | translate }}</div>
+                </kendo-formerror>
+            </div>
+            <div class="divider1-2 width-80per margin-10px">
+                <kendo-label text="{{ 'itrisk.management.register.department' | translate }} *"
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist [data]="deptList" [valuePrimitive]="true" [textField]="'departmentName'"
+                    [valueField]="'departmentName'" formControlName="department">
+                </kendo-dropdownlist>
+                <kendo-formerror>
+                    <div *ngIf="ragForm.controls.department.touched && ragForm.controls.department.errors?.required">
+                        {{ 'itrisk.management.register.departmentisrequired' | translate }}</div>
+                </kendo-formerror>
+            </div>
+            <div class="divider1">
+                <button kendoButton [primary]="true" [icon]="'search'" (click)="loadRAG()"
+                    [disabled]="!ragForm.valid">Get
+                    List</button>
+            </div>
+        </div>
+        <div *ngIf="isShowPieChart" style="margin-left: -4px;">
+            <ews-chart #chart1 [chartDatas]="this.pieChartDatas"></ews-chart>
+        </div>
+        <div *ngIf="!isShowPieChart" class="no-records-chart">No Data Found</div>
+    </div>
+</div>
+<div id="download">
+    <a #downloadLink></a>
+</div>
+
+
+<!-- <grc-loading *ngIf="isLoading"></grc-loading> -->

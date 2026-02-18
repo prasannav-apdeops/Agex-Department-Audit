@@ -1,0 +1,81 @@
+<kendo-card class="create-user-card">
+    <div class="header-container">
+        <div>
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header">{{ title | translate }} </span>
+            </kendo-splitter-pane>
+        </div>
+        <div class="show-buttons-large" *ngIf="!viewPage">
+            <button class="ct-btn" kendoButton [primary]="false" (click)="cancel()">
+                {{ 'master.common.cancel' | translate }}
+            </button>
+            <button *ngIf="!editable && hasWriteAccess" class="ct-btn" kendoButton [primary]="true" (click)="createLocation('save')"
+                [disabled]=" btnDisable">
+                {{ 'master.common.create' | translate }}
+            </button>
+            <button *ngIf="editable && hasWriteAccess" class="ct-btn" kendoButton [primary]="true" (click)="createLocation('update')"
+                [disabled]=" btnDisable">
+                {{ 'master.common.update' | translate }}
+            </button>
+        </div>
+    </div>
+    <hr kendoCardSeparator class="card-seperator" />
+    <div [formGroup]="locationCreateForm">
+        <button *ngIf="viewPage && hasWriteAccess" class="ct-btn" kendoButton [icon]="'edit'" (click)="editDepartment()">{{ 'master.common.edit' | translate }}</button>
+        <button *ngIf="viewPage" class="ct-btn" kendoButton [icon]="'arrow-left'" (click)="viewGrid()">{{ 'master.common.back' | translate }}</button>
+        <!-- First Row -->
+        <div class="main-divider">
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label">{{ 'master.common.country.name' | translate }}</div>
+                    <div class="ews-field-value">{{location?.countryName}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{ 'master.common.country.name' | translate }} *" class="field-label"></kendo-label>
+                <kendo-dropdownlist [data]="countryDetailList" [textField]="'countryName'" [valueField]="'countryId'"
+                    formControlName="countryName" [valuePrimitive]="true" *ngIf="!viewPage">
+                </kendo-dropdownlist>
+                <kendo-formerror>
+                    <div class="m-t-5px"
+                        *ngIf="locationCreateForm.controls.countryName.touched && locationCreateForm.controls.countryName.errors?.required">
+                        <span> {{ 'master.common.country.name.req' | translate }}</span>
+                    </div>
+                    <!-- <div class="m-t-5px" *ngIf="btnDisable">
+                        <span>{{customError}}</span>
+                    </div> -->
+                </kendo-formerror>
+            </div>
+
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label"> {{ 'master.common.location.name' | translate }}</div>
+                    <div class="ews-field-value">{{location?.locationName}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text="{{'master.common.location.name' | translate}} *" class="field-label"></kendo-label>
+                <input *ngIf="!viewPage" kendoTextBox formControlName="locationName"   
+                    (focusout)="duplicateCheck($event)" />
+                <kendo-formerror>
+                    <div class="m-t-5px"
+                        *ngIf="locationCreateForm.controls.locationName.touched && locationCreateForm.controls.locationName.errors?.required">
+                       <span>  {{ 'master.common.location.required' | translate }}</span>
+                    </div>
+                    <div class="m-t-5px" *ngIf="btnDisable">
+                        <span>{{customError}}</span>
+                    </div>
+                </kendo-formerror>
+            </div>
+            <div class="divider">
+                <div *ngIf="viewPage">
+                    <div class="ews-field-label"> {{ 'master.common.remarks' | translate }}</div>
+                    <div class="ews-field-value-remarks">{{location?.remarks}}</div>
+                </div>
+                <kendo-label *ngIf="!viewPage" text=" {{ 'master.common.remarks' | translate }} *" class="field-label"></kendo-label>
+                <textarea *ngIf="!viewPage" kendoTextArea formControlName="remarks" class="textareaSizing"></textarea>
+                <kendo-formerror>
+                    <div
+                        *ngIf="locationCreateForm.controls.remarks.touched && locationCreateForm.controls.remarks.errors?.required">
+                        {{ 'master.common.remarks.required' | translate }}</div>
+                </kendo-formerror>
+            </div>
+        </div>
+    </div>
+</kendo-card>

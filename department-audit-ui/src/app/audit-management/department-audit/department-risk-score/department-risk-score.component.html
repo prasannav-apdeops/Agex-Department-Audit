@@ -1,0 +1,151 @@
+<div class="audit-charter-custom-panel">
+  <!-- Dropdown -->
+  <kendo-card class="full-width-card-admo custom-audit-card">
+    <kendo-card-header class="custom-header">
+      <div class="header-content">
+        <h3 class="title">Risk Scoring</h3>
+      </div>
+    </kendo-card-header>
+    <kendo-card-body>
+      <div class="dropdown-grid-box">
+        <div class="dropdown-box" style="margin-right: 8rem;">
+          <kendo-label text="Financial Year  *"></kendo-label>
+          <kendo-dropdownlist [data]="financialYears" [(ngModel)]="selectedFinancialYear"
+            [filterable]="false"></kendo-dropdownlist>
+        </div>
+        <div class="dropdown-box" style="margin-right: 2rem;">
+          <kendo-label text="Department  *"></kendo-label>
+          <kendo-dropdownlist [data]="departmentsOptions" [(ngModel)]="selectedDepartment"
+            [filterable]="false"></kendo-dropdownlist>
+        </div>
+        <div class="button-box">
+          <button class="border-radius-4px" [icon]="'search'" kendoButton [primary]="true">
+            Search
+          </button>
+        </div>
+      </div>
+    </kendo-card-body>
+  </kendo-card>
+
+
+
+  <!-- Grid -->
+  <nf-container *ngIf="riskScoringData.length > 0">
+    <kendo-card class="full-width-card-admo custom-audit-card">
+      <kendo-card-header class="custom-header">
+        <div class="header-content">
+          <h3 class="title">Department Ratings</h3>
+          <div class="button-container">
+            <div class="status-button">
+              <div class="d-flex">
+                <label class="toggle">
+                  <input type="checkbox" [(ngModel)]="isForcedRating" />
+                  <span class="slider"></span>
+                </label>
+                <strong style="margin-left: 5px;">
+                  Forced Rating
+                </strong>
+              </div>
+            </div>
+            <div class="show-buttons-large">
+              <button class="border-radius-4px" [icon]="'x-outline'" kendoButton>
+                Cancel
+              </button>
+            </div>
+            <div class="show-buttons-large">
+              <button class="border-radius-4px" [icon]="'save'" kendoButton [primary]="true" [disabled]="!saveEnable">
+                Save{{saveEnable}}
+              </button>
+            </div>
+            <!-- <div class="show-buttons-large">
+              <button class="border-radius-4px" [icon]="'check-outline'" kendoButton [primary]="true">
+                Submit
+              </button>
+            </div> -->
+            <div class="k-icon arrow-updown-darkprime" [ngClass]="{
+      'k-i-arrow-chevron-up': !isCollapsed,
+      'k-i-arrow-chevron-down': isCollapsed
+    }" (click)="toggleCollapse($event)"></div>
+          </div>
+        </div>
+      </kendo-card-header>
+      <ng-container *ngIf="!isCollapsed">
+        <kendo-card-body>
+          <kendo-grid [kendoGridBinding]="riskScoringData" [skip]="skip" [pageSize]="pageSize" [pageable]="{
+    buttonCount: buttonCount,
+    info: info,
+    type: type,
+    previousNext: previousNext,
+    position: position
+  }" class="report-grid" [resizable]="true" (pageChange)="onPageChange($event)"
+            [ngStyle]="{ 'max-width': maxGridWidth }" [filterable]="true" [sortable]="true" [reorderable]="true"
+            (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)">
+            <ng-container *ngFor="let header of displayRiskHeader; let i = index">
+              <kendo-grid-column [field]="header.fieldName" [width]="header.width"
+                [filterable]="header.fieldName !== 'sno' && header.fieldName !== 'isChecked' && header.fieldName !== 'takeAction' && header.fieldName !== 'forcedRating'">
+                <!-- Header Template -->
+                <ng-template kendoGridHeaderTemplate>
+                  <ng-container *ngIf="header.fieldName === 'sno'; else normalHeader">
+                    <div class="d-flex gap-6 align-items-center">
+                      <span>{{ header.displayName }}</span>
+                      <div class="k-icon k-i-arrow-down"></div>
+                    </div>
+                  </ng-container>
+                  <ng-template #normalHeader>
+                    {{ header.displayName }}
+                  </ng-template>
+                </ng-template>
+                <!-- Cell Template -->
+                <ng-template let-dataItem="dataItem" let-rowIndex="rowIndex" kendoGridCellTemplate>
+                  <div [class]="header?.className || ''" [style]="header?.style || ''">
+                    <!-- Serial No -->
+                    <ng-container *ngIf="header.fieldName === 'sno'">
+                      {{ rowIndex + 1 + skip }}
+                    </ng-container>
+                    <!-- Forced Rating Dropdown -->
+                    <ng-container *ngIf="header.fieldName === 'forcedRating'">
+                      <kendo-dropdownlist [data]="forcedRatingOptions" [(ngModel)]="dataItem.forcedRating"
+                        (ngModelChange)="onRatingsChange($event, dataItem)" [valuePrimitive]="true"
+                        [disabled]="!isForcedRating">
+                        <ng-template kendoDropDownListValueTemplate let-value>
+                          <span [ngClass]="getFinalRatingClass(value)">
+                            {{ value }}
+                          </span>
+                        </ng-template>
+                      </kendo-dropdownlist>
+                    </ng-container>
+
+                    <!-- Department Final Ratings with color -->
+                    <ng-container *ngIf="header.fieldName === 'departmentFinalRatings'">
+                      <span [ngClass]="{
+      'rating-high': dataItem.departmentFinalRatings === 'High',
+      'rating-medium': dataItem.departmentFinalRatings === 'Medium',
+      'rating-medium-high': dataItem.departmentFinalRatings === 'Medium High',
+      'rating-low': dataItem.departmentFinalRatings === 'Low'
+    }">
+                        {{ dataItem.departmentFinalRatings }}
+                      </span>
+                    </ng-container>
+                    <!-- Normal Field -->
+                    <ng-container
+                      *ngIf="header.fieldName !== 'sno' && header.fieldName !== 'takeAction' && header.fieldName !== 'forcedRating' && header.fieldName !== 'departmentFinalRatings' && header.fieldName !== 'isChecked'">
+                      {{
+                      header.pipeFormat
+                      ? (dataItem[header.fieldName] | date : header.pipeFormat)
+                      : dataItem[header.fieldName]
+                      }}
+                    </ng-container>
+                  </div>
+                </ng-template>
+              </kendo-grid-column>
+            </ng-container>
+          </kendo-grid>
+        </kendo-card-body>
+      </ng-container>
+    </kendo-card>
+  </nf-container>
+</div>
+
+<div class="overlay" *ngIf="isLoading">
+  <div class="loader"></div>
+</div>

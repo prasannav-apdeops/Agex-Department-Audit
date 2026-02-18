@@ -1,0 +1,34 @@
+<kendo-card class="full-width-card">
+    <div class="header-container">
+        <div>
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header-admo">{{ levelText | translate }} </span>
+            </kendo-splitter-pane>
+        </div>
+        <div class="show-buttons-large">
+            <button class="border-radius-4px export-admo" kendoButton [primary]="false" (click)="cancelLevel()">
+                {{ 'admo.master.management.cancel' | translate }}
+            </button>
+            <button class="border-radius-4px" [disabled]="showCustomError" kendoButton [primary]="true" (click)="saveLevel()">
+                {{ 'admo.master.management.save' | translate }}
+            </button>
+        </div>
+    </div>
+    <hr class="separator-horizontal-admo" />
+    <div class="m-t-10px" [formGroup]="levelCreateForm">
+        <div class="divider-admo">
+            <kendo-label text="{{ 'admo.master.management.level' | translate }} *" class="field-label"></kendo-label>
+            <input kendoTextBox formControlName="level" (blur)="checkTrim()" (keyup)="duplicateCheck($event)" />
+            <kendo-formerror>
+                <div *ngIf="levelCreateForm.controls.level.touched && levelCreateForm.controls.level.errors?.required">
+                    {{ 'admo.master.management.level.req' | translate }}
+                </div>
+            </kendo-formerror>
+            <kendo-formerror *ngIf="showCustomError">
+                {{ customError | translate }}
+            </kendo-formerror>
+        </div>
+    </div>
+</kendo-card>
+
+<grc-loading *ngIf="isLoading"></grc-loading>

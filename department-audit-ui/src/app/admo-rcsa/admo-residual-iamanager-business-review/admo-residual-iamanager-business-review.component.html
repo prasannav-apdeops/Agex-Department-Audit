@@ -1,0 +1,184 @@
+<kendo-card class="full-width-card-admo m-t-10px">
+    <div class="header-content">
+        <div class="header-title">
+            <span class="page-header-admo">{{ iaManagerBusinessReview | translate }}</span>
+        </div>
+        <div class="header-buttons">
+            <button (click)="toggleGroupColumns()" kendoButton [primary]="true" class="border-radius-4px ">
+                {{viewAllText | translate }}
+            </button>
+            <button class="border-radius-4px " *ngIf="hasWriteAccess" kendoButton [primary]="true"
+                (click)="acceptWorkFlow('ACCEPT')">
+                {{ 'admo.risk.assessment.accept' | translate }}
+            </button>
+            <button class="border-radius-4px" *ngIf="hasWriteAccess" kendoButton [primary]="true"
+                (click)="acceptWorkFlow('DECLINE')">
+                {{ 'admo.risk.assessment.decline' | translate }}
+            </button>
+
+        </div>
+    </div>
+    <hr kendoCardSeparator class="card-seperator" />
+    <div style="margin-top: 5px;">
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="250">
+            <kendo-grid [kendoGridBinding]="gridInherentList" [loading]="isLoading"
+                [ngStyle]="{'min-height': minGridHeight, 'max-width': maxGridWidth}" [columnMenu]="{ filter: true }">
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="90"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{ rowIndex + 1 }}
+                    </ng-template>
+                </kendo-grid-column>
+                <ng-container *ngFor="let column of visibleColumns">
+                    <kendo-grid-column [field]="column.field" [title]="column.title | translate" [width]="column.width">
+                        <ng-template *ngIf="column.field === 'inherentRiskRating'" kendoGridCellTemplate let-dataItem>
+                            <div class="admo-text-center">
+                                <span [ngClass]="getRiskColorClass(dataItem?.inherentRiskRating)">
+                                    {{ dataItem?.inherentRiskRating | translate }}
+                                </span>
+                            </div>
+                        </ng-template>
+
+                        <ng-template *ngIf="column.field === 'residualRiskRating'" kendoGridCellTemplate let-dataItem>
+                            <div class="admo-text-center"><span
+                                    [ngClass]="getRiskRatingClass(dataItem?.residualRiskRating)">
+                                    {{ dataItem?.residualRiskRating | translate }}
+                                </span>
+                            </div>
+                        </ng-template>
+                        <ng-template *ngIf="column.field === 'residualRiskMgmt'" kendoGridCellTemplate let-dataItem>
+                            <div class="admo-text-center"> <span
+                                    [ngClass]="getResidualRiskColorClass(dataItem?.residualRiskMgmt)">
+                                    {{ dataItem?.residualRiskMgmt | translate }}
+                                </span>
+                            </div>
+                        </ng-template>
+
+                        <ng-template *ngIf="column.field === 'existingControlAttachmentLink'" kendoGridCellTemplate
+                            let-dataItem>
+                            <div class="admo-text-center"> <a [href]="dataItem.existingControlAttachmentLink"
+                                    class="under-link-attachment" target="_blank" rel="noopener noreferrer">
+                                    {{ dataItem.existingControlAttachmentLink }}
+                                </a>
+                            </div>
+                        </ng-template>
+                    </kendo-grid-column>
+
+                </ng-container>
+                <kendo-grid-column title="{{ 'admo.risk.details.risk.remarks' | translate }}" width="300">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <ng-container *ngIf="!dataItem.aeRemarks || dataItem.isEditing; else readOnlyRemarks">
+                            <input type="text" (focus)="dataItem.isEditing = true" [(ngModel)]="dataItem.aeRemarks"
+                                class="k-textbox" />
+                        </ng-container>
+                        <ng-template #readOnlyRemarks>
+                            <span>{{ dataItem.aeRemarks }}</span>
+                        </ng-template>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column title="{{'admo.risk.details.risk.attachment.link' | translate }}" width="300">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <ng-container *ngIf=" !dataItem.aeAttachmentLink || dataItem.isEditing; else readOnly">
+                            <input type="text" (focus)="dataItem.isEditing = true"
+                                [(ngModel)]="dataItem.aeAttachmentLink" class="k-textbox" />
+                        </ng-container>
+                        <ng-template #readOnly>
+                            <a *ngIf="dataItem.aeAttachmentLink" [href]="dataItem.aeAttachmentLink"
+                                class="under-link-attachment" target="_blank" rel="noopener noreferrer">
+                                {{ dataItem.aeAttachmentLink }}
+                            </a>
+                        </ng-template>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column title="{{ 'itrisk.management.risk.register.it.risk.actions' | translate }}"
+                    width="200">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <ng-container *ngIf="dataItem.aeAttachmentLink && !dataItem.isEditing; else saveButton">
+                            <button (click)="onEdit(dataItem)" kendoButton class="border-radius-4px">
+                                {{ 'admo.master.management.edit' | translate }}
+                            </button>
+                        </ng-container>
+                        <ng-template #saveButton>
+                            <button (click)="onSave(dataItem)" [disabled]="isSaveDisabled" class="border-radius-4px"
+                                kendoButton [primary]="true" *ngIf="hasWriteAccess">
+                                {{ 'admo.master.management.update' | translate }}
+                            </button>
+                            <button *ngIf="dataItem.isCancel " (click)="cancelRisk(dataItem)"
+                                class="border-radius-4px m-l-10px" kendoButton>
+                                {{ 'admo.master.management.cancel' | translate }}
+                            </button>
+                        </ng-template>
+                    </ng-template>
+                </kendo-grid-column>
+            </kendo-grid>
+        </div>
+    </div>
+</kendo-card>
+
+<kendo-dialog title="{{ dialogBoxTitle | translate }}" *ngIf="showAcceptDecline" (close)="acceptDeclineCancel()"
+    [minWidth]="250" [width]="450" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+    <div class="main-divider" [formGroup]="acceptDeclineForm">
+        <div class="m-b-10">
+            {{activeDeactiveMessage | translate }}
+        </div>
+        <div class="divider">
+            <kendo-label class="field-label" text="{{reasonForRemarks | translate }} *"></kendo-label>
+            <div>
+                <kendo-textarea (blur)="checkTrim()" formControlName="reason" kendoTextArea
+                    class="delete-popup-content">
+                </kendo-textarea>
+                <kendo-formerror>
+                    <div
+                        *ngIf="acceptDeclineForm.controls.reason.touched && acceptDeclineForm.controls.reason.errors?.required">
+                        {{ acceptDeclineReason | translate }}
+                    </div>
+                </kendo-formerror>
+            </div>
+        </div>
+    </div>
+    <div class="floating-btn">
+        <button class="m-t-10-right-admo border-radius-4px" kendoButton [primary]="true" [disabled]="isConfirmDisable"
+            (click)="acceptDeclineSubmit()">{{
+            'master.popup.confirm' | translate }}</button>
+        <button class="m-t-10-right-admo cancelButton border-radius-4px" kendoButton [primary]="false"
+            (click)="acceptDeclineCancel()">{{ 'master.common.cancel'
+            | translate }}</button>
+    </div>
+</kendo-dialog>
+
+<kendo-dialog title="{{ dialogBoxTitleExisting | translate }}" *ngIf="isExistingControl"
+    (close)="cancelExistingControl()" [minWidth]="250" [width]="450"
+    style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+    <div class="main-divider" [formGroup]="existingControlForm">
+        <div class="divider">
+            <kendo-label class="field-label"
+                text="{{'admo.residual.risk.existing.controls' | translate }} *"></kendo-label>
+            <div>
+                <kendo-textarea (blur)="checkTrimControl()" formControlName="existingControl" kendoTextArea
+                    class="delete-popup-content">
+                </kendo-textarea>
+                <kendo-formerror>
+                    <div
+                        *ngIf="existingControlForm.controls.existingControl.touched && existingControlForm.controls.existingControl.errors?.required">
+                        {{ 'admo.residual.risk.existing.controls.req' | translate }}
+                    </div>
+                </kendo-formerror>
+            </div>
+        </div>
+    </div>
+    <div class="floating-btn">
+        <button class="m-t-10-right-admo border-radius-4px" kendoButton [primary]="true"
+            [disabled]="isExtingControlDisable" *ngIf="hasWriteAccess" (click)="saveExistingControl()">
+            {{'admo.master.management.save' | translate }}</button>
+        <button class="m-t-10-right-admo cancelButton border-radius-4px" kendoButton [primary]="false"
+            (click)="cancelExistingControl()">
+            {{ 'master.common.cancel' | translate }}
+        </button>
+    </div>
+</kendo-dialog>

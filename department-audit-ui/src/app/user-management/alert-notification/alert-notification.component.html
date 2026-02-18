@@ -1,0 +1,215 @@
+<kendo-card class="create-user-card">
+    <div>
+        <span class="user-details">{{ 'Alert Notification' | translate }}</span>
+        <!-- <span class="ct-btn">
+            <kendo-dropdownbutton [disabled]="isDownload" class="export" [data]="exportBtn"
+                (itemClick)="onExportItemClick($event)" [popupSettings]="{align: 'right',popupClass:'export-grid-menu'}"
+                [buttonClass]="'export-grid-menu'">
+                <span>{{ 'policy.management.common.export.as' | translate }}</span>
+                <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+                <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                    <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                    <span>{{ updateLang(dataItem.text) }}</span>
+                </ng-template>
+            </kendo-dropdownbutton>
+        </span> -->
+    </div>
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+            <div *ngIf="isNotificationBtn" class="notification-container">
+                <span>{{rowSelection.length}} Selected</span>
+                <span class="k-icon k-font-icon k-i-email k-i-envelop k-i-letter m-l-10px" title="Read"
+                    (click)="readNotification('Y')"></span>
+                <span class="k-icon k-font-icon k-i-email-box k-i-envelop-box k-i-letter-box m-l-10px"
+                    title="Unread" (click)="readNotification('N')"></span>
+                <span class="k-icon k-font-icon k-i-check k-i-checkmark m-l-10px" (click)="importantNotification('Y')" title="Important"></span>
+                <span class="k-icon k-font-icon k-i-trash k-i-delete m-l-10px" title="Delete"
+                    (click)="deleteNotification(rowSelection)"></span>
+            </div>
+            <kendo-grid [kendoGridBinding]="gridData" [resizable]="true" [loading]="loading" [pageable]="true"
+                [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="true"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid"
+                [selectable]="true" (selectedKeysChange)="onSelectedKeysChange()" [kendoGridSelectBy]="rowSelectionKey"
+                [selectedKeys]="rowSelection" (excelExport)="onExcelExport($event)">
+                <kendo-grid-checkbox-column [showSelectAll]="true" [width]="50" [columnMenu]="false">
+                </kendo-grid-checkbox-column>
+                <kendo-grid-column title="{{ 'policy.management.common.srno' | translate }}" [width]="100" [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+                        <span *ngIf="dataItem.priorityFlag == 'Y'" class="k-icon k-font-icon k-i-check k-i-checkmark text-red m-l-10px" (click)="importantNotification('N')"></span>
+                        <span class="m-l-10px">{{rowIndex+1}}</span>
+                    </ng-template>
+                </kendo-grid-column>
+                <!-- <kendo-grid-column field="notificationId"
+                title="{{ 'alert.notification.notification.type' | translate }}" width="160">
+            </kendo-grid-column> -->
+                <kendo-grid-column field="notificationType"
+                    title="{{ 'alert.notification.notification.type' | translate }}" width="160">
+                    <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+                        <span *ngIf="dataItem.readFlag == 'N'">
+                            {{dataItem.notificationType}}
+                        </span>
+                        <span *ngIf="dataItem.readFlag == 'Y'">
+                            <span [class.text-blue]="dataItem.readFlag=='Y'">
+                                {{dataItem.notificationType}}
+                            </span>
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="notificationActionDisplay"
+                    title="{{ 'itrisk.management.common.status' | translate }}" width="160">
+                    <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+                        <span *ngIf="dataItem.readFlag == 'N'">
+                            {{dataItem.notificationActionDisplay}}
+                        </span>
+                        <span *ngIf="dataItem.readFlag == 'Y'">
+                            <span [class.text-blue]="dataItem.readFlag=='Y'">
+                                {{dataItem.notificationActionDisplay}}
+                            </span>
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="notificationSubject"
+                    title="{{ 'alert.notification.notification.message' | translate }}" width="160">
+                    <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+                        <span *ngIf="dataItem.readFlag == 'N'">
+                            {{dataItem.notificationSubject}}
+                        </span>
+                        <span *ngIf="dataItem.readFlag == 'Y'">
+                            <span [class.text-blue]="dataItem.readFlag=='Y'">
+                                {{dataItem.notificationSubject}}
+                            </span>
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+             
+                <kendo-grid-column field="notificationSender"
+                    title="{{ 'alert.notification.notification.sender' | translate }}" width="160">
+                    <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+                        <span *ngIf="dataItem.readFlag == 'N'">
+                            {{dataItem.notificationSender}}
+                        </span>
+                        <span *ngIf="dataItem.readFlag == 'Y'">
+                            <span [class.text-blue]="dataItem.readFlag=='Y'">
+                                {{dataItem.notificationSender}}
+                            </span>
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="notificationDate"
+                    title="{{ 'alert.notification.notification.date' | translate }}" width="160">
+                    <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+                        <span *ngIf="dataItem.readFlag == 'N'">
+                            {{dataItem.notificationDate}}
+                        </span>
+                        <span *ngIf="dataItem.readFlag == 'Y'">
+                            <span [class.text-blue]="dataItem.readFlag=='Y'">
+                                {{dataItem.notificationDate}}
+                            </span>
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="notificationResponseDueDate"
+                    title="{{ 'alert.notification.notification.due' | translate }}" width="160">
+                    <ng-template kendoGridCellTemplate let-dataItem="dataItem">
+                        <span *ngIf="dataItem.readFlag == 'N'">
+                            {{dataItem.notificationResponseDueDate}}
+                        </span>
+                        <span *ngIf="dataItem.readFlag == 'Y'">
+                            <span [class.text-blue]="dataItem.readFlag=='Y'">
+                                {{dataItem.notificationResponseDueDate}}
+                            </span>
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+
+
+                <kendo-grid-column title="{{ 'policy.management.common.take.actions' | translate }}" width="160">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <button kendoButton [icon]="'preview'" (click)="viewHandler(dataItem)">{{
+                            'policy.management.common.view' | translate }}</button>
+                    </ng-template>
+                </kendo-grid-column>
+                <!--Excel Grid-->
+                <kendo-grid-excel [fetchData]="allData" fileName="Notification Report list.xlsx">
+                </kendo-grid-excel>
+                <kendo-grid-pdf fileName="Notification Report.pdf" paperSize="A0" [allPages]="true"
+                    [repeatHeaders]="true">
+                    <ng-template kendoGridPDFTemplate let-pageNum="pageNum" let-totalPages="totalPages">
+                        <div class="page-template-pdf">
+                            <div class="pdf-header-flex">
+                                <div class="pdf-header-flex-one">
+                                    <img [src]="headerImageUrl" alt="" width="150" height="150">
+                                </div>
+                                <div class="pdf-header-flex-two">
+                                    <h1>{{ 'notification.report.message' | translate }}</h1>
+                                </div>
+                                <div class="pdf-header-flex-three">
+                                    <p>{{ 'pdf.reported.by' | translate }} : {{profileName}}</p>
+                                    <p>{{ 'pdf.created.on' | translate }} : {{today | date: 'dd-MM-yyyy H:mm '}}</p>
+                                </div>
+                            </div>
+                            <div class="header-border"></div>
+                            <div class="footer-pdf">
+                                <div class="footer-content">{{ 'pdf.bottom.page' | translate }} {{ pageNum }} {{
+                                    'pdf.bottom.page.of' | translate }} {{ totalPages }} </div>
+                            </div>
+                        </div>
+                    </ng-template>
+                    <kendo-grid-pdf-margin top="5.5cm" left="1cm" right="1cm" bottom="2cm"></kendo-grid-pdf-margin>
+                    <kendo-grid-column title="Sr No" width="80" [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                            {{rowIndex+1}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="notificationType"
+                        title="{{ 'alert.notification.notification.type' | translate }}"
+                        width="160"></kendo-grid-column>
+                    <kendo-grid-column field="notificationAction"
+                        title="{{ 'itrisk.management.common.status' | translate }}" width="160"></kendo-grid-column>
+                    <kendo-grid-column field="notificationSubject"
+                        title="{{ 'alert.notification.notification.message' | translate }}"
+                        width="200"></kendo-grid-column>
+                    <kendo-grid-column field="notificationSender"
+                        title="{{ 'alert.notification.notification.sender' | translate }}" width="200">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="notificationDate"
+                        title="{{ 'alert.notification.notification.date' | translate }}"
+                        width="200"></kendo-grid-column>
+                    <kendo-grid-column field="notificationResponseDueDate"
+                        title="{{ 'alert.notification.notification.due' | translate }}" width="200">
+                    </kendo-grid-column>
+                </kendo-grid-pdf>
+            </kendo-grid>
+        </div>
+    </div>
+    <div *ngIf="isLoading">
+        <span class="loader"></span>
+    </div>
+    <kendo-dialog title="{{ 'notification.email' | translate }}" *ngIf="isNotification" (close)="closeDialogTemplate()"
+        [minWidth]="250" [width]="1050" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+        <div style=" text-align: center;" [innerHTML]="notificationContent"></div>
+        <!-- <kendo-dialog-actions style=" text-align: center;" >
+            <button kendoButton (click)="cancel()" primary="true">{{
+                'itrisk.management.common.cancel' | translate }}</button>
+        </kendo-dialog-actions> -->
+    </kendo-dialog>
+
+    <kendo-dialog title="{{ 'Please confirm' | translate }}" *ngIf="isDeleteNotification" (close)="closeDelete()"
+        [minWidth]="250" [width]="450" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+        <p style="margin: 30px; text-align: center;">{{ 'itrisk.management.common.deleteselectedrows' | translate }}</p>
+        <kendo-dialog-actions>
+            <button kendoButton (click)="deleteBatchConfirmationDialogAction('no')">{{ 'itrisk.management.common.no' |
+                translate }}</button>
+            <button kendoButton [disabled]="isDeleteBtn" (click)="deleteBatchConfirmationDialogAction('yes')" primary="true">{{
+                'itrisk.management.common.yes' | translate }}</button>
+        </kendo-dialog-actions>
+    </kendo-dialog>
+</kendo-card>

@@ -1,0 +1,143 @@
+<kendo-card class="create-user-card">
+    <div>
+        <span class="user-details">{{ 'master.common.organization.master' | translate }}</span>
+        <span class="ct-btn">
+            <kendo-dropdownbutton class="export" [data]="exportBtn" (itemClick)="onExportItemClick($event)"
+                [popupSettings]="{align: 'right',popupClass:'export-grid-menu'}" [buttonClass]="'export-grid-menu-btn'">
+                <span>{{ 'itrisk.management.common.exportas' | translate }}</span>
+                <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+                <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                    <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                    <span>{{ updateLang(dataItem.text) }}</span>
+                </ng-template>
+            </kendo-dropdownbutton>
+            <button kendoButton [primary]="true" *ngIf="hasWriteAccess" (click)="createOrganization()" style="margin-left: auto;">
+                {{ 'master.common.organization.create' | translate }}
+            </button>
+        </span>
+    </div>
+
+
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+            <kendo-grid [kendoGridBinding]="gridData" [resizable]="true" [loading]="loading" [pageable]="true"
+                [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="true" (edit)="editHandler($event)"
+                (remove)="removeHandler($event)" [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}"
+                [sortable]="true" [sort]="sort" [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid"
+                [selectable]="true">
+
+                <kendo-grid-column title="{{ 'master.common.srno' | translate }}" width="80" [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="organizationId" title="{{ 'master.common.organization.id' | translate }}" width="150" hidden=true
+                    [includeInChooser]="false">
+                </kendo-grid-column>
+                <kendo-grid-column field="organizationName" title="{{ 'master.common.organization.name' | translate }}" width="180"></kendo-grid-column>
+                <kendo-grid-column field="addressOne" title="{{ 'master.common.organization.address1' | translate }}" width="150"></kendo-grid-column>
+                <kendo-grid-column field="addressTwo" title="{{ 'master.common.organization.address2' | translate }}" width="150"></kendo-grid-column>
+                <kendo-grid-column field="addressThree" title="{{ 'master.common.organization.address3' | translate }}" width="150"></kendo-grid-column>
+                <kendo-grid-column field="orgCity" title="{{ 'master.common.organization.city' | translate }}" width="150"></kendo-grid-column>
+                <kendo-grid-column field="orgZipCode" title="{{ 'master.common.organization.zipcode' | translate }}" width="150"></kendo-grid-column>
+                <kendo-grid-column field="orgState" title="{{ 'master.common.organization.state' | translate }}" width="150"></kendo-grid-column>
+                <kendo-grid-column field="orgCountry" title="{{ 'master.common.organization.country' | translate }}" width="150"></kendo-grid-column>
+               
+                <kendo-grid-column field="activeFlag" title="{{ 'master.common.status' | translate }}" width="120">
+                    <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                        <span *ngIf="dataItem.activeFlag=='N'">Inactive</span>
+                        <span *ngIf="dataItem.activeFlag=='Y'">Active</span>
+                    </ng-template>
+                </kendo-grid-column>
+                
+                <kendo-grid-command-column title="{{ 'master.common.take.action' | translate }}" width="320" [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <button kendoButton [icon]="'preview'" (click)="viewHandler(dataItem)"
+                            [disabled]="dataItem.activeFlag=='N'">{{ 'master.common.take.view' | translate }}</button>
+                        <button *ngIf="hasWriteAccess" kendoGridEditCommand [icon]="'edit'" [disabled]="dataItem.activeFlag=='N'">{{
+                            'master.common.take.edit' | translate }}</button>
+                        <button *ngIf="hasWriteAccess" kendoGridRemoveCommand [icon]="'delete'"
+                            [disabled]="dataItem.activeFlag=='N'">{{
+                                'master.common.take.deactivate' | translate }}</button>
+                    </ng-template>
+                    <!-- <ng-template kendoGridCellTemplate let-dataItem>
+                        <button kendoButton [icon]="'preview'" (click)="viewHandler(dataItem)"
+                            *ngIf="dataItem.activeFlag!='N'">View</button>
+                        <button kendoGridEditCommand [icon]="'edit'" *ngIf="dataItem.activeFlag!='N'">Edit</button>
+                        <button kendoGridRemoveCommand [icon]="'delete'"
+                            *ngIf="dataItem.activeFlag!='N'">Deactivate</button>
+                        <span *ngIf="dataItem.activeFlag=='N'">{{dataItem.remarks}}</span>
+                    </ng-template> -->
+                </kendo-grid-command-column>
+                <kendo-grid-column field="remarks"   title="{{ 'master.common.remarks' | translate }}" width="150"></kendo-grid-column>
+
+                <!--Excel Grid-->
+                <kendo-grid-excel [fetchData]="allData" fileName="Organization list.xlsx">
+                </kendo-grid-excel>
+                <!--PDF Grid-->
+                <kendo-grid-pdf fileName="Organization list.pdf" paperSize="A0" [allPages]="true"
+                    [repeatHeaders]="true">
+                    <kendo-grid-pdf-margin top="2cm" left="1cm" right="1cm" bottom="2cm"></kendo-grid-pdf-margin>
+                    <kendo-grid-column field="organizationId"  title="{{ 'master.common.organization.id' | translate }}"  width="150" hidden=true
+                        [includeInChooser]="false">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="organizationName" title="{{ 'master.common.organization.name' | translate }}" width="150"></kendo-grid-column>
+                    <kendo-grid-column field="addressOne" title="{{ 'master.common.organization.address1' | translate }}" width="150"></kendo-grid-column>
+                    <kendo-grid-column field="addressTwo" title="{{ 'master.common.organization.address2' | translate }}" width="150"></kendo-grid-column>
+                    <kendo-grid-column field="addressThree" title="{{ 'master.common.organization.address3' | translate }}" width="150"></kendo-grid-column>
+                    <kendo-grid-column field="orgCity" title="{{ 'master.common.organization.city' | translate }}" width="150"></kendo-grid-column>
+                    <kendo-grid-column field="orgZipCode" title="{{ 'master.common.organization.zipcode' | translate }}" width="150"></kendo-grid-column>
+                    <kendo-grid-column field="orgState" title="{{ 'master.common.organization.state' | translate }}" width="150"></kendo-grid-column>
+                    <kendo-grid-column field="orgCountry" title="{{ 'master.common.organization.country' | translate }}" width="150"></kendo-grid-column>
+                    <kendo-grid-column field="activeFlag" title="{{ 'master.common.status' | translate }}" width="80">
+                        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                            <span *ngIf="dataItem.activeFlag=='N'">Inactive</span>
+                            <span *ngIf="dataItem.activeFlag=='Y'">Active</span>
+                        </ng-template>
+                    </kendo-grid-column>
+                </kendo-grid-pdf>
+            </kendo-grid>
+        </div>
+    </div>
+
+
+    <!--confirmation dialog for delete-->
+    <kendo-dialog title="{{ 'Please confirm' | translate }}" *ngIf="showDeleteConfirmationDialog" (close)="closeDeleteConfirmationDialog()"
+        [minWidth]="250" [width]="450" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+
+        <div [formGroup]="deleteForm" style="margin-left: 25px;">
+            <div class="main-divider">
+                <div class="divider">
+                    <kendo-label *ngIf="!viewPage" text="{{ 'master.common.remarks' | translate }}"></kendo-label>
+                    <textarea *ngIf="!viewPage" kendoTextArea formControlName="remarks"
+                        class="textareaSizing"></textarea>
+                    <kendo-formerror>
+                        <div
+                            *ngIf="deleteForm.controls.remarks.touched && deleteForm.controls.remarks.errors?.required">
+                            {{ 'master.common.remarks.required' | translate }}
+                        </div>
+                    </kendo-formerror>
+                </div>
+            </div>
+            <!-- <br><br> -->
+            <div class="floating-btn">
+                <button *ngIf="!showBtn" class="ct-btn" kendoButton [primary]="true"
+                    (click)="DeleteOrg()">{{ 'master.common.take.deactivate' | translate }}</button>
+                <button *ngIf="!showBtn" class="ct-btn" kendoButton [primary]="true"
+                    (click)="cancelDelete()">{{ 'master.common.cancel' | translate }}</button>
+            </div>
+        </div>
+        <!-- <p style="margin: 30px; text-align: center;">Are you sure you want to Inactive the Organization
+
+        </p>
+        <kendo-dialog-actions>
+            <button kendoButton (click)="deleteConfirmationDialogAction('no')">No</button>
+            <button kendoButton (click)="deleteConfirmationDialogAction('yes')" primary="true">Yes</button>
+        </kendo-dialog-actions> -->
+    </kendo-dialog>
+</kendo-card>

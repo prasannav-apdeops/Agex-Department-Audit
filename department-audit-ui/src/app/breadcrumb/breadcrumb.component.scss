@@ -1,0 +1,22 @@
+kendo-breadcrumb{
+    background-color:inherit;
+    margin-right: 65px;
+}
+::ng-deep .k-breadcrumb{
+    font-size: 12px;
+}
+
+::ng-deep .k-breadcrumb-root-link{
+    padding-left: 0px !important;
+    padding-right: 0px !important;
+}
+@media screen and (max-width: 420px) {
+       .screenSize{
+        font-size: 11px;
+       }
+  }
+  @media screen and (max-width: 360px) {
+    .screenSize{
+        font-size: 10px;
+    }
+  }

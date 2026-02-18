@@ -1,0 +1,187 @@
+<kendo-card class="full-width-card-admo m-t-10px">
+    <div class="header-container">
+        <div>
+            <span class="page-header-admo">{{ 'admo.risk.assessment.summmary' | translate }}
+            </span>
+        </div>
+        <div class="show-buttons-large">
+            <button *ngIf="isViewActivityObjective && hasWriteAccess" class="border-radius-4px admo-left-10" kendoButton
+                [primary]="true" (click)="openActivityObjective('ACTIVITY')">
+                {{ 'admo.risk.assessment.view.activity' | translate }}
+            </button>
+            <button *ngIf="isViewActivityObjective && hasWriteAccess" class="border-radius-4px admo-left-10" kendoButton
+                [primary]="true" (click)="openActivityObjective('OBJECTIVE')">
+                {{ 'admo.risk.assessment.view.objective' | translate }}
+            </button>
+
+            <button class="border-radius-4px bck-btn" kendoButton [primary]="true" (click)="back()">
+                {{ 'admo.risk.assessment.back' | translate }}
+            </button>
+            <button *ngIf="isApproveReject && hasWriteAccess" class="border-radius-4px admo-left-10" kendoButton
+                [primary]="true" (click)="approveReject('ACCEPT')">
+                {{ 'admo.risk.assessment.approve' | translate }}
+            </button>
+            <button *ngIf="isApproveReject && hasWriteAccess" class="border-radius-4px bck-btn" kendoButton
+                [primary]="true" (click)="approveReject('DECLINE')">
+                {{ 'admo.risk.assessment.reject' | translate }}
+            </button>
+        </div>
+    </div>
+    <hr kendoCardSeparator class="card-seperator" />
+    <div *ngIf="!isApprovalSummary" style="margin-top: 5px;">
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="250">
+            <kendo-grid [kendoGridBinding]="assessmentSummaryDetails" [resizable]="true" [loading]="loading"
+                filterable="menu" [filterable]="false"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid">
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="90"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="aeRiskUniqueId"
+                    title="{{ 'admo.risk.assessment.AE.risk.assessment.ID' | translate }}"
+                    width="200"></kendo-grid-column>
+
+                <kendo-grid-column field="financialYear" title="{{ 'admo.risk.assessment.finalcial.year' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="auditableEntityString"
+                    title="{{ 'admo.master.management.auditable.entity.string' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="auditableEntity"
+                    title="{{ 'admo.master.management.auditable.entity' | translate }}" width="200"></kendo-grid-column>
+                <kendo-grid-column field="auditableEntityUniqueId"
+                    title="{{ 'admo.master.management.auditable.entity.id' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="businessOwner" title="{{ 'admo.risk.assessment.business.owner' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="iaManager" title="{{ 'admo.risk.assessment.ia.manager' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="approver" title="{{ 'admo.risk.assessment.approver' | translate }}"
+                    width="200"></kendo-grid-column>
+            </kendo-grid>
+        </div>
+    </div>
+    <div *ngIf="isApprovalSummary" style="margin-top: 5px;">
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="250">
+            <kendo-grid [kendoGridBinding]="assessmentSummaryDetails" [resizable]="true" [loading]="loading"
+                filterable="menu" [filterable]="false"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid">
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="90"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="aeRiskUniqueId"
+                    title="{{ 'admo.risk.assessment.AE.risk.assessment.ID' | translate }}"
+                    width="200"></kendo-grid-column>
+
+                <kendo-grid-column field="financialYear" title="{{ 'admo.risk.assessment.finalcial.year' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="auditableEntityString"
+                    title="{{ 'admo.master.management.auditable.entity.string' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="auditableEntity"
+                    title="{{ 'admo.master.management.auditable.entity' | translate }}" width="200"></kendo-grid-column>
+                <kendo-grid-column field="auditableEntityUniqueId"
+                    title="{{ 'admo.master.management.auditable.entity.id' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="businessOwner" title="{{ 'admo.risk.assessment.business.owner' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="iaManager" title="{{ 'admo.risk.assessment.ia.manager' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="approver" title="{{ 'admo.risk.assessment.approver' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="totalAverageInherent"
+                    title="{{ 'admo.summary.average.inherent.risk.score' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="totalAverageInherentRating"
+                    title="{{ 'admo.summary.average.inherent.risk.rating' | translate }}" width="200">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <span [ngClass]="getRiskColorClass(dataItem?.totalAverageInherentRating)">
+                            {{ dataItem?.totalAverageInherentRating | translate }}
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="totalAverageResidual"
+                    title="{{ 'admo.summary.average.residual.risk.rating' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="totalAverageResidualRating"
+                    title="{{ 'admo.summary.average.residual.risk.management' | translate }}" width="200">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <span [ngClass]="getResidualRiskColorClass(dataItem?.totalAverageResidualRating)">
+                            {{ dataItem?.totalAverageResidualRating | translate }}
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+            </kendo-grid>
+        </div>
+    </div>
+</kendo-card>
+
+<kendo-dialog title="{{ dialogBoxTitle | translate }}" *ngIf="isShowApproveReject" (close)="acceptDeclineCancel()"
+    [minWidth]="250" [width]="450" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+    <div class="main-divider" [formGroup]="approveRejectForm">
+        <div class="m-b-10">
+            {{activeDeactiveMessage | translate }}
+        </div>
+        <div class="divider">
+            <kendo-label class="field-label" text="{{reasonForRemarks | translate }} *"></kendo-label>
+            <div>
+                <kendo-textarea (blur)="checkTrim()" formControlName="reason" kendoTextArea
+                    class="delete-popup-content">
+                </kendo-textarea>
+                <kendo-formerror>
+                    <div
+                        *ngIf="approveRejectForm.controls.reason.touched && approveRejectForm.controls.reason.errors?.required">
+                        {{ approveRejectError | translate }}
+                    </div>
+                </kendo-formerror>
+            </div>
+        </div>
+    </div>
+    <div class="floating-btn">
+        <button class="m-t-10-right-admo border-radius-4px" kendoButton [primary]="true" [disabled]="isConfirmDisable"
+            (click)="acceptDeclineSubmit()">{{
+            'master.popup.confirm' | translate }}</button>
+        <button class="m-t-10-right-admo cancelButton border-radius-4px" kendoButton [primary]="false"
+            (click)="acceptDeclineCancel()">{{ 'master.common.cancel'
+            | translate }}</button>
+    </div>
+</kendo-dialog>
+
+
+<kendo-dialog title="{{ dialogActivityObjective | translate }}" *ngIf="isShowActivityForm"
+    (close)="declineAcitvityObjective()" [minWidth]="250" [width]="1000" [height]="500"
+    style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+    <grc-admo-activity></grc-admo-activity>
+    <div class="display-flex-end">
+        <button class="cancelButton border-radius-4px" kendoButton [primary]="false"
+            (click)="declineAcitvityObjective()">{{ 'master.common.cancel'
+            | translate }}</button>
+    </div>
+</kendo-dialog>
+
+<kendo-dialog title="{{ dialogActivityObjective | translate }}" *ngIf="isShowObjectiveForm"
+    (close)="declineAcitvityObjective()" [minWidth]="250" [width]="1000" [height]="500"
+    style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+    <grc-admo-objective></grc-admo-objective>
+    <div class="display-flex-end">
+        <button class="cancelButton border-radius-4px" kendoButton [primary]="false"
+            (click)="declineAcitvityObjective()">{{ 'master.common.cancel'
+            | translate }}</button>
+    </div>
+</kendo-dialog>

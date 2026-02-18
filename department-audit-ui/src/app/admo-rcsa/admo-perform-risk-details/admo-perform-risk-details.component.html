@@ -1,0 +1,37 @@
+<grc-admo-summary></grc-admo-summary>
+
+<kendo-card class="full-width-card-admo" style="margin-top: 10px;">
+    <div class="tabs-container">
+        <kendo-tabstrip (tabSelect)="onTabSelect($event)">
+            <kendo-tabstrip-tab title="{{'admo.risk.assessment.perform.risk.details' | translate }}" [selected]="true">
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-admo-risk-details [riskJson]="riskJson" [tabTitle]="tabTitle"></grc-admo-risk-details>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+            <kendo-tabstrip-tab title="{{'admo.risk.assessment.perform.risk.inherent' | translate }}">
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-admo-inherent-risk 
+                            [tabTitle]="tabTitle"></grc-admo-inherent-risk>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+            <kendo-tabstrip-tab  [disabled]="isResidualTab" title="{{'admo.risk.assessment.perform.risk.residual' | translate }}">
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-admo-residual-risk  [tabTitle]="tabTitle"></grc-admo-residual-risk>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+            <kendo-tabstrip-tab  *ngIf="isActionPlanTab" title="{{'admo.risk.assessment.action.plans' | translate }}">
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-admo-create-action-plan-details  [tabTitle]="tabTitle"></grc-admo-create-action-plan-details>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+        </kendo-tabstrip>
+    </div>
+</kendo-card>

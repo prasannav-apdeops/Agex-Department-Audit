@@ -1,0 +1,209 @@
+<kendo-card class="full-width-card-admo m-t-10px">
+    <div class="header-container">
+        <div>
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header-admo">{{ 'admo.risk.assessment.review.risk.assessment' | translate }}
+                </span>
+            </kendo-splitter-pane>
+        </div>
+        <div class="show-buttons-large">
+            <kendo-dropdownbutton class="export-admo" [data]="exportBtn" [disabled]="isExportDisable"
+                (itemClick)="onExportItemClick($event)" [popupSettings]="{align: 'right',popupClass:'export-grid-menu'}"
+                [buttonClass]="'export-grid-menu-btn'">
+                <span>{{ 'itrisk.management.common.exportas' | translate }}</span>
+                <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+                <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                    <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                    <span>{{ updateLang(dataItem.text) }}</span>
+                </ng-template>
+            </kendo-dropdownbutton>
+        </div>
+    </div>
+    <hr kendoCardSeparator class="card-seperator" />
+    <div style="margin-top: 5px;">
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="250">
+            <kendo-grid [kendoGridBinding]="resumeAllDetails" [resizable]="true" [loading]="loading" [pageable]="true"
+                [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="true"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid">
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="90"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="aeRiskUniqueId"
+                    title="{{ 'admo.risk.assessment.AE.risk.assessment.ID' | translate }}"
+                    width="200"></kendo-grid-column>
+
+                <kendo-grid-column field="financialYear" title="{{ 'admo.risk.assessment.finalcial.year' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="auditableEntityString"
+                    title="{{ 'admo.master.management.auditable.entity.string' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="auditableEntity"
+                    title="{{ 'admo.master.management.auditable.entity' | translate }}" width="200"></kendo-grid-column>
+                <kendo-grid-column field="auditableEntityUniqueId"
+                    title="{{ 'admo.master.management.auditable.entity.id' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="businessOwner" title="{{ 'admo.risk.assessment.business.owner' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="iaManager" title="{{ 'admo.risk.assessment.ia.manager' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="approver" title="{{ 'admo.risk.assessment.approver' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="status" title="{{ 'admo.risk.assessment.status' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-command-column title="{{ 'policy.management.common.take.actions' | translate }}" width="250"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <button kendoButton *ngIf="dataItem.softDeactivateFlag!=='Y'" (click)="viewHandler(dataItem)"
+                            [disabled]="dataItem.softDeactivateFlag==='Y'" [icon]="'preview'"
+                            class="border-radius-50 eye-background m-r-l-5px"></button>
+                        <button kendoButton (click)="acceptRejectCheck(dataItem,'ACCEPT')"
+                            *ngIf="dataItem.softDeactivateFlag==='Y' && hasWriteAccess" [icon]="'check'"
+                            class="border-radius-50 pencil-background m-r-l-5px"></button>
+                        <button kendoButton [icon]="'close'" *ngIf="dataItem.softDeactivateFlag==='Y' && hasWriteAccess"
+                            (click)="acceptRejectCheck(dataItem,'REJECT')"
+                            class="border-radius-50 close-background m-r-l-5px"></button>
+                        <button kendoButton [icon]="'parameter-date-time'" class="border-radius-50 eye-background ml-5"
+                            (click)="showWorkFlow(dataItem)"></button>
+                        <span *ngIf="isDeactivateSwitch">
+                            <kendo-switch *ngIf="dataItem.softDeactivateFlag!=='Y' && hasWriteAccess"
+                                (click)="checkDeactivate(dataItem)"
+                                offLabel="{{ 'remainder.notification.switch.off' | translate }}"
+                                onLabel="{{ 'remainder.notification.switch.on' | translate }}"
+                                [checked]="dataItem.isActiveSwitch" class="perform-active-btn">
+                            </kendo-switch>
+                        </span>
+
+                    </ng-template>
+                </kendo-grid-command-column>
+                <kendo-grid-pdf fileName="Review Risk Assessment List.pdf" paperSize="A0" [allPages]="true"
+                    [repeatHeaders]="true">
+                    <ng-template kendoGridPDFTemplate let-pageNum="pageNum" let-totalPages="totalPages">
+                        <div class="page-template-pdf">
+                            <div class="pdf-header-flex">
+                                <div class="pdf-header-flex-one">
+                                    <p>{{ 'pdf.reported.by' | translate }} : {{profileName}}</p>
+                                    <p>{{ 'pdf.created.on' | translate }} : {{dateTime}}</p>
+                                </div>
+                                <div class="pdf-header-flex-two">
+                                    <h1>{{ 'admo.review.risk.assessment.list' | translate }}</h1>
+                                </div>
+                                <div class="pdf-header-flex-three">
+                                    <img [src]="headerImageUrl" alt="" width="380" height="100">
+                                </div>
+                            </div>
+                            <div class="header-border-lulu"></div>
+                            <div class="footer-pdf">
+                                <div class="footer-content">{{ 'pdf.bottom.page' | translate }} {{ pageNum }} {{
+                                    'pdf.bottom.page.of' | translate }} {{ totalPages }} </div>
+                            </div>
+                        </div>
+                    </ng-template>
+
+                    <kendo-grid-pdf-margin top="5.5cm" left="1cm" right="1cm" bottom="2cm"></kendo-grid-pdf-margin>
+                    <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="80"
+                        [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                            {{rowIndex+1}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="aeRiskUniqueId"
+                        title="{{ 'admo.risk.assessment.AE.risk.assessment.ID' | translate }}"
+                        width="200"></kendo-grid-column>
+                    <kendo-grid-column field="financialYear"
+                        title="{{ 'admo.risk.assessment.finalcial.year' | translate }}" width="200"></kendo-grid-column>
+                    <kendo-grid-column field="auditableEntityString"
+                        title="{{ 'admo.master.management.auditable.entity.string' | translate }}"
+                        width="200"></kendo-grid-column>
+                    <kendo-grid-column field="auditableEntity"
+                        title="{{ 'admo.master.management.auditable.entity' | translate }}"
+                        width="200"></kendo-grid-column>
+                    <kendo-grid-column field="auditableEntityUniqueId"
+                        title="{{ 'admo.master.management.auditable.entity.id' | translate }}"
+                        width="200"></kendo-grid-column>
+                    <kendo-grid-column field="businessOwner"
+                        title="{{ 'admo.risk.assessment.business.owner' | translate }}" width="200"></kendo-grid-column>
+                    <kendo-grid-column field="iaManager" title="{{ 'admo.risk.assessment.ia.manager' | translate }}"
+                        width="200"></kendo-grid-column>
+                    <kendo-grid-column field="approver" title="{{ 'admo.risk.assessment.approver' | translate }}"
+                        width="200"></kendo-grid-column>
+                    <kendo-grid-column field="status" title="{{ 'admo.risk.assessment.status' | translate }}"
+                        width="200"></kendo-grid-column>
+                </kendo-grid-pdf>
+            </kendo-grid>
+        </div>
+    </div>
+</kendo-card>
+
+<kendo-dialog title="{{ dialogBoxTitle | translate }}" *ngIf="showDeactivate" (close)="closeDeleteConfirmationDialog()"
+    [minWidth]="250" [width]="450" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+
+    <div class="main-divider" [formGroup]="deactivateForm">
+        <div class="m-b-10">
+            {{'admo.deactivate.form.risk.review' | translate }}
+        </div>
+        <div class="divider">
+            <kendo-label class="field-label" text="{{ 'master.common.remarks' | translate }} *"></kendo-label>
+            <div>
+                <kendo-textarea (blur)="checkTrim()" formControlName="remarks" kendoTextArea
+                    class="delete-popup-content">
+                </kendo-textarea>
+                <kendo-formerror>
+                    <div
+                        *ngIf="deactivateForm.controls.remarks.touched && deactivateForm.controls.remarks.errors?.required">
+                        {{ 'master.common.remarks.required' | translate }}
+                    </div>
+                </kendo-formerror>
+            </div>
+        </div>
+    </div>
+    <div class="floating-btn">
+        <button class="m-t-10-right-admo border-radius-4px" kendoButton [primary]="true" [disabled]="btnDisable"
+            (click)="confirmDeactivate()">{{
+            'master.popup.confirm' | translate }}</button>
+        <button class="m-t-10-right-admo cancelButton border-radius-4px" kendoButton [primary]="false"
+            (click)="cancelDelete()">{{ 'master.common.cancel'
+            | translate }}</button>
+    </div>
+</kendo-dialog>
+<kendo-dialog title="{{ dialogBoxTitleAcceptReject | translate }}" *ngIf="showAcceptReject"
+    (close)="closeAcceptConfirmationDialog()" [minWidth]="250" [width]="450"
+    style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+    <div class="main-divider" [formGroup]="deactivateForm">
+        <div class="m-b-10">
+            {{confirmApproveReject | translate }}
+        </div>
+        <div class="divider">
+            <kendo-label class="field-label" text="{{ 'master.common.remarks' | translate }} *"></kendo-label>
+            <div>
+                <kendo-textarea (blur)="checkTrim()" formControlName="remarks" kendoTextArea
+                    class="delete-popup-content">
+                </kendo-textarea>
+                <kendo-formerror>
+                    <div
+                        *ngIf="deactivateForm.controls.remarks.touched && deactivateForm.controls.remarks.errors?.required">
+                        {{ 'master.common.remarks.required' | translate }}
+                    </div>
+                </kendo-formerror>
+            </div>
+        </div>
+    </div>
+    <div class="floating-btn">
+        <button class="m-t-10-right-admo border-radius-4px" kendoButton [primary]="true" [disabled]="btnDisable"
+            (click)="confirmAcceptReject()">{{
+            'master.popup.confirm' | translate }}</button>
+        <button class="m-t-10-right-admo cancelButton border-radius-4px" kendoButton [primary]="false"
+            (click)="cancelAcceptReject()">{{ 'master.common.cancel'
+            | translate }}</button>
+    </div>
+</kendo-dialog>
+
+<grc-work-flow-log-details *ngIf="isWorkFlowLog" [workFlowDetails]="passingWorkFlowDetails"></grc-work-flow-log-details>

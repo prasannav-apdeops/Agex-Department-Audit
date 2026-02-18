@@ -1,0 +1,110 @@
+<kendo-card class="create-user-card">
+    <div>
+        <div style="float: left;" [ngStyle]="{'margin-bottom': mapPage? '15px' : '0px' }">
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header">{{title}}</span>
+            </kendo-splitter-pane>
+        </div>
+
+    </div>
+
+    <div class="main-divider">
+
+        <div class="divider">
+            <div *ngIf="mapPage">
+                <div class="ews-field-label">KRI ID</div>
+                <div class="ews-field-value">{{kri.kriUniqueId}}</div>
+            </div>
+        </div>
+
+        <div class="divider">
+            <div *ngIf="mapPage">
+                <div class="ews-field-label">KRI Name</div>
+                <div class="ews-field-value" style="width: 270px;">{{kri.kriName}}</div>
+            </div>
+
+        </div>
+
+        <div class="divider">
+            <div *ngIf="mapPage">
+                <div class="ews-field-label">Nature of KRI</div>
+                <div class="ews-field-value">{{kri.natureOfKri}}</div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="main-divider">
+
+
+
+        <div class="divider">
+            <div *ngIf="mapPage">
+                <div class="ews-field-label">KRI Type</div>
+                <div class="ews-field-value">{{kri.riskIndicatorType}}</div>
+            </div>
+        </div>
+
+        <div class="divider">
+            <div *ngIf="mapPage">
+                <div class="ews-field-label">Enterprise KRI</div>
+                <div class="ews-field-value">{{kri.enterpriseKi}}</div>
+            </div>
+        </div>
+
+        <div class="divider">
+            <div *ngIf="mapPage">
+                <div class="ews-field-label">Description</div>
+                <div class="ews-field-value textSpacing">{{kri.kriDesc}}</div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="tabs-container">
+        <kendo-tabstrip>
+            <kendo-tabstrip-tab [title]="'Map Category'" [selected]="true">
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-map-category-lulu [kriId]="kri.kriId"
+                            [kriUniqueId]="kri.kriUniqueId"></grc-map-category-lulu>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+            <kendo-tabstrip-tab [title]="'Threshold Definition'">
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-threshold-definition-lulu [kriId]="kri.kriId"
+                            [kriUniqueId]="kri.kriUniqueId"></grc-threshold-definition-lulu>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+            <!-- <kendo-tabstrip-tab [title]="'Formula'">
+                <ng-template kendoTabContent>
+                    <p>
+                        <ews-formula [kriId]="kri.kriId" [kriUniqueId]="kri.kriUniqueId"></ews-formula>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab> -->
+            <kendo-tabstrip-tab [title]="'Other Details'">
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-other-details-lulu [kriId]="kri.kriId"
+                            [kriUniqueId]="kri.kriUniqueId"></grc-other-details-lulu>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+            <kendo-tabstrip-tab [title]="'Map KRI to Risk & Control Register'">
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-map-kri-to-risk-lulu [kriId]="kri.kriId"
+                            [kriUniqueId]="kri.kriUniqueId"></grc-map-kri-to-risk-lulu>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+        </kendo-tabstrip>
+    </div>
+
+</kendo-card>

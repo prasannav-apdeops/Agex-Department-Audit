@@ -1,0 +1,93 @@
+.config-card{
+    width: 100% !important;
+    padding: 20px 20px;
+}
+
+::ng-deep .k-splitter{
+    border-style: none;
+}
+
+.card-seperator{
+    margin-top: 30px;
+    margin-bottom: 30px;
+}
+
+:host ::ng-deep .k-splitter-flex .k-splitbar {
+    visibility: hidden;
+}
+
+.grid-header{
+    margin-bottom: 20px;
+}
+
+.ct-btn{
+    margin-top: 20px;
+    margin-right: 10px;
+}
+
+.database-label{
+    margin-left: 20px;
+    margin-right: 20px;
+}
+
+.ldap-label{
+    margin-left: 20px;
+    margin-right: 20px;
+}
+
+.config-splitter{
+    margin-top:30px;
+}
+
+.divider{   
+    display: inline-block;
+    margin-right: 130px;
+}
+@media screen and (max-width: 770px) {
+   
+    .main-divider{
+        display: block;
+    }
+    .config-card{
+        width: 100% !important;
+        padding: 20px 20px;
+    }   
+  }
+
+  @media screen and (max-width: 420px) {
+  
+    .main-divider{
+        display: block;
+    }
+    .config-card{
+        width: 90% !important;
+        padding: 20px 20px;
+    }
+    .database-label{
+        margin-left: 10px;
+        margin-right: 10px;
+    }
+    
+    .ldap-label{
+        margin-left: 10px;
+        margin-right: 10px;
+    }
+    .k-grid{
+        width: 290px;
+        overflow-x: hidden;
+    }
+    .save-btn{
+        margin-left: 1px !important;
+        margin-top: 10px;
+    }    
+  }
+  @media screen and (max-width: 360px){
+    .save-btn{
+        margin-left: 1px;
+        margin-top: 10px;
+    }
+  }
+
+.save-btn{
+    margin-left: 50px;;
+}

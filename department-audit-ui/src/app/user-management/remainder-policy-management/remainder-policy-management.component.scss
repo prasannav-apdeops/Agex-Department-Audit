@@ -1,0 +1,22 @@
+.m-l-r-10px{
+    margin: 0px 10px;
+  }
+
+  .page-header{
+    font-size: 14px;
+    color: black;
+    font-weight: bold;
+  }
+.m-l-50{
+    margin-left: 50px;
+}
+  .k-textbox{
+    width: 5.4em !important;
+  }
+
+ ::ng-deep .k-numerictextbox .k-numeric-wrap .k-select{
+    display: none !important;
+  }
+  .k-numerictextbox{
+    width: 100px !important;
+  }

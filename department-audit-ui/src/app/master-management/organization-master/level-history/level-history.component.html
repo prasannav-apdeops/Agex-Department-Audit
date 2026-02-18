@@ -1,0 +1,33 @@
+<div>
+    <ng-template #template let-anchor>
+        <span>{{ anchor.nativeElement.innerText }}</span>
+    </ng-template>
+    <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td" (mouseover)="showTooltip($event)"
+        tooltipWidth="250">
+        <kendo-grid [kendoGridBinding]="levelGridData" [resizable]="true" [loading]="loading" [pageable]="true"
+            [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="true"
+            [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+            [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+            (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid">
+            <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="80"
+                [includeInChooser]="false">
+                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                    {{rowIndex+1}}
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="operation" title="{{ 'admo.master.management.Operation' | translate }}" width="150">
+            </kendo-grid-column>
+            <kendo-grid-column field="createdBy" title="{{ 'admo.master.management.updatedBy' | translate }}"
+                width="180">
+            </kendo-grid-column>
+            <kendo-grid-column field="createdDate" title="{{ 'admo.master.management.updatedDate' | translate }}"
+                width="150">
+                <ng-template kendoGridCellTemplate let-dataItem>
+                    {{dataItem.modifiedDate | date: 'dd/MM/yyyy HH:mm:ss'}}
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="reason" title="{{ 'admo.master.management.Reason' | translate }}" width="150">
+            </kendo-grid-column>
+        </kendo-grid>
+    </div>
+</div>

@@ -1,0 +1,14 @@
+# Maven
+target/
+
+# Maven generated files
+**/pom.properties
+**/pom.xml.tag
+**/dependency-reduced-pom.xml
+
+# IDE
+.classpath
+.project
+.settings/
+.vscode/
+.idea/

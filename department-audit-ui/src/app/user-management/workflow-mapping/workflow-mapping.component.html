@@ -1,0 +1,159 @@
+<kendo-card class="create-user-card">
+    <div>
+        <div style="float: left;margin-bottom: 15px;">
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header">{{title}}</span>
+            </kendo-splitter-pane>
+        </div>
+    </div>
+
+    <hr kendoCardSeparator class="card-seperator" />
+
+
+    <div class="grid-container" *ngIf="showOrgDepartmentGrid">
+        <div class="title controls">Organization Mapped Departments for - {{organization.organizationName}}</div><br>
+        <kendo-grid [kendoGridBinding]="OrgDepartmentGridData" [resizable]="true" [loading]="loading"
+            [reorderable]="true" [ngStyle]="{'max-width':maxGridWidth}" (edit)="mapHandlerOrg($event)">
+            <kendo-grid-column title="Sr No" width="80" [includeInChooser]="false">
+                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                    {{rowIndex+1}}
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="orgDepartmentId" title="org DepartmentId Id" width="75" hidden=true
+                [includeInChooser]="false">
+            </kendo-grid-column>
+            <kendo-grid-column field="departmentId" title="Department Id" width="150">
+            </kendo-grid-column>
+            <kendo-grid-column field="departmentName" title="Department Name" width="250">
+            </kendo-grid-column>
+            <kendo-grid-command-column title="Take Actions" width="140" [includeInChooser]="false">
+                <ng-template kendoGridCellTemplate let-dataItem>
+                    <button kendoGridEditCommand [icon]="'edit'" *ngIf="hasWriteAccess">Assign Users</button>
+                </ng-template>
+            </kendo-grid-command-column>
+        </kendo-grid>
+    </div>
+
+    <!--*****************************Organization mapped department user assign start************************-->
+
+    <div>
+        <kendo-dialog title="Map Users" (close)="closeOrgUserDialog()" *ngIf="showOrgUserDialog" [minWidth]="850"
+            [width]="950" style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+            <div [formGroup]="OrgUserForm" style="margin-left: 25px;" *ngIf="showOgDataFeed">
+                <div class="main-divider">
+                    <div class="divider">
+                        <kendo-label *ngIf="!viewPage" text="Checker Name *" class="field-label"></kendo-label>
+                        <kendo-combobox *ngIf="!viewPage" [data]="allUsers" [textField]="'userName'"
+                            [valueField]="'userId'" formControlName="checkerName" [valuePrimitive]="true">
+                        </kendo-combobox>
+                        <kendo-formerror>
+                            <div
+                                *ngIf="OrgUserForm.controls.checkerName.touched && OrgUserForm.controls.checkerName.errors?.required">
+                                Checker Name is required
+                            </div>
+                        </kendo-formerror>
+                    </div>
+
+                    <div class="divider">
+                        <kendo-label *ngIf="!viewPage" text="Approver Name*" class="field-label"></kendo-label>
+                        <kendo-combobox *ngIf="!viewPage" [data]="allUsers" [textField]="'userName'"
+                            [valueField]="'userId'" formControlName="approverName" [valuePrimitive]="true">
+                        </kendo-combobox>
+                        <kendo-formerror>
+                            <div
+                                *ngIf="OrgUserForm.controls.approverName.touched && OrgUserForm.controls.approverName.errors?.required">
+                                Approver Name is required
+                            </div>
+                        </kendo-formerror>
+                    </div>
+
+                    <div class="divider">
+                        <kendo-label *ngIf="!viewPage" text="Reviewer Name *" class="field-label"></kendo-label>
+                        <kendo-combobox *ngIf="!viewPage" [data]="allUsers" [textField]="'userName'"
+                            [valueField]="'userId'" formControlName="reviewerName" [valuePrimitive]="true">
+                        </kendo-combobox>
+                        <kendo-formerror>
+                            <div
+                                *ngIf="OrgUserForm.controls.reviewerName.touched && OrgUserForm.controls.reviewerName.errors?.required">
+                                Reviewer Name is required
+                            </div>
+                        </kendo-formerror>
+                    </div>
+                </div>
+                <div class="floating-btn">
+                    <button *ngIf="!showBtn && hasWriteAccess" class="cancel-btn" kendoButton [primary]="true"
+                        (click)="createOrgUserMapping()">Save</button>
+                    <button *ngIf="showBtn && hasWriteAccess" class="cancel-btn" kendoButton [primary]="true"
+                        (click)="updateOrgUserMapping()">Update</button>
+                </div>
+            </div>
+
+            <div *ngIf="showOrgDataGrid">
+                <div class="title controls">Mapped Users</div>
+                <kendo-grid [kendoGridBinding]="OrgmappedUsersGridData" [resizable]="true" [loading]="loading"
+                    [reorderable]="true" [ngStyle]="{'max-width':maxGridWidth}" (remove)="removeOrgUser($event)"
+                    (edit)="editHandler($event)">
+                    <kendo-grid-column title="Sr No" width="80" [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                            {{rowIndex+1}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="orgDeptWorkflowId" title="orgDeptWorkflowId" width="75" hidden=true
+                        [includeInChooser]="false">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="checkerName" title="Checker Name" width="150"></kendo-grid-column>
+                    <kendo-grid-column field="approverName" title="Approver Name" width="150"></kendo-grid-column>
+                    <kendo-grid-column field="reviewerName" title="Reviewer Name" width="150"></kendo-grid-column>
+                    <kendo-grid-column field="departmentName" title="Department Name" width="150"></kendo-grid-column>
+                    <kendo-grid-column field="organizationName" title="Organization Name" width="150">
+                    </kendo-grid-column>
+
+                    <kendo-grid-command-column title="Take Actions" width="140" [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-dataItem>
+                            <button kendoGridEditCommand [icon]="'edit'" *ngIf="hasWriteAccess">Edit</button>
+                            <button kendoGridRemoveCommand [icon]="'delete'" *ngIf="hasWriteAccess">Delete</button>
+                        </ng-template>
+                    </kendo-grid-command-column>
+                </kendo-grid>
+            </div>
+
+
+        </kendo-dialog>
+    </div>
+
+    <!--*****************************Organization mapped department user assign end************************-->
+
+    <br>
+    <br>
+
+    <!--Controls grid container div-->
+    <div class="grid-container" *ngIf="showSubsidiaryGrid">
+        <div class="title controls">Subsidiary</div>
+        <kendo-grid [kendoGridBinding]="SubsidiarygridData" [resizable]="true" [loading]="loading" [reorderable]="true"
+            [ngStyle]="{'max-width':maxGridWidth}">
+            <!-- (detailExpand)="onExpandHandler($event)" -->
+            <kendo-grid-column title="Sr No" width="80" [includeInChooser]="false">
+                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                    {{rowIndex+1}}
+                </ng-template>
+            </kendo-grid-column>
+            <kendo-grid-column field="subsidiaryId" title="Subsidiary Id" width="75" hidden=true
+                [includeInChooser]="false">
+            </kendo-grid-column>
+            <kendo-grid-column field="organizationId" title="organizationId" width="75" hidden=true
+                [includeInChooser]="false">
+            </kendo-grid-column>
+            <kendo-grid-column field="organizationName" title="organizationName" width="75" hidden=true
+                [includeInChooser]="false">
+            </kendo-grid-column>
+
+            <kendo-grid-column field="subsidiaryName" title="Subsidiary Name" width="250">
+            </kendo-grid-column>
+
+            <ng-template kendoGridDetailTemplate let-dataItem>
+                <grc-subsidiry-department [risk]="dataItem"></grc-subsidiry-department>
+            </ng-template>
+
+        </kendo-grid>
+    </div>
+</kendo-card>

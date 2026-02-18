@@ -1,0 +1,245 @@
+<div>
+    <span class="user-details">{{ 'admo.risk.observation.draft.header' | translate}}</span>
+    <span class="ct-btn">
+        <kendo-dropdownbutton class="export-dropdown" [data]="exportBtn" (itemClick)="onExportItemClick($event)"
+            [popupSettings]="{align: 'right',popupClass:'export-grid-menu '}" [disabled]="exportDisable"
+            [buttonClass]="'export-grid-menu-btn border-radius-4px'">
+            <span>{{ 'itrisk.management.common.exportas' | translate }}</span>
+            <span class="k-icon k-i-arrow-60-down down-arrow-dropdown"></span>
+            <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                <span>{{ updateLang(dataItem.text) }}</span>
+            </ng-template>
+        </kendo-dropdownbutton>
+        <button kendoButton [primary]="true" class="ft-right" (click)="saveGridData('submit')"
+            *ngIf="roleMaker && showViewPdf"
+            [disabled]="!(current_tab_status == 'IN_PROGRESS' || current_tab_status == 'DECLINED' || current_tab_status == 'PENDING_FOR_REVIEW')">
+            Submit For IA Manager Review</button>
+        <button kendoButton [primary]="true" [icon]="'save'" class="ft-right" style="margin-right: 8px;"
+            (click)="genReport()" *ngIf="roleMaker && (showGenPdf || current_tab_status == 'DECLINED')">
+            Generate Report
+        </button>
+        <button kendoButton [primary]="true" [icon]="'eye'" class="ft-right" style="margin-right: 8px;"
+            (click)="viewReport()" *ngIf="showViewPdf && (!['DECLINED'].includes(current_tab_status))">
+            View Report
+        </button>
+        <button kendoButton [primary]="true" [icon]="'close'" class="ft-right" style="margin-right: 8px;"
+            (click)="acceptDraft('Decline')" *ngIf="roleChecker"
+            [disabled]="(current_tab_status == 'DECLINED' || current_tab_status == 'COMPLETED' || current_tab_status == 'APPROVED' || current_tab_status == 'PENDING_FOR_REVIEW')">
+            Decline
+        </button>
+        <button kendoButton [primary]="true" [icon]="'check'" class="ft-right" style="margin-right: 8px;"
+            (click)="acceptDraft('Accept')" *ngIf="roleChecker"
+            [disabled]="( current_tab_status == 'DECLINED' || current_tab_status == 'COMPLETED' || current_tab_status == 'APPROVED' || current_tab_status == 'PENDING_FOR_REVIEW')">
+            Accept
+        </button>
+    </span>
+</div>
+<div class="comp-name">
+    <div class="mb-4">
+        <label style="font-size: 10px;">Company Name</label>
+        <!-- <kendo-dropdownlist [data]="companyList" textField="name" valueField="id" [(ngModel)]="selectedCompany"
+            style="width: 300px" [disabled]="(current_tab_status == 'COMPLETED' || current_tab_status == 'APPROVED')">
+        </kendo-dropdownlist> -->
+        <ng-container>
+            <div class="readonly-title">
+                {{ selectedCompany }}
+            </div>
+        </ng-container>
+    </div>
+</div>
+<kendo-grid class="kendo-grid-table" [kendoGridBinding]="displayData" #myGrid kendoGridSelectBy="id" [resizable]="true"
+    [pageable]="true" [pageSize]="10" [ngStyle]="{'max-width':maxGridWidth}" [selectable]="{ mode: 'multiple', drag: false, 
+    multipleRanges: false,checkboxOnly: true }" [(selectedKeys)]="mySelection" [loading]="loading">
+    <ng-template kendoGridToolbarTemplate>
+
+        <div class="legend">
+            <div class="legend-item">
+                <span class="dot approved"></span> Approved
+            </div>
+
+            <div class="legend-item">
+                <span class="dot completed"></span> Completed
+            </div>
+            <div class="legend-item">
+                <span class="dot rejected"></span> Rejected / Declined
+            </div>
+            <div class="legend-item">
+                <span class="dot submitted"></span> Submitted
+            </div>
+            <div class="fg-2">
+            </div>
+        </div>
+
+    </ng-template>
+
+    <!-- S.NO -->
+    <kendo-grid-column title="S.NO." width="70">
+        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem>
+            <ng-container
+                *ngIf="current_tab_status === 'IN_PROGRESS' || current_tab_status === 'DECLINED' || current_tab_status == 'PENDING_FOR_REVIEW'; else defaultSerial">
+                <ng-container *ngIf="!dataItem.isNew">{{ rowIndex }}</ng-container>
+            </ng-container>
+            <ng-template #defaultSerial>
+                {{ rowIndex + 1 }}
+            </ng-template>
+        </ng-template>
+    </kendo-grid-column>
+    <!-- <kendo-grid-column title="S.NO." width="70"
+        *ngIf="(current_tab_status == 'IN_PROGRESS' || current_tab_status == 'DECLINED')">
+        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem>
+            <ng-container *ngIf="!dataItem.isNew">{{ rowIndex }}</ng-container>
+        </ng-template>
+    </kendo-grid-column>
+
+    <kendo-grid-column title="S.NO." width="70"
+        *ngIf="(current_tab_status != 'IN_PROGRESS' && current_tab_status != 'DECLINED')">
+        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem>
+            <ng-container>{{ rowIndex + 1}}</ng-container>
+        </ng-template>
+    </kendo-grid-column> -->
+
+    <!-- Name -->
+    <kendo-grid-column title="Name">
+        <!-- <ng-template kendoGridCellTemplate let-dataItem> -->
+        <!-- Add row -->
+        <!-- <ng-container *ngIf="dataItem.isNew">
+                <input kendoTextBox placeholder="Enter name" [(ngModel)]="newRow.name" />
+            </ng-container> -->
+
+        <!-- Edit mode -->
+        <!-- <ng-container *ngIf="!dataItem.isNew && dataItem.isEdit">
+                <input kendoTextBox [(ngModel)]="dataItem.name" />
+            </ng-container> -->
+
+        <!-- Read mode -->
+        <!-- <ng-container *ngIf="!dataItem.isNew && !dataItem.isEdit">
+                {{ dataItem.name }}
+            </ng-container> -->
+        <!-- </ng-template> -->
+        <ng-template kendoGridCellTemplate let-dataItem>
+            <!-- Add row -->
+            <ng-container *ngIf="dataItem.isNew">
+                <kendo-dropdownlist [readonly]="isEditable" [data]="userNameList" [textField]="'userName'"
+                    [valueField]="'userId'" [(ngModel)]="newRow.name" [valuePrimitive]="true">
+                </kendo-dropdownlist>
+            </ng-container>
+
+            <!-- Edit mode -->
+            <ng-container *ngIf="!dataItem.isNew && dataItem.isEdit">
+                <kendo-dropdownlist [readonly]="isEditable" [data]="userNameList" [textField]="'userName'"
+                    [valueField]="'userId'" [(ngModel)]="dataItem.name" [valuePrimitive]="true">
+                </kendo-dropdownlist>
+            </ng-container>
+
+            <!-- Read mode -->
+            <ng-container *ngIf="!dataItem.isNew && !dataItem.isEdit">
+                {{ getUserName(dataItem.name) }}
+            </ng-container>
+        </ng-template>
+    </kendo-grid-column>
+
+    <!-- Designation -->
+    <kendo-grid-column title="Designation">
+        <ng-template kendoGridCellTemplate let-dataItem>
+            <ng-container *ngIf="dataItem.isNew">
+                <input kendoTextBox placeholder="Enter designation" [(ngModel)]="newRow.designation" />
+            </ng-container>
+
+            <ng-container *ngIf="!dataItem.isNew && dataItem.isEdit">
+                <input kendoTextBox [(ngModel)]="dataItem.designation" />
+            </ng-container>
+
+            <ng-container *ngIf="!dataItem.isNew && !dataItem.isEdit">
+                {{ dataItem.designation }}
+            </ng-container>
+        </ng-template>
+    </kendo-grid-column>
+
+    <!-- Department -->
+    <kendo-grid-column title="Auditable Entity">
+        <ng-template kendoGridCellTemplate let-dataItem>
+            <!-- Add row -->
+            <ng-container *ngIf="dataItem.isNew">
+                <!-- <kendo-dropdownlist [data]="departments" [(ngModel)]="newRow.department"
+                    [defaultItem]="'Select Department'"></kendo-dropdownlist> -->
+                <kendo-dropdownlist [readonly]="isEditable" [data]="auditableEntityDetails"
+                    [textField]="'auditableEntity'" [valueField]="'auditableEntity'"
+                    [(ngModel)]="newRow.auditableEntity" [valuePrimitive]="true">
+                </kendo-dropdownlist>
+            </ng-container>
+
+            <!-- Edit mode -->
+            <ng-container *ngIf="!dataItem.isNew && dataItem.isEdit">
+                <kendo-dropdownlist [readonly]="isEditable" [data]="auditableEntityDetails"
+                    [textField]="'auditableEntity'" [valueField]="'auditableEntity'"
+                    [(ngModel)]="dataItem.auditableEntity" [valuePrimitive]="true">
+                </kendo-dropdownlist>
+            </ng-container>
+
+            <!-- Read mode -->
+            <ng-container *ngIf="!dataItem.isNew && !dataItem.isEdit">
+                {{ dataItem.auditableEntity }}
+            </ng-container>
+        </ng-template>
+    </kendo-grid-column>
+
+    <!-- Take Actions -->
+    <kendo-grid-column title="Take Actions" width="140"
+        *ngIf="current_tab_status == 'IN_PROGRESS' || current_tab_status == 'DECLINED' || current_tab_status == 'PENDING_FOR_REVIEW'">
+        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+            <!-- Add button for newRow -->
+            <ng-container *ngIf="dataItem.isNew">
+                <button kendoButton icon="plus" class="border-radius-50 eye-bg-map clr-w m-r-l-5px" (click)="addRow()"
+                    [disabled]="!roleMaker"></button>
+            </ng-container>
+
+            <!-- Edit mode buttons -->
+            <ng-container *ngIf="!dataItem.isNew && dataItem.isEdit">
+                <button kendoButton class="border-radius-50 pencil-background clr-w m-r-l-5px" icon="save"
+                    (click)="saveGridData('save')" [disabled]="!roleMaker" style="margin-right: 5px"></button>
+                <button kendoButton icon="cancel" class="border-radius-50" (click)="cancelEdit(dataItem)"></button>
+            </ng-container>
+
+            <!-- Normal mode buttons -->
+            <ng-container *ngIf="!dataItem.isNew && !dataItem.isEdit">
+                <button kendoButton icon="edit" class="border-radius-50 pencil-background clr-w m-r-l-5px"
+                    (click)="editRow(dataItem)" [disabled]="!roleMaker" style="margin-right: 5px"></button>
+                <button kendoButton icon="close" class="border-radius-50" (click)="deleteRow(dataItem, rowIndex - 1)"
+                    [disabled]="!roleMaker">
+                    <!-- minus 1 to skip newRow -->
+                </button>
+            </ng-container>
+        </ng-template>
+    </kendo-grid-column>
+
+</kendo-grid>
+<div class="top">
+    <div class="divider">
+        <kendo-label style="font-size: 10px;" text="{{ 'admo.risk.observation.draft.auditMessage' | translate }} ">
+        </kendo-label>
+        <ng-container
+            *ngIf="(current_tab_status == 'IN_PROGRESS' || current_tab_status == 'DECLINED' || current_tab_status == 'PENDING_FOR_REVIEW'); else readOnlyPoints">
+            <textarea kendoTextArea class="text-width" [(ngModel)]="auditMessage" style="height: 100px;"></textarea>
+        </ng-container>
+        <ng-template #readOnlyPoints>
+            <div class="readonly-text">
+                {{ auditMessage }}
+            </div>
+        </ng-template>
+    </div>
+    <div class="divider-2">
+        <kendo-label style="font-size: 10px;" text="{{ 'admo.risk.observation.draft.executiveSummary' | translate }} ">
+        </kendo-label>
+        <ng-container
+            *ngIf="(current_tab_status == 'IN_PROGRESS' || current_tab_status == 'DECLINED' || current_tab_status == 'PENDING_FOR_REVIEW'); else readOnlySummary">
+            <textarea kendoTextArea class="text-width" [(ngModel)]="executiveSummary" style="height: 100px;"></textarea>
+        </ng-container>
+        <ng-template #readOnlySummary>
+            <div class="readonly-text">
+                {{ executiveSummary }}
+            </div>
+        </ng-template>
+    </div>
+</div>
+<div kendoDialogContainer></div>

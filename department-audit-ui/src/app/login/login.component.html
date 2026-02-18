@@ -1,0 +1,184 @@
+<div class="main-header">
+    <img src="assets/images/svg-title.png" class="ews-logo" alt="ews_logo" width="339px" height="48px"/>
+</div>
+
+<kendo-card class="login-card" width="400px" *ngIf="!showForgotPassword && !showConfirmationCode">
+    <kendo-card-body>
+        <div class="login-form">
+            <form class="k-form" [formGroup]="loginForm">
+                <fieldset class="k-form-fieldset">
+                    <div class="welcome-back-to">Welcome Back to</div>
+                    <div class="title">Governance Risk & Compliance</div>
+                    <div class="form-field">
+                        <div class="form-label">User Name</div>
+                        <input formControlName="userName" kendoTextBox class="input-box"/>
+
+                        <div *ngIf="f.userName.touched && f.userName.errors" class="form-error">
+                            <div *ngIf="f.userName.errors.required">User Name is required</div>
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <div class="form-label">Password</div>
+                        <input type="password" formControlName="password" kendoTextBox class="input-box"/>
+                        <div *ngIf="f.password.touched && f.password.errors" class="form-error">
+                            <div *ngIf="f.password.errors.required">Password is required</div>
+                        </div>
+                    </div>
+                    <div *ngIf="loginForm.valid && !isLoginSuccess" class="form-error login-error">invalid username/password.</div>
+                    
+                    <div class="form-buttons">
+                        <button class="k-button k-primary btn login-button" (click)="login()">Login</button>
+                    </div>
+                     <div class="forgot-password-container">
+                        <button class="k-button k-bare" (click)="onForgotPasswordClick()">Forgot password</button>
+                    </div>
+                </fieldset>
+            </form>
+        </div>
+    </kendo-card-body>
+</kendo-card>
+
+<kendo-card class="login-card" width=450px *ngIf="showForgotPassword">
+    <kendo-card-body>
+        <div class="login-form" *ngIf="!passwordSentToEmail">
+            <form class="k-form" [formGroup]="passwordResetForm">
+                <fieldset class="k-form-fieldset">
+                    <div class="title">Forgot Password</div>
+                    <div>We will send password reset link to the registered email</div>
+                    <div class="form-field">
+                        <div class="form-label">User ID</div>
+                        <input formControlName="userId" kendoTextBox class="userid-input-box"  (input)="onInputChange($event)"/>
+                        <div *ngIf="pwdForm.userId.touched && pwdForm.userId.errors" class="form-error">
+                            <div *ngIf="pwdForm.userId.errors.required">User ID is required</div>
+                        </div>
+                    </div>
+                    
+                    <div *ngIf="pwdForm.valid && !isLoginSuccess" class="form-error login-error">invalid User ID.</div>
+                    <div class="form-buttons">
+                        <button class="k-button k-primary send-mail-btn login-button" [disabled]="isButtonDisabled" (click)="sendEmailToUser()">Send</button>
+                    </div>
+                </fieldset>
+            </form>
+        </div>
+        <div *ngIf="passwordSentToEmail">
+            <div class="sent-password">
+                <span class="k-icon k-i-check-circle green sent-icon"></span>
+                <span class="sent-text green">Sent</span>
+            </div>
+            <div>Password reset link has been sent to registered email</div>
+            <div class="form-buttons">
+                <button class="k-button k-primary btn login-button" (click)="goToLoginPage()">Back to Login</button>
+            </div>
+        </div>
+    </kendo-card-body>
+</kendo-card>
+
+
+<kendo-card class="login-card" width=450px *ngIf="showConfirmationCode">
+    <kendo-card-body class="confirmation">
+        <div class="login-form" >
+            <form class="k-form" [formGroup]="multifactorForm">
+                <fieldset class="k-form-fieldset">
+                    <div class="title">Authentication</div>
+                    <div>A confirmation code sent to your email</div>
+                    <div class="form-field">  
+                        <div class="form-label">Enter your confirmation code</div>
+                        <input formControlName="otpValue"[type]="password"  kendoTextBox class="userid-input-box"/>
+                        <span class="bottom-span" (click)="showStatus()">Show</span>
+                        <div *ngIf="ccForm.otpValue.touched && ccForm.otpValue.errors" class="form-error">
+                            <div *ngIf="ccForm.otpValue.errors.required">Confirmation code is required</div>
+                        </div>
+                    </div>
+                    <div *ngIf="(countDown$ | async) > 0">Resend OTP in {{ countDown$ | async }} Seconds</div>
+                    <div *ngIf="(countDown$ | async) === 0"><a style="cursor: pointer;" (click)="sendOTP()">Resend the Code</a></div>
+                    <div class="form-buttons">
+                        <button class="k-button k-primary send-mail-btn login-button" (click)="checkOTP()">Send</button>
+                    </div>
+                </fieldset>
+            </form>
+        </div>
+        
+    </kendo-card-body>
+</kendo-card>  
+
+
+<!-- <div class="page-background" style="background-image: url(assets/images/img2.jpg)"> -->
+<!-- //without OTP -->
+
+<!-- <div class="main-header">
+    <img src="assets/images/svg-title.png" class="ews-logo" alt="ews_logo" width="339px" height="48px"/>
+</div> 
+ <div class="page-background">
+    <kendo-card class="login-card" width="400px" *ngIf="!showForgotPassword">
+    <kendo-card-body>
+        <div class="login-form">
+            <form class="k-form" [formGroup]="loginForm">
+                <fieldset class="k-form-fieldset">
+                    <div class="welcome-back-to">Welcome Back to</div>
+                    <div class="title">Governance Risk & Compliance</div>
+                    <div class="form-field">
+                        <div class="form-label">User Name</div>
+                        <input formControlName="userName" kendoTextBox class="input-box"/>
+
+
+                        <div *ngIf="f.userName.touched && f.userName.errors" class="form-error">
+                            <div *ngIf="f.userName.errors.required">User Name is required</div>
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <div class="form-label">Password</div>
+                        <input type="password" formControlName="password" kendoTextBox class="input-box"/>
+                        <div *ngIf="f.password.touched && f.password.errors" class="form-error">
+                            <div *ngIf="f.password.errors.required">Password is required</div>
+                        </div>
+                    </div>
+                    <div *ngIf="loginForm.valid && !isLoginSuccess" class="form-error login-error">invalid username/password.</div>
+                    
+                    <div class="form-buttons">
+                        <button class="k-button k-primary btn login-button" (click)="login()">Login</button>
+                    </div>
+                    <div class="forgot-password-container">
+                        <button class="k-button k-bare" (click)="onForgotPasswordClick()">Forgot password?</button>
+                    </div>
+                </fieldset>
+            </form>
+        </div>
+    </kendo-card-body>
+</kendo-card>
+
+
+<kendo-card class="login-card" width=450px *ngIf="showForgotPassword">
+    <kendo-card-body>
+        <div class="login-form" *ngIf="!passwordSentToEmail">
+            <form class="k-form" [formGroup]="passwordResetForm">
+                <fieldset class="k-form-fieldset">
+                    <div class="title">Forgot Password</div>
+                    <div>We will send password reset link to the registered email</div>
+                    <div class="form-field">
+                        <div class="form-label">User ID</div>
+                        <input formControlName="userId" kendoTextBox class="userid-input-box"/>
+                        <div *ngIf="pwdForm.userId.touched && pwdForm.userId.errors" class="form-error">
+                            <div *ngIf="pwdForm.userId.errors.required">User ID is required</div>
+                        </div>
+                    </div>
+                    
+                    <div *ngIf="pwdForm.valid && !isLoginSuccess" class="form-error login-error">invalid User ID.</div>
+                    <div class="form-buttons">
+                        <button class="k-button k-primary send-mail-btn login-button" (click)="sendEmailToUser()">Send</button>
+                    </div>
+                </fieldset>
+            </form>
+        </div>
+        <div *ngIf="passwordSentToEmail">
+            <div class="sent-password">
+                <span class="k-icon k-i-check-circle green sent-icon"></span>
+                <span class="sent-text green">Sent</span>
+            </div>
+            <div>Password reset link has been sent to registered email</div>
+            <div class="form-buttons">
+                <button class="k-button k-primary btn login-button" (click)="goToLoginPage()">Back to Login</button>
+            </div>
+        </div>
+    </kendo-card-body>
+</kendo-card>
+</div> -->

@@ -1,0 +1,124 @@
+<kendo-card class="full-width-card" style="margin-top: 10px;">
+    <div>
+        <div>
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header" style="float: left;">{{title}} -
+                    <span class="audit-id-header">{{masterAuditPlanId}}</span>
+                </span>
+                <span style="float: right;">
+                    <button kendoButton *ngIf="showSubmit && (isAuditMakerR || isAuditMakerR)"
+                        [disabled]="auditplanData.status == 'APPROVED'" [primary]="true" style="margin-left: auto;"
+                        [icon]="'check-outline'" (click)="submitAuditPlan()">
+                        <!-- <i class="fas fa-sign" style="margin-right: 5px;"></i> -->
+                        {{'admo.master.audit.submit' | translate }}
+                    </button>
+                    <button kendoButton *ngIf="showSubmit && (isAuditCheckerR || isAuditCheckerW)" [primary]="true"
+                        style="margin-left: auto;margin-right: 10px;" [icon]="'check-outline'" (click)="rejectAP()">
+                        {{'itrisk.management.common.reject' | translate }}
+                    </button>
+                    <button kendoButton *ngIf="showSubmit && (isAuditCheckerR || isAuditCheckerW)" [primary]="true"
+                        style="margin-left: auto;" [icon]="'check-outline'" (click)="approveAP()">
+                        {{'itrisk.management.common.approve' | translate }}
+                    </button>
+                    <button kendoButton [primary]="true" [icon]="'arrow-left'" style="margin-left: 10px;"
+                        (click)="redirectToAP()">{{
+                        'Back' |
+                        translate }}</button>
+                </span>
+            </kendo-splitter-pane>
+        </div>
+
+    </div>
+    <br>
+
+    <div class="tabs-container">
+        <kendo-tabstrip (tabSelect)="onTabSelect($event)">
+            <kendo-tabstrip-tab title="{{ 'admo.master.management.audit.risksummary' | translate }}"
+                [selected]="this.tabOne">
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-ap-risk-summary [apId]="masterAuditPlanId" [apSrNo]="mappedSrNo"
+                            [apFy]="mappedFy"></grc-ap-risk-summary>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+            <kendo-tabstrip-tab title="{{ 'admo.master.management.audit.riskscorecard' | translate }}">
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-ap-risk-score-card [apId]="masterAuditPlanId" [apSrNo]="mappedSrNo"
+                            [apFy]="mappedFy"></grc-ap-risk-score-card>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+            <kendo-tabstrip-tab title="{{ 'admo.master.management.audit.riskauditplan' | translate }}">
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-master-ap-fy-map [apId]="masterAuditPlanId" [apSrNo]="mappedSrNo"
+                            [apFy]="mappedFy"></grc-master-ap-fy-map>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+            <kendo-tabstrip-tab title="{{ 'admo.master.management.audit.mandaysanalysis' | translate }}">
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-man-days-analysis [apId]="masterAuditPlanId" [apSrNo]="mappedSrNo"
+                            [apFy]="mappedFy"></grc-man-days-analysis>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+            <kendo-tabstrip-tab title="{{ 'admo.master.management.audit.apwithmandays' | translate }}">
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-annual-ap-with-mandays [apId]="masterAuditPlanId" [apSrNo]="mappedSrNo"
+                            [apFy]="mappedFy"></grc-annual-ap-with-mandays>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+            <kendo-tabstrip-tab title="{{ 'admo.master.management.audit.detailedauditscope' | translate }}"
+                [selected]="!this.tabOne">
+                <ng-template kendoTabContent>
+                    <p>
+                        <!-- ygwdhvj -->
+                        <grc-detailed-audit-scope [apId]="masterAuditPlanId" [apSrNo]="mappedSrNo"
+                            [apFy]="mappedFy"></grc-detailed-audit-scope>
+                        <!-- <grc-map-kri-to-risk-lulu [apId]="masterAuditPlanId" [apSrNo]="mappedSrNo"
+                            [apFy]="mappedFy"></grc-map-kri-to-risk-lulu> -->
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+        </kendo-tabstrip>
+    </div>
+
+    <kendo-dialog title="{{ dialogBoxTitle | translate }}" *ngIf="showPopUpConfirmationDialog"
+        (close)="closeDeleteConfirmationDialog()" [minWidth]="250" [width]="450"
+        style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+        <div [formGroup]="deleteForm" style="margin-left: 25px;">
+            <div class="main-divider">
+                <div class="divider">
+                    <kendo-label class="field-label" text="{{ 'master.common.remarks' | translate }} *"></kendo-label>
+                    <div>
+                        <kendo-textarea kendoTextArea formControlName="remarks"
+                            placeholder="{{ 'master.common.remarks' | translate }}" class="textareaSizing">
+                        </kendo-textarea>
+                        <kendo-formerror>
+                            <div
+                                *ngIf="deleteForm.controls.remarks.touched && deleteForm.controls.remarks.errors?.required">
+                                {{ 'master.common.remarks.required' | translate }}
+                            </div>
+                        </kendo-formerror>
+                    </div>
+                </div>
+            </div>
+            <div class="floating-btn">
+                <button class="btn-right border-radius-4px" kendoButton [primary]="true" [disabled]="btnDisable"
+                    (click)="confirmStatusChange()">{{
+                    'master.popup.confirm' | translate }}</button>
+                <button class="btn-right cancelButton border-radius-4px" kendoButton [primary]="false"
+                    (click)="cancelDelete()">{{ 'master.common.cancel'
+                    | translate }}</button>
+
+            </div>
+        </div>
+    </kendo-dialog>
+
+</kendo-card>

@@ -1,0 +1,402 @@
+<div class="audit-custom-panel">
+  <!--Title Bar with Action Buttons-->
+  <kendo-card class="m-b-10 full-width-card-admo my-4">
+    <kendo-card-header class="k-hbox px-20 py-13">
+      <div class="d-flex justify-content-between" style="width: 100%">
+        <h1 class="m-0 p-0">Kick-off & MOM</h1>
+        <div class="d-flex gap-10">
+          <ng-container *ngIf="userGroup == 'Approver'">
+            <strong class="fs-18" [ngClass]="{
+                'text-warning': getVisibleStatus === 'In Review',
+                'text-success': getVisibleStatus !== 'In Review'
+              }">
+              {{ getVisibleStatus() }}
+            </strong>
+
+            <!-- Approver -->
+            <button kendoButton iconClass="k-icon k-i-check-outline" [primary]="true" [disabled]="disableApprovebtn"
+              (click)="onRejectClick()">
+              Reject
+            </button>
+
+            <button kendoButton iconClass="k-icon k-i-check-outline" [primary]="true" [disabled]="disableApprovebtn"
+              (click)="onApprovedClick()">
+              Approve
+            </button>
+          </ng-container>
+
+          <kendo-dropdownbutton class="export p-8" [data]="[{ text: 'PDF', icon: 'pdf' }]"
+            [popupSettings]="{ align: 'right', popupClass: 'export-grid-menu' }" [buttonClass]="'export-grid-menu-btn'"
+            (itemClick)="onExportClick()" [disabled]="!enableExport">
+            <div class="d-flex gap-6">
+              <img src="\assets\images\download-file-icon.png" class="download-file-icon" />
+              <span class="fw-500 text-dark">Export As</span>
+              <span class="k-icon k-i-arrow-60-down k-i-arrow-chevron-down"></span>
+            </div>
+          </kendo-dropdownbutton>
+        </div>
+      </div>
+    </kendo-card-header>
+  </kendo-card>
+  <kendo-card class="m-b-10 full-width-card-admo my-4">
+    <kendo-card-body>
+      <ng-container *ngIf="userGroup != 'Approver'; else userIsApprover">
+        <div class="d-flex justify-content-between tabstrip-border-0" style="width: 100%">
+          <div class="d-flex mxw60 tabstrip-tablabel">
+            <kendo-tabstrip (tabSelect)="onTabSelect($event, 'processTabIndex')">
+              <kendo-tabstrip-tab [selected]="0 == processTabIndex" [title]="'Initiate Meeting'"></kendo-tabstrip-tab>
+              <kendo-tabstrip-tab [selected]="1 == processTabIndex" [title]="'Minutes of Meeting'"></kendo-tabstrip-tab>
+            </kendo-tabstrip>
+          </div>
+
+          <div class="d-flex gap-10 pr-20" *ngIf="processTabIndex == 0 && userGroup != 'Checker' ">
+            <button kendoButton iconClass="k-icon k-i-close-outline" [disabled]="!saveInitiateEnabled"
+              (click)="onCancel()">
+              Cancel
+            </button>
+            <!-- [disabled]="!saveInitiateEnabled" -->
+            <button kendoButton [primary]="true" icon="save" 
+              (click)="saveInitiateKickOff('savedInitiate')">
+              Save
+            </button>
+            <!-- [disabled]="!sendInitiateEnabled" -->
+            <button kendoButton [primary]="true" icon="check" 
+              (click)="saveInitiateKickOff('sendInitiate')">
+              Send
+            </button>
+          </div>
+
+          <div class="d-flex gap-10 pr-20" *ngIf="processTabIndex == 1 && userGroup != 'Checker' ">
+            <button kendoButton iconClass="k-icon k-i-close-outline" (click)="onCancel()"
+              [disabled]="!saveMeetingEnabled">
+              Cancel
+            </button>
+            <button kendoButton [primary]="true" icon="save" [disabled]="!saveMeetingEnabled"
+              (click)="saveMinutesOfMeeting('savedMeeting')">
+              Save
+            </button>
+            <button kendoButton [primary]="true" icon="check" [disabled]="!sendMeetingEnabled"
+              (click)="saveMinutesOfMeeting('sendMeeting')">
+              Send
+            </button>
+          </div>
+        </div>
+
+        <div class="content px-25 py-20">
+          <div class="row" *ngIf="processTabIndex == 0">
+            <ng-container *ngFor="let formField of initiateMeetingFormFields">
+              <div class="col {{ formField.className }}">
+                <kendo-formfield>
+                  <div class="py-4">
+                    <kendo-label [for]="formField.fieldName" [text]="formField.label"></kendo-label>
+                  </div>
+                  <input kendoTextBox [id]="formField.fieldName" style="width: 100%"
+                    [type]="formField?.fieldType || 'string'" *ngIf="formField.fieldRenderType == 'textField'"
+                    [(ngModel)]="momDetails.meeting[formField.fieldName]"
+                    (ngModelChange)="onFieldChange(formField.fieldName)" [disabled]="readonlyMode" [placeholder]="
+                      formField?.fieldType && formField.fieldType == 'number'
+                        ? '0'
+                        : 'Enter ' + formField.label
+                    " />
+                    <!-- {{momDetails.meeting[formField.fieldName] | json}} -->
+                  <kendo-multiselect [id]="formField.fieldName" *ngIf="
+                      formField.fieldRenderType == 'selectField' ||
+                      formField?.isMulti
+                    " [data]="this.auditUserList" [textField]="'userId'" [valueField]="'email'"
+                    [placeholder]="'Enter ' + formField.label" [(ngModel)]="momDetails.meeting[formField.fieldName]"
+                    (ngModelChange)="onAttendeesChange($event)" [disabled]="readonlyMode">
+                  </kendo-multiselect>
+                  <kendo-textarea *ngIf="formField.fieldRenderType == 'textAreaField'" [rows]="3" [cols]="30"
+                    [placeholder]="'Enter ' + formField.label" [(ngModel)]="momDetails.meeting[formField.fieldName]"
+                    (ngModelChange)="onFieldChange(formField.fieldName)" [disabled]="readonlyMode">
+                  </kendo-textarea>
+                  <kendo-timepicker *ngIf="formField.fieldRenderType == 'timerField'" [steps]="{ minute: 15 }"
+                    placeholder="00:00:00" [min]="minTime" [max]="maxTime"
+                    [(ngModel)]="momDetails.meeting[formField.fieldName]"
+                    (ngModelChange)="onFieldChange(formField.fieldName)" [disabled]="readonlyMode"></kendo-timepicker>
+                  <kendo-datepicker *ngIf="formField.fieldRenderType == 'dateField'" placeholder="DD/MM/YYYY"
+                    [(ngModel)]="momDetails.meeting[formField.fieldName]"
+                    (ngModelChange)="onFieldChange(formField.fieldName)" [disabled]="readonlyMode" [min]="iap_from"
+                    [max]="iap_to"></kendo-datepicker>
+
+                  <ng-container *ngIf="formField.fieldRenderType == 'linkField'">
+                    <div class="d-flex">
+                      <button kendoButton [primary]="false" class="border-radius-4px br-0 h-40 w-40"
+                        [disabled]="readonlyMode">
+                        <img src="\assets\images\hyperlink-icon.png" class="download-file-icon"
+                          [disabled]="readonlyMode" />
+                      </button>
+
+                      <input kendoTextBox [id]="formField.fieldName" style="width: 90%" class="border-radius-0px"
+                        [(ngModel)]="momDetails.meeting[formField.fieldName]"
+                        (ngModelChange)="onFieldChange(formField.fieldName)" [disabled]="readonlyMode" placeholder="
+                      https://bahwancybertek-my.sharepoint.com
+                    " />
+                      <button kendoButton [primary]="false" class="border-radius-4px bl-0 h-40 w-20"
+                        [disabled]="readonlyMode">
+                        <span class="k-icon k-i-copy"></span>
+                      </button>
+                    </div>
+                  </ng-container>
+                </kendo-formfield>
+              </div>
+            </ng-container>
+          </div>
+
+          <div class="row" *ngIf="processTabIndex == 1">
+            <kendo-grid [data]="momDetails.momOfMeeting" [resizable]="true">
+              <kendo-grid-column width="7">
+                <ng-template kendoGridHeaderTemplate>
+                  <div class="d-flex gap-6">
+                    <span>S.No.</span>
+                    <div class="k-icon k-i-arrow-down"></div>
+                  </div>
+                </ng-template>
+                <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                  <div class="d-flex">{{ rowIndex + 1 }}</div>
+                </ng-template>
+              </kendo-grid-column>
+              <!-- momHeader -->
+              <ng-container *ngFor="let header of MomHeaderFilter">
+                <ng-container *ngIf="header.fieldRenderType; else isNotField">
+                  <kendo-grid-column [title]="header.displayName" [width]="header.width">
+                    <ng-template let-dataItem kendoGridCellTemplate>
+                      <div class="d-flex">
+                        <label class="toggle">
+                          <input type="checkbox" [(ngModel)]="dataItem[header.fieldName]"
+                            [disabled]="!(userGroup === 'Maker' && status === 'sendInitiate')" />
+                          <span class="slider"></span>
+                        </label>
+                      </div>
+                    </ng-template>
+                  </kendo-grid-column>
+                </ng-container>
+                <ng-template #isNotField>
+                  <kendo-grid-column [title]="header.displayName" [field]="header.fieldName"
+                    [width]="header.width"></kendo-grid-column>
+                </ng-template>
+              </ng-container>
+            </kendo-grid>
+
+            <div class="py-20" style="width: 100%">
+              <div class="pb-4">
+                <kendo-label text="Meeting Minutes"></kendo-label>
+              </div>
+              <ng-container *ngIf="!kickOffFields.isMeetingMinutes; else submittedMom">
+                <kendo-textarea [(ngModel)]="momDetails.meetingMinutes" [rows]="6" [cols]="60"
+                  [placeholder]="'Enter Meeting Minutes'" (ngModelChange)="checkFormStatus()"
+                  [style.height.px]="200"></kendo-textarea>
+              </ng-container>
+
+              <ng-template #submittedMom>
+                <div class="plain-text-display">
+                  {{ momDetails.meetingMinutes }}
+                </div>
+              </ng-template>
+            </div>
+
+            <kendo-grid [data]="momDetails.meetingPlanAssign" [resizable]="true">
+              <ng-container *ngFor="let header of planAssignHeader">
+                <ng-container *ngIf="kickOffFields.isActionPlan; else editableColumn">
+                  <kendo-grid-column [title]="header.displayName" [width]="header.width">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                      <ng-container *ngIf="header?.pipeFormat; else noPipe">
+                        {{
+                        dataItem[header.fieldName] | date : header.pipeFormat
+                        }}
+                      </ng-container>
+                      <ng-template #noPipe>
+                        <ng-container *ngIf="header.fieldName === 'assignedTo'; else defaultField">
+                          {{ dataItem[header.fieldName]?.name || '' }}
+                        </ng-container>
+                        <ng-template #defaultField>
+                          {{ dataItem[header.fieldName] }}
+                        </ng-template>
+                      </ng-template>
+                    </ng-template>
+                  </kendo-grid-column>
+                </ng-container>
+
+                <ng-template #editableColumn>
+                  <kendo-grid-column [title]="header.displayName" [width]="header.width">
+                    <ng-template let-dataItem kendoGridCellTemplate>
+                      <ng-container *ngIf="header.fieldRenderType == 'selectField'">
+                        <kendo-dropdownlist [(ngModel)]="dataItem[header.fieldName]"
+                         [data]="this.auditUserList"
+                          [disabled]="!dataItem.isAdd" [textField]="'userId'" [valueField]="'email'"
+                          [placeholder]="'Select ' + header.displayName"
+                          (ngModelChange)="checkFormStatus()"></kendo-dropdownlist>
+                      </ng-container>
+
+                      <ng-container *ngIf="header.fieldRenderType == 'textArea'">
+                        <kendo-textarea [(ngModel)]="dataItem[header.fieldName]" [rows]="2" [cols]="30"
+                          [disabled]="!dataItem.isAdd" [placeholder]="'Enter ' + header.displayName"
+                          (ngModelChange)="checkFormStatus()"></kendo-textarea>
+                      </ng-container>
+
+                      <ng-container *ngIf="header.fieldRenderType == 'date'">
+                        <kendo-datepicker [(ngModel)]="dataItem[header.fieldName]" placeholder="DD/MM/YYYY"
+                          [format]="'dd/MM/yyyy'" [disabled]="!dataItem.isAdd" (ngModelChange)="checkFormStatus()"
+                          [min]="iap_from" [max]="iap_to"></kendo-datepicker>
+                      </ng-container>
+                    </ng-template>
+                  </kendo-grid-column>
+                </ng-template>
+              </ng-container>
+
+              <ng-container *ngIf="!kickOffFields.isActionPlan">
+                <kendo-grid-column title="Take Actions" width="40">
+                  <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                    <div class="d-flex gap-10">
+                      <span class="k-icon circle-17 d-flex {{
+                          rowIndex > 0
+                            ? 'k-i-pencil fs-9 bg-success'
+                            : planAssignIndex > 0
+                            ? 'k-i-check bg-success'
+                            : 'k-i-plus bg-warning'
+                        }}" (click)="onAddPlanAssign(rowIndex)"></span>
+                      <span class="k-icon k-i-close circle-17 d-flex bg-danger"
+                        (click)="onRemovePlanAssign(rowIndex)"></span>
+                    </div>
+                  </ng-template>
+                </kendo-grid-column>
+              </ng-container>
+            </kendo-grid>
+          </div>
+        </div>
+      </ng-container>
+    </kendo-card-body>
+  </kendo-card>
+  <ng-template #userIsApprover>
+    <div class="d-flex justify-content-between tabstrip-border-0" style="width: 100%">
+      <div class="d-flex mxw60 tabstrip-tablabel">
+        <kendo-tabstrip>
+          <kendo-tabstrip-tab [selected]="true" [title]="'Initiate Meeting'"></kendo-tabstrip-tab>
+        </kendo-tabstrip>
+      </div>
+    </div>
+    <div class="content px-25 py-20">
+      <div class="row">
+        <ng-container *ngFor="let formField of initiateMeetingFormFields">
+          <div class="col {{ formField.className }}">
+            <div class="py-4">
+              <kendo-label [text]="formField.label"></kendo-label>
+            </div>
+            <div class="py-12 text-dark">
+              <ng-container *ngIf="momDetails.meeting[formField.fieldName]; else noValue">
+                <ng-container *ngIf="formField?.pipeFormat; else noPipe">
+                  {{
+                  momDetails.meeting[formField.fieldName]
+                  | date : formField.pipeFormat
+                  }}
+                </ng-container>
+                <ng-template #noPipe>
+                  <!-- Check if array of objects -->
+                  <ng-container *ngIf="formField.fieldName === 'attendees'; else showText">
+                    {{ getNamesList(momDetails.meeting[formField.fieldName]) }}
+                  </ng-container>
+                  <ng-template #showText>
+                    {{ momDetails.meeting[formField.fieldName] }}
+                  </ng-template>
+                </ng-template>
+              </ng-container>
+              <ng-template #noValue> </ng-template>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+    <div class="d-flex justify-content-between tabstrip-border-0 border-top" style="width: 100%">
+      <div class="d-flex mxw60 tabstrip-tablabel">
+        <kendo-tabstrip>
+          <kendo-tabstrip-tab [selected]="true" [title]="'Minutes of Meeting'"></kendo-tabstrip-tab>
+        </kendo-tabstrip>
+      </div>
+    </div>
+    <div class="content px-25 py-20">
+      <kendo-grid [data]="momDetails.momOfMeeting" [resizable]="true">
+        <kendo-grid-column width="7">
+          <ng-template kendoGridHeaderTemplate>
+            <div class="d-flex gap-6">
+              <span>S.No.</span>
+              <div class="k-icon k-i-arrow-down"></div>
+            </div>
+          </ng-template>
+          <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+            <div class="d-flex">{{ rowIndex + 1 }}</div>
+          </ng-template>
+        </kendo-grid-column>
+        <!-- momHeader -->
+        <ng-container *ngFor="let header of MomHeaderFilter">
+          <kendo-grid-column [title]="header.displayName" [field]="header.fieldName"
+            [width]="header.width"></kendo-grid-column>
+        </ng-container>
+      </kendo-grid>
+
+      <div class="py-20">
+        <kendo-formfield>
+          <div class="pb-4">
+            <kendo-label text="Meeting Minutes"></kendo-label>
+          </div>
+          <div class="text-dark pt-16" style="width: 100%">
+            <div [innerHTML]="momDetails.meetingMinutes"></div>
+          </div>
+        </kendo-formfield>
+      </div>
+
+      <kendo-grid [data]="momDetails.meetingPlanAssign" [resizable]="true">
+        <ng-container *ngFor="let header of planAssignHeader">
+          <kendo-grid-column [title]="header.displayName" [width]="header.width">
+            <ng-template kendoGridCellTemplate let-dataItem>
+              <ng-container *ngIf="header?.pipeFormat; else noPipe">
+                {{ dataItem[header.fieldName] | date : header.pipeFormat }}
+              </ng-container>
+              <ng-template #noPipe>
+                <ng-container *ngIf="header.fieldName === 'assignedTo'; else defaultField">
+                  {{ dataItem[header.fieldName]?.name || '' }}
+                </ng-container>
+                <ng-template #defaultField>
+                  {{ dataItem[header.fieldName] }}
+                </ng-template>
+              </ng-template>
+            </ng-template>
+          </kendo-grid-column>
+        </ng-container>
+      </kendo-grid>
+    </div>
+  </ng-template>
+</div>
+<kendo-dialog [width]="600" class="audit-custom-panel" (close)="onApproval()"
+  [ngStyle]="{ display: isShowApprove ? '' : 'none' }">
+  <kendo-dialog-titlebar class="p-20 gap-10 border1-secondary">
+    Approve
+  </kendo-dialog-titlebar>
+  <kendo-formfield>
+    <div class="px-100 pt-30">
+      <div class="d-flex pb-12">
+        <div class="d-flex circle border5-success-50">
+          <div class="circle-38 d-flex bg-success-50 border5-success-75">
+            <span class="k-icon k-i-check-outline text-success fs-20"></span>
+          </div>
+        </div>
+      </div>
+      <div class="d-flex font-regular">
+        Do you want to approve the assessment?
+      </div>
+      <div class="py-30">
+        <div class="pb-4 font-regular text-dark">
+          <kendo-label text="Approval Reason"></kendo-label>
+        </div>
+        <kendo-textarea [(ngModel)]="approvalReason" [rows]="2" [cols]="30" style="width: 100%"
+          placeholder="Enter Approval Reason"></kendo-textarea>
+      </div>
+    </div>
+  </kendo-formfield>
+  <div class="pb-30 d-flex btn-group-px10-py16" style="width: 100%">
+    <button kendoButton class="text-dark" (click)="onApproval('no')">No</button>
+    <button kendoButton [primary]="true" (click)="onApproval('yes')"
+      [disabled]="!approvalReason || approvalReason.trim() === ''">
+      Yes
+    </button>
+  </div>
+</kendo-dialog>

@@ -1,0 +1,148 @@
+<kendo-card class="create-user-card">
+    <div class="header-container-admo-group">
+        <span class="user-details">{{ 'admo.risk.classification' | translate }}</span>
+        <div class="show-buttons-large-admo">
+            <kendo-dropdownbutton class="export-admo" [disabled]="exportDisable" [data]="exportBtn"
+                (itemClick)="onExportItemClick($event)"
+                [popupSettings]="{align: 'right',popupClass:'export-grid-menu'}">
+                <span>{{ 'itrisk.management.common.exportas' | translate }}</span>
+                <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+                <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                    <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                    <span>{{ updateLang(dataItem.text) }}</span>
+                </ng-template>
+            </kendo-dropdownbutton>
+            <button kendoButton [primary]="true" (click)="onCreateRiskItemClick()" [icon]="'plus'"
+                class="grid-create-btn">
+                {{ 'admo.risk.classification.create' | translate }}
+            </button>
+        </div>
+    </div>
+    <hr kendoCardSeparator class="card-seperator" />
+
+    <div>
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+            <kendo-grid [kendoGridBinding]="gridData" [resizable]="true" [loading]="loading" [pageable]="true"
+                [pageSize]="pageSize" [skip]="skip" filterable="menu" [filterable]="true"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid"
+                [selectable]="true" (selectedKeysChange)="onSelectedKeysChange($event)"
+                [kendoGridSelectBy]="rowSelectionKey" [selectedKeys]="rowSelection">
+
+                <!-- <kendo-grid-checkbox-column [showSelectAll]="true" [width]="50" [columnMenu]="false">
+                </kendo-grid-checkbox-column> -->
+                <kendo-grid-column title="{{ 'admo.master.management.SrNO' | translate }}" width="60"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="riskClassificationId"
+                    title="{{ 'admo.master.management.RiskId' | translate }}" width="100">
+                </kendo-grid-column>
+                <kendo-grid-column field="riskClassificationName" title="{{ 'admo.risk.classification' | translate }}"
+                    width="150"></kendo-grid-column>
+                <kendo-grid-column field="riskClassificationDescription"
+                    title="{{ 'admo.risk.classification.desc' | translate }}" width="250"></kendo-grid-column>
+
+
+                <kendo-grid-command-column title="{{ 'itrisk.management.common.takeactions' | translate }}" width="120"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <button kendoButton [icon]="'preview'" class="border-radius-50 eye-background"
+                            (click)="viewHandler(dataItem)"></button>
+
+                        <kendo-switch (click)="removeHandler(dataItem)"
+                            offLabel="{{ 'remainder.notification.switch.off' | translate }}"
+                            onLabel="{{ 'remainder.notification.switch.on' | translate }}" [checked]="dataItem.isRemaks"
+                            style="width: 85px;">
+                        </kendo-switch>
+                    </ng-template>
+                </kendo-grid-command-column>
+
+                <!--PDF Grid-->
+                <kendo-grid-pdf fileName="Risk Classification list.pdf" paperSize="A0" [allPages]="true"
+                    [repeatHeaders]="true">
+                    <ng-template kendoGridPDFTemplate let-pageNum="pageNum" let-totalPages="totalPages">
+                        <div class="page-template-pdf">
+                            <div class="pdf-header-flex">
+                                <div class="pdf-header-flex-one">
+                                    <p>{{ 'pdf.reported.by' | translate }} : {{profileName}}</p>
+                                    <p>{{ 'pdf.created.on' | translate }} : {{dateTime}}</p>
+                                </div>
+                                <div class="pdf-header-flex-two">
+                                    <h1>{{ 'pdf.title.riskType.list' | translate }}</h1>
+                                </div>
+                                <div class="pdf-header-flex-three">
+                                    <img [src]="headerImageUrl" alt="" width="380" height="100">
+                                </div>
+                            </div>
+                            <div class="header-border-lulu"></div>
+                            <div class="footer-pdf">
+                                <div class="footer-content">{{ 'pdf.bottom.page' | translate }} {{ pageNum }} {{
+                                    'pdf.bottom.page.of' | translate }} {{ totalPages }} </div>
+                            </div>
+                        </div>
+                    </ng-template>
+
+                    <kendo-grid-pdf-margin top="5.5cm" left="1cm" right="1cm" bottom="2cm"></kendo-grid-pdf-margin>
+                    <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="80"
+                        [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                            {{rowIndex+1}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="riskClassificationId"
+                        title="{{ 'admo.master.management.RiskId' | translate }}" width="100">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="riskClassificationName"
+                        title="{{ 'admo.risk.classification' | translate }}" width="150"></kendo-grid-column>
+                    <kendo-grid-column field="riskClassificationDescription"
+                        title="{{ 'admo.risk.classification.desc' | translate }}" width="250"></kendo-grid-column>
+                </kendo-grid-pdf>
+            </kendo-grid>
+        </div>
+    </div>
+
+    <!--dialog for Activate and Deactivate-->
+    <kendo-dialog title="{{ dialogBoxTitle | translate }}" *ngIf="showDeleteConfirmationDialog"
+        (close)="closeDeleteConfirmationDialog()" [minWidth]="250" [width]="450"
+        style="background-color: rgb(0,0,0);background-color: rgba(0,0,0,0.4);">
+        <div [formGroup]="deleteForm" style="margin-left: 25px;">
+            <div class="main-divider">
+                <div class="divider">
+                    <div class="m-b-10">
+                        {{activeDeactiveMessage | translate }}
+                    </div>
+                    <kendo-label class="field-label" text="{{ 'master.common.remarks' | translate }} *"></kendo-label>
+                    <div>
+                        <kendo-textarea kendoTextArea formControlName="remarks"
+                            placeholder="{{ 'master.common.remarks' | translate }}" class="textareaSizing">
+                        </kendo-textarea>
+                        <kendo-formerror>
+                            <div
+                                *ngIf="deleteForm.controls.remarks.touched && deleteForm.controls.remarks.errors?.required">
+                                {{ 'master.common.remarks.required' | translate }}
+                            </div>
+                        </kendo-formerror>
+                    </div>
+                </div>
+            </div>
+            <div class="floating-btn">
+                <button class="btn-right border-radius-4px" kendoButton [primary]="true" (click)="financialYearDelete()"
+                    [disabled]="btnDisable">{{
+                    'master.popup.confirm' | translate }}</button>
+                <button class="btn-right cancelButton border-radius-4px" kendoButton [primary]="false"
+                    (click)="cancelDelete()">{{ 'master.common.cancel'
+                    | translate }}</button>
+            </div>
+        </div>
+    </kendo-dialog>
+    <!--dialog for Activate and Deactivate-->
+
+</kendo-card>

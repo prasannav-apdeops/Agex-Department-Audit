@@ -1,0 +1,861 @@
+<kendo-card class="create-user-card">
+    <div>
+        <span class="user-details">{{ 'itrisk.management.risk.kri.RCSAreports' | translate }}</span>
+    </div>
+
+    <div [formGroup]="searchForm">
+        <div class="main-divider">
+            <div class="divider">
+                <kendo-label text="{{ 'Reports'  | translate }} *" class="field-label"></kendo-label>
+                <kendo-dropdownlist [data]="reportList" [textField]="'reportName'" formControlName="reportName"
+                    [valueField]="'reportName'" [valuePrimitive]="true" [disabled]="disableDropDown"
+                    (valueChange)="reportNameChange($event)"></kendo-dropdownlist>
+            </div>
+        </div>
+        <div class="main-divider">
+            <div class="divider">
+                <kendo-label text="{{ 'itrisk.management.risk.monitoring.financialyear' | translate }} "
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist [data]="financialYearList" [textField]="'financialYear'"
+                    formControlName="financialYear" [valueField]="'financialYear'" [valuePrimitive]="true"
+                    [disabled]="disableDropDown"></kendo-dropdownlist>
+            </div>
+
+            <div class="divider">
+                <kendo-label text="{{ 'master.financialPeriod' | translate }} " class="field-label"></kendo-label>
+                <kendo-dropdownlist [data]="financialPeriodList" [textField]="'financialPeriod'"
+                    formControlName="financialPeriod" [valueField]="'financialPeriod'" [valuePrimitive]="true"
+                    [disabled]="disableDropDown"></kendo-dropdownlist>
+            </div>
+
+            <div class="divider">
+                <kendo-label text="{{ 'policy.management.common.organization' | translate }} "
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist [data]="organizationList" [textField]="'organizationName'"
+                    formControlName="organization" [valueField]="'organizationName'" [valuePrimitive]="true"
+                    [disabled]="disableDropDown"></kendo-dropdownlist>
+            </div>
+
+            <div class="divider">
+                <kendo-label text="{{ 'itrisk.management.register.department' | translate }} "
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist [disabled]="disableDropDown" [data]="departmentList" [textField]="'departmentName'"
+                    formControlName="department" [valueField]="'departmentName'"
+                    [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+
+
+        </div>
+
+        <div class="main-divider">
+            <div class="divider">
+                <kendo-label text="{{ 'itrisk.management.register.riskowner' | translate }} "
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist [disabled]="disableDropDown" [data]="riskOwnerList" [textField]="'riskOwner'"
+                    formControlName="riskOwner" [valueField]="'riskOwner'" [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+
+            <div class="divider">
+                <kendo-label text="{{ 'itrisk.management.risk.library.riskcategory' | translate }} "
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist [data]="riskCategoryList" (valueChange)="categoryList($event)"
+                    [textField]="'riskCategory'" formControlName="riskCategory" [valueField]="'riskCategory'"
+                    [valuePrimitive]="true" [disabled]="disableDropDown"></kendo-dropdownlist>
+            </div>
+
+            <div class="divider">
+                <kendo-label text="{{ 'master.risk.sub.category' | translate }} *" class="field-label"></kendo-label>
+                <kendo-dropdownlist [data]="riskSubCategoryList" [textField]="'riskSubCategory'"
+                    formControlName="riskSubCategory" [valueField]="'riskSubCategory'" [valuePrimitive]="true"
+                    [disabled]="disableDropDown"></kendo-dropdownlist>
+            </div>
+
+            <div class="divider">
+                <kendo-label text="{{ 'itrisk.management.register.riskstatus' | translate }} "
+                    class="field-label"></kendo-label>
+                <kendo-dropdownlist [data]="riskStatusList" [textField]="'riskStatusDesc'" formControlName="riskStatus"
+                    [disabled]="disableDropDown" [valueField]="'riskStatusName'"
+                    [valuePrimitive]="true"></kendo-dropdownlist>
+            </div>
+
+
+        </div>
+
+        <div class="main-divider">
+            <div class="width-100per">
+                <span class="page-header">{{ reportTitle | translate }} </span>
+                <span class="ct-btn">
+                    <kendo-dropdownbutton style="margin-left: 10px;" class="export" [data]="exportBtn"
+                        (itemClick)="onExportItemClick($event)"
+                        [popupSettings]="{align: 'right',popupClass:'export-grid-menu'}"
+                        [buttonClass]="'export-grid-menu'" [disabled]="enableExportBtn">
+                        <span>{{ 'policy.management.common.export.as' | translate }}</span>
+                        <span class="k-icon k-i-arrow-60-down down-arrow"></span>
+                        <ng-template kendoDropDownButtonItemTemplate let-dataItem>
+                            <kendo-icon [class]="dataItem.iconClass"></kendo-icon>
+                            <span>{{ updateLang(dataItem.text) }}</span>
+                        </ng-template>
+                    </kendo-dropdownbutton>
+                    <button kendoButton (click)="getReport()" [disabled]="enableSearchBtn" [primary]="true"
+                        style="margin-left: 10px;">
+                        {{ 'itrisk.management.risk.kri.generatereport' | translate }}</button>
+                    <button kendoButton (click)="clear()" [primary]="true" style="margin-left: 10px;"
+                        [disabled]="enableClearBtn">{{ 'clear.btn' | translate }}</button>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assessment Pending for Approval Report section -->
+    <div style="margin-top: 15px;" *ngIf="assessmentPending">
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="250">
+            <kendo-grid [kendoGridBinding]="reportData" [resizable]="true" [pageable]="true" [pageSize]="pageSize"
+                [skip]="skip" filterable="menu" [filterable]="true"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                (excelExport)="onExcelExport($event)" (filterChange)="onFilterChange($event)"
+                (sortChange)="onSortChange($event)" #grid="kendoGrid">
+
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="90"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="itriskUniqueId" title="{{ 'it.risk.control.risk.id' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="itriskId"
+                    title="{{ 'itrisk.management.itrisk.assessment.assessmentID' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="financialYear"
+                    title="{{ 'itrisk.management.risk.monitoring.financialyear' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="financialPeriod" title="{{ 'master.financialPeriod' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="organization"
+                    title="{{ 'itrisk.management.risk.register.assessment.organisation' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="department" title="{{ 'itrisk.management.register.department' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskOwner" title="{{ 'itrisk.management.register.riskowner' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskCategory"
+                    title="{{ 'itrisk.management.risk.library.riskcategory' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskSubCategory" title="{{ 'master.risk.sub.category' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskItem" title="{{ 'itrisk.management.itrisk.riskItem' | translate }}"
+                    width="180"></kendo-grid-column>
+                <kendo-grid-column field="riskOpportunityDesc"
+                    title="{{ 'it.risk.control.assessment.risk.opp.description' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="likelihoodScore"
+                    title="{{ 'itrisk.risk.custom.report.LikelihoodScore' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="impactScore" title="{{ 'itrisk.risk.custom.report.ImpactScore' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskScore"
+                    title="{{ 'itrisk.management.risk.assessment.riskScore' | translate }}"
+                    width="120"></kendo-grid-column>
+                <kendo-grid-column field="inherentRating"
+                    title="{{ 'itrisk.management.register.inherentRating' | translate }}" width="150">
+                    <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                        <span [class.greenText]="dataItem.inherentRating=='Low'"
+                            [class.yellowText]="dataItem.inherentRating=='Medium'"
+                            [class.amberText]="dataItem.inherentRating=='Medium High'"
+                            [class.redText]="dataItem.inherentRating=='High'">{{dataItem.inherentRating}}
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="riskMitigation"
+                    title="{{ 'itrisk.management.risk.classification.risk.mitigation' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskControlEffectiveness"
+                    title="{{ 'itrisk.management.risk.classification.risk.control.effective' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="residualRating"
+                    title="{{ 'itrisk.management.register.residualRating' | translate }}" width="200">
+                    <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                        <span [class.greenText]="dataItem.residualRating=='Low'"
+                            [class.yellowText]="dataItem.residualRating=='Medium'"
+                            [class.amberText]="dataItem.residualRating=='Medium High'"
+                            [class.redText]="dataItem.residualRating=='High'"> {{dataItem.residualRating}}
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+                <!-- <kendo-grid-excel [fetchData]="allData" fileName="Approval Risk Assessment List.xlsx">
+                </kendo-grid-excel> -->
+                <kendo-grid-pdf fileName="Assessment Pending for Approval List.pdf" paperSize="A0" [allPages]="true"
+                    [repeatHeaders]="true">
+                    <ng-template kendoGridPDFTemplate let-pageNum="pageNum" let-totalPages="totalPages">
+                        <div class="page-template-pdf">
+                            <div class="pdf-header-flex">
+                                <div class="pdf-header-flex-one">
+                                    <img [src]="headerImageUrl" alt="" width="400" height="150">
+                                </div>
+                                <div class="pdf-header-flex-two">
+                                    <h1>{{ 'itrisk.risk.assessment.approval.report.list' | translate }}</h1>
+                                </div>
+                                <div class="pdf-header-flex-three">
+                                    <p>{{ 'pdf.reported.by' | translate }} : {{profileName}}</p>
+                                    <p>{{ 'pdf.created.on' | translate }} : {{today | date: 'dd-MM-yyyy HH:mm:ss':'UTC+4'}}</p>
+                                </div>
+                            </div>
+                            <div class="header-border-lulu"></div>
+                            <div class="footer-pdf">
+                                <div class="footer-content">{{ 'pdf.bottom.page' | translate }} {{ pageNum }} {{
+                                    'pdf.bottom.page.of' | translate }} {{ totalPages }} </div>
+                            </div>
+                        </div>
+                    </ng-template>
+                    <kendo-grid-pdf-margin top="6cm" left="1cm" right="1cm" bottom="2cm"></kendo-grid-pdf-margin>
+                    <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="50"
+                        [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                            {{rowIndex+1}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="itriskUniqueId" title="{{ 'it.risk.control.risk.id' | translate }}"
+                        width="170"></kendo-grid-column>
+                    <kendo-grid-column field="itriskId"
+                        title="{{ 'itrisk.management.itrisk.assessment.assessmentID' | translate }}"
+                        width="120"></kendo-grid-column>
+                    <kendo-grid-column field="financialYear" title="{{ 'itrisk.risk.year' | translate }}"
+                        width="70"></kendo-grid-column>
+                    <kendo-grid-column field="financialPeriod" title="{{ 'itrisk.risk.period' | translate }}"
+                        width="80"></kendo-grid-column>
+                    <kendo-grid-column field="organization"
+                        title="{{ 'itrisk.management.risk.register.assessment.organisation' | translate }}"
+                        width="150"></kendo-grid-column>
+                    <kendo-grid-column field="department"
+                        title="{{ 'itrisk.management.register.department' | translate }}"
+                        width="100"></kendo-grid-column>
+                    <kendo-grid-column field="riskOwner"
+                        title="{{ 'itrisk.management.register.riskowner' | translate }}"
+                        width="130"></kendo-grid-column>
+                    <kendo-grid-column field="riskCategory"
+                        title="{{ 'itrisk.management.risk.library.riskcategory' | translate }}"
+                        width="125"></kendo-grid-column>
+                    <kendo-grid-column field="riskSubCategory" title="{{ 'master.risk.sub.category' | translate }}"
+                        width="140"></kendo-grid-column>
+                    <kendo-grid-column field="riskItem" title="{{ 'itrisk.management.itrisk.riskItem' | translate }}"
+                        width="140"></kendo-grid-column>
+                    <kendo-grid-column field="riskOpportunityDesc"
+                        title="{{ 'itrisk.management.risk.library.riskdescription' | translate }}"
+                        width="140"></kendo-grid-column>
+                    <kendo-grid-column field="likelihoodScore"
+                        title="{{ 'itrisk.management.risk.assessment.liklyhood' | translate }}"
+                        width="100"></kendo-grid-column>
+                    <kendo-grid-column field="impactScore"
+                        title="{{ 'itrisk.management.dashboard.impact' | translate }}" width="100"></kendo-grid-column>
+                    <kendo-grid-column field="riskScore"
+                        title="{{ 'itrisk.management.risk.assessment.riskScore' | translate }}"
+                        width="95"></kendo-grid-column>
+                    <kendo-grid-column field="inherentRating"
+                        title="{{ 'itrisk.management.register.inherentRating' | translate }}" width="145">
+                        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                            <span [class.greenText]="dataItem.inherentRating=='Low'"
+                                [class.yellowText]="dataItem.inherentRating=='Medium'"
+                                [class.amberText]="dataItem.inherentRating=='Medium High'"
+                                [class.redText]="dataItem.inherentRating=='High'">{{dataItem.inherentRating}}
+                            </span>
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="riskMitigation"
+                        title="{{ 'itrisk.management.risk.classification.risk.mitigation' | translate }}"
+                        width="120"></kendo-grid-column>
+                    <kendo-grid-column field="riskControlEffectiveness"
+                        title="{{ 'itrisk.management.risk.classification.risk.control.effective' | translate }}"
+                        width="160"></kendo-grid-column>
+                    <kendo-grid-column field="residualRating"
+                        title="{{ 'itrisk.management.register.residualRating' | translate }}" width="150">
+                        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                            <span [class.greenText]="dataItem.residualRating=='Low'"
+                                [class.yellowText]="dataItem.residualRating=='Medium'"
+                                [class.amberText]="dataItem.residualRating=='Medium High'"
+                                [class.redText]="dataItem.residualRating=='High'"> {{dataItem.residualRating}}
+                            </span>
+                        </ng-template>
+                    </kendo-grid-column>
+                </kendo-grid-pdf>
+            </kendo-grid>
+        </div>
+    </div>
+
+    <!-- Risk Register Report section-->
+    <div style="margin-top: 5px;" *ngIf="isRiskRegisterReport">
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="250">
+            <kendo-grid [kendoGridBinding]="reportData" [resizable]="true" [pageable]="true" [pageSize]="pageSize"
+                [skip]="skip" filterable="menu" [filterable]="true"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                (excelExport)="onExcelExport($event)" (filterChange)="onFilterChange($event)"
+                (sortChange)="onSortChange($event)" #grid="kendoGrid">
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="90"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="itriskUniqueId" title="{{ 'it.risk.control.risk.id' | translate }}"
+                    width="170"></kendo-grid-column>
+                <kendo-grid-column field="itriskId"
+                    title="{{ 'itrisk.management.itrisk.assessment.assessmentID' | translate }}"
+                    width="120"></kendo-grid-column>
+                <kendo-grid-column field="riskItem" title="{{ 'itrisk.management.itrisk.riskItem' | translate }}"
+                    width="120"></kendo-grid-column>
+                <kendo-grid-column field="riskOpportunityDesc"
+                    title="{{ 'it.risk.control.assessment.risk.opp.description' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskCategory"
+                    title="{{ 'itrisk.management.risk.library.riskcategory' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="likelihoodScore"
+                    title="{{ 'itrisk.risk.custom.report.Likelihood' | translate }}" width="200">
+                </kendo-grid-column>
+                <kendo-grid-column field="impactScore" title="{{ 'itrisk.risk.custom.report.Impact' | translate }}"
+                    width="200">
+                </kendo-grid-column>
+                <kendo-grid-column field="riskScore"
+                    title="{{ 'itrisk.management.risk.assessment.riskScore' | translate }}" width="200">
+                </kendo-grid-column>
+                <kendo-grid-column field="inherentRating"
+                    title="{{ 'itrisk.management.register.inherentRating' | translate }}" width="150">
+                    <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                        <span [class.greenText]="dataItem.inherentRating=='Low'"
+                            [class.yellowText]="dataItem.inherentRating=='Medium'"
+                            [class.amberText]="dataItem.inherentRating=='Medium High'"
+                            [class.redText]="dataItem.inherentRating=='High'">{{dataItem.inherentRating}}
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="riskConsiquences"
+                    title="{{ 'itrisk.management.risk.assessment.consequences' | translate }}" width="200">
+                </kendo-grid-column>
+                <kendo-grid-column field="riskOwner" title="{{ 'itrisk.management.common.owner' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="mitigationControl"
+                    title="{{ 'itrisk.management.risk.mitigation' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskControlEffectiveness"
+                    title="{{ 'itrisk.management.risk.classification.risk.control.effective' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="residualRating"
+                    title="{{ 'itrisk.management.register.residualrisk' | translate }}" width="200">
+                    <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                        <span [class.greenText]="dataItem.residualRating=='Low'"
+                            [class.yellowText]="dataItem.residualRating=='Medium'"
+                            [class.amberText]="dataItem.residualRating=='Medium High'"
+                            [class.redText]="dataItem.residualRating=='High'"> {{dataItem.residualRating}}
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="additonalControlRequired"
+                    title="{{ 'itrisk.management.risk.classification.risk.control.additional.control' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="responseToResidualRisk"
+                    title="{{ 'itrisk.management.risk.classification.risk.control.response.residual' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="contingencyPlan"
+                    title="{{ 'itrisk.management.risk.assessment.contingency' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="deadlineForImplementation"
+                    title="{{ 'itrisk.management.risk.classification.risk.control.deadline.implementation' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="assessmentCompletedOn"
+                    title="{{ 'itrisk.management.itrisk.assessment.date' | translate }}"
+                    width="200"></kendo-grid-column>
+            </kendo-grid>
+        </div>
+    </div>
+
+
+    <!-- Pending Perform Periodic Risk Assessment Report section -->
+    <div style="margin-top: 15px;" *ngIf="isPendingPeriodicRiskAssessment">
+
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="250">
+            <kendo-grid [kendoGridBinding]="reportData" [resizable]="true" [pageable]="true" [pageSize]="pageSize"
+                [skip]="skip" filterable="menu" [filterable]="true"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                (excelExport)="onExcelExport($event)" (filterChange)="onFilterChange($event)"
+                (sortChange)="onSortChange($event)" #grid="kendoGrid">
+
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="90"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="itriskUniqueId" title="{{ 'it.risk.control.risk.id' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="itriskId"
+                    title="{{ 'itrisk.management.itrisk.assessment.assessmentID' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="financialYear"
+                    title="{{ 'itrisk.management.risk.monitoring.financialyear' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="financialPeriod" title="{{ 'master.financialPeriod' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="organization"
+                    title="{{ 'itrisk.management.risk.register.assessment.organisation' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="department" title="{{ 'itrisk.management.register.department' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskOwner" title="{{ 'itrisk.management.register.riskowner' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskCategory"
+                    title="{{ 'itrisk.management.risk.library.riskcategory' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskSubCategory" title="{{ 'master.risk.sub.category' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskItem" title="{{ 'itrisk.management.itrisk.riskItem' | translate }}"
+                    width="180"></kendo-grid-column>
+                <kendo-grid-column field="riskOpportunityDesc"
+                    title="{{ 'it.risk.control.assessment.risk.opp.description' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="likelihoodScore"
+                    title="{{ 'itrisk.risk.custom.report.LikelihoodScore' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="impactScore" title="{{ 'itrisk.risk.custom.report.ImpactScore' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskScore"
+                    title="{{ 'itrisk.management.risk.assessment.riskScore' | translate }}"
+                    width="120"></kendo-grid-column>
+                <kendo-grid-column field="inherentRating"
+                    title="{{ 'itrisk.management.register.inherentRating' | translate }}" width="150">
+                    <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                        <span [class.greenText]="dataItem.inherentRating=='Low'"
+                            [class.yellowText]="dataItem.inherentRating=='Medium'"
+                            [class.amberText]="dataItem.inherentRating=='Medium High'"
+                            [class.redText]="dataItem.inherentRating=='High'">{{dataItem.inherentRating}}
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="riskMitigation"
+                    title="{{ 'itrisk.management.risk.classification.risk.mitigation' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskControlEffectiveness"
+                    title="{{ 'itrisk.management.risk.classification.risk.control.effective' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="residualRating"
+                    title="{{ 'itrisk.management.register.residualRating' | translate }}" width="200">
+                    <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                        <span [class.greenText]="dataItem.residualRating=='Low'"
+                            [class.yellowText]="dataItem.residualRating=='Medium'"
+                            [class.amberText]="dataItem.residualRating=='Medium High'"
+                            [class.redText]="dataItem.residualRating=='High'"> {{dataItem.residualRating}}
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-pdf fileName="Pending Perform Periodic Risk Assessment.pdf" paperSize="A0" [allPages]="true"
+                    [repeatHeaders]="true">
+                    <ng-template kendoGridPDFTemplate let-pageNum="pageNum" let-totalPages="totalPages">
+                        <div class="page-template-pdf">
+                            <div class="pdf-header-flex">
+                                <div class="pdf-header-flex-one">
+                                    <img [src]="headerImageUrl" alt="" width="400" height="150">
+                                </div>
+                                <div class="pdf-header-flex-two">
+                                    <h1>{{ 'itrisk.risk.assessment.pending.periodic.report.list' | translate }}</h1>
+                                </div>
+                                <div class="pdf-header-flex-three">
+                                    <p>{{ 'pdf.reported.by' | translate }} : {{profileName}}</p>
+                                    <p>{{ 'pdf.created.on' | translate }} : {{today | date: 'dd-MM-yyyy HH:mm:ss':'UTC+4'}}</p>
+                                </div>
+                            </div>
+                            <div class="header-border-lulu"></div>
+                            <div class="footer-pdf">
+                                <div class="footer-content">{{ 'pdf.bottom.page' | translate }} {{ pageNum }} {{
+                                    'pdf.bottom.page.of' | translate }} {{ totalPages }} </div>
+                            </div>
+                        </div>
+                    </ng-template>
+                    <kendo-grid-pdf-margin top="6cm" left="1cm" right="1cm" bottom="2cm"></kendo-grid-pdf-margin>
+                    <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="50"
+                        [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                            {{rowIndex+1}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="itriskUniqueId" title="{{ 'it.risk.control.risk.id' | translate }}"
+                        width="160"></kendo-grid-column>
+                    <kendo-grid-column field="itriskId"
+                        title="{{ 'itrisk.management.itrisk.assessment.assessmentID' | translate }}"
+                        width="120"></kendo-grid-column>
+                    <kendo-grid-column field="financialYear" title="{{ 'itrisk.risk.year' | translate }}"
+                        width="70"></kendo-grid-column>
+                    <kendo-grid-column field="financialPeriod" title="{{ 'itrisk.risk.period' | translate }}"
+                        width="80"></kendo-grid-column>
+                    <kendo-grid-column field="organization"
+                        title="{{ 'itrisk.management.risk.register.assessment.organisation' | translate }}"
+                        width="150"></kendo-grid-column>
+                    <kendo-grid-column field="department"
+                        title="{{ 'itrisk.management.register.department' | translate }}"
+                        width="100"></kendo-grid-column>
+                    <kendo-grid-column field="riskOwner"
+                        title="{{ 'itrisk.management.register.riskowner' | translate }}"
+                        width="130"></kendo-grid-column>
+                    <kendo-grid-column field="riskCategory"
+                        title="{{ 'itrisk.management.risk.library.riskcategory' | translate }}"
+                        width="120"></kendo-grid-column>
+                    <kendo-grid-column field="riskSubCategory" title="{{ 'master.risk.sub.category' | translate }}"
+                        width="140"></kendo-grid-column>
+                    <kendo-grid-column field="riskItem" title="{{ 'itrisk.management.itrisk.riskItem' | translate }}"
+                        width="140"></kendo-grid-column>
+                    <kendo-grid-column field="riskOpportunityDesc"
+                        title="{{ 'itrisk.management.risk.library.riskdescription' | translate }}"
+                        width="140"></kendo-grid-column>
+                    <kendo-grid-column field="likelihoodScore"
+                        title="{{ 'itrisk.management.risk.assessment.liklyhood' | translate }}"
+                        width="100"></kendo-grid-column>
+                    <kendo-grid-column field="impactScore"
+                        title="{{ 'itrisk.management.dashboard.impact' | translate }}" width="100"></kendo-grid-column>
+                    <kendo-grid-column field="riskScore"
+                        title="{{ 'itrisk.management.risk.assessment.riskScore' | translate }}"
+                        width="90"></kendo-grid-column>
+                    <kendo-grid-column field="inherentRating"
+                        title="{{ 'itrisk.management.register.inherentRating' | translate }}" width="140">
+                        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                            <span [class.greenText]="dataItem.inherentRating=='Low'"
+                                [class.yellowText]="dataItem.inherentRating=='Medium'"
+                                [class.amberText]="dataItem.inherentRating=='Medium High'"
+                                [class.redText]="dataItem.inherentRating=='High'">{{dataItem.inherentRating}}
+                            </span>
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="riskMitigation"
+                        title="{{ 'itrisk.management.risk.classification.risk.mitigation' | translate }}"
+                        width="120"></kendo-grid-column>
+                    <kendo-grid-column field="riskControlEffectiveness"
+                        title="{{ 'itrisk.management.risk.classification.risk.control.effective' | translate }}"
+                        width="160"></kendo-grid-column>
+                    <kendo-grid-column field="residualRating"
+                        title="{{ 'itrisk.management.register.residualRating' | translate }}" width="145">
+                        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                            <span [class.greenText]="dataItem.residualRating=='Low'"
+                                [class.yellowText]="dataItem.residualRating=='Medium'"
+                                [class.amberText]="dataItem.residualRating=='Medium High'"
+                                [class.redText]="dataItem.residualRating=='High'"> {{dataItem.residualRating}}
+                            </span>
+                        </ng-template>
+                    </kendo-grid-column>
+                </kendo-grid-pdf>
+            </kendo-grid>
+        </div>
+    </div>
+
+    <!-- Pending Control Effectiveness -->
+    <div style="margin-top: 15px;" *ngIf="isPendingControlEffectiveness">
+
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="250">
+            <kendo-grid [kendoGridBinding]="reportData" [resizable]="true" [pageable]="true" [pageSize]="pageSize"
+                [skip]="skip" filterable="menu" [filterable]="true"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                (excelExport)="onExcelExport($event)" (filterChange)="onFilterChange($event)"
+                (sortChange)="onSortChange($event)" #grid="kendoGrid">
+
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="90"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="itriskUniqueId" title="{{ 'it.risk.control.risk.id' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="itriskId"
+                    title="{{ 'itrisk.management.itrisk.assessment.assessmentID' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="financialYear"
+                    title="{{ 'itrisk.management.risk.monitoring.financialyear' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="financialPeriod" title="{{ 'master.financialPeriod' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="organization"
+                    title="{{ 'itrisk.management.risk.register.assessment.organisation' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="department" title="{{ 'itrisk.management.register.department' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskOwner" title="{{ 'itrisk.management.register.riskowner' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskCategory"
+                    title="{{ 'itrisk.management.risk.library.riskcategory' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskSubCategory" title="{{ 'master.risk.sub.category' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskItem" title="{{ 'itrisk.management.itrisk.riskItem' | translate }}"
+                    width="180"></kendo-grid-column>
+                <kendo-grid-column field="riskOpportunityDesc"
+                    title="{{ 'it.risk.control.assessment.risk.opp.description' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="likelihoodScore"
+                    title="{{ 'itrisk.risk.custom.report.LikelihoodScore' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="impactScore" title="{{ 'itrisk.risk.custom.report.ImpactScore' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskScore"
+                    title="{{ 'itrisk.management.risk.assessment.riskScore' | translate }}"
+                    width="120"></kendo-grid-column>
+                <kendo-grid-column field="inherentRating"
+                    title="{{ 'itrisk.management.register.inherentRating' | translate }}" width="150">
+                    <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                        <span [class.greenText]="dataItem.inherentRating=='Low'"
+                            [class.yellowText]="dataItem.inherentRating=='Medium'"
+                            [class.amberText]="dataItem.inherentRating=='Medium High'"
+                            [class.redText]="dataItem.inherentRating=='High'">{{dataItem.inherentRating}}
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="riskMitigation"
+                    title="{{ 'itrisk.management.risk.classification.risk.mitigation' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskControlEffectiveness"
+                    title="{{ 'itrisk.management.risk.classification.risk.control.effective' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="residualRating"
+                    title="{{ 'itrisk.management.register.residualRating' | translate }}" width="200">
+                    <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                        <span [class.greenText]="dataItem.residualRating=='Low'"
+                            [class.yellowText]="dataItem.residualRating=='Medium'"
+                            [class.amberText]="dataItem.residualRating=='Medium High'"
+                            [class.redText]="dataItem.residualRating=='High'"> {{dataItem.residualRating}}
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-pdf fileName="Pending Control Effectiveness Evaluation.pdf" paperSize="A0" [allPages]="true"
+                    [repeatHeaders]="true">
+                    <ng-template kendoGridPDFTemplate let-pageNum="pageNum" let-totalPages="totalPages">
+                        <div class="page-template-pdf">
+                            <div class="pdf-header-flex">
+                                <div class="pdf-header-flex-one">
+                                    <img [src]="headerImageUrl" alt="" width="400" height="150">
+                                </div>
+                                <div class="pdf-header-flex-two">
+                                    <h1>{{ 'itrisk.risk.assessment.pending.control.report.list' | translate }}</h1>
+                                </div>
+                                <div class="pdf-header-flex-three">
+                                    <p>{{ 'pdf.reported.by' | translate }} : {{profileName}}</p>
+                                    <p>{{ 'pdf.created.on' | translate }} : {{today | date: 'dd-MM-yyyy HH:mm:ss':'UTC+4'}}</p>
+                                </div>
+                            </div>
+                            <div class="header-border-lulu"></div>
+                            <div class="footer-pdf">
+                                <div class="footer-content">{{ 'pdf.bottom.page' | translate }} {{ pageNum }} {{
+                                    'pdf.bottom.page.of' | translate }} {{ totalPages }} </div>
+                            </div>
+                        </div>
+                    </ng-template>
+                    <kendo-grid-pdf-margin top="6cm" left="1cm" right="1cm" bottom="2cm"></kendo-grid-pdf-margin>
+                    <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="50"
+                        [includeInChooser]="false">
+                        <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                            {{rowIndex+1}}
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="itriskUniqueId" title="{{ 'it.risk.control.risk.id' | translate }}"
+                        width="160"></kendo-grid-column>
+                    <kendo-grid-column field="itriskId"
+                        title="{{ 'itrisk.management.itrisk.assessment.assessmentID' | translate }}"
+                        width="120"></kendo-grid-column>
+                    <kendo-grid-column field="financialYear" title="{{ 'itrisk.risk.year' | translate }}"
+                        width="70"></kendo-grid-column>
+                    <kendo-grid-column field="financialPeriod" title="{{ 'itrisk.risk.period' | translate }}"
+                        width="80"></kendo-grid-column>
+                    <kendo-grid-column field="organization"
+                        title="{{ 'itrisk.management.risk.register.assessment.organisation' | translate }}"
+                        width="150"></kendo-grid-column>
+                    <kendo-grid-column field="department"
+                        title="{{ 'itrisk.management.register.department' | translate }}"
+                        width="100"></kendo-grid-column>
+                    <kendo-grid-column field="riskOwner"
+                        title="{{ 'itrisk.management.register.riskowner' | translate }}"
+                        width="130"></kendo-grid-column>
+                    <kendo-grid-column field="riskCategory"
+                        title="{{ 'itrisk.management.risk.library.riskcategory' | translate }}"
+                        width="120"></kendo-grid-column>
+                    <kendo-grid-column field="riskSubCategory" title="{{ 'master.risk.sub.category' | translate }}"
+                        width="150"></kendo-grid-column>
+                    <kendo-grid-column field="riskItem" title="{{ 'itrisk.management.itrisk.riskItem' | translate }}"
+                        width="140"></kendo-grid-column>
+                    <kendo-grid-column field="riskOpportunityDesc"
+                        title="{{ 'itrisk.management.risk.library.riskdescription' | translate }}"
+                        width="140"></kendo-grid-column>
+                    <kendo-grid-column field="likelihoodScore"
+                        title="{{ 'itrisk.management.risk.assessment.liklyhood' | translate }}"
+                        width="100"></kendo-grid-column>
+                    <kendo-grid-column field="impactScore"
+                        title="{{ 'itrisk.management.dashboard.impact' | translate }}" width="100"></kendo-grid-column>
+                    <kendo-grid-column field="riskScore"
+                        title="{{ 'itrisk.management.risk.assessment.riskScore' | translate }}"
+                        width="90"></kendo-grid-column>
+                    <kendo-grid-column field="inherentRating"
+                        title="{{ 'itrisk.management.register.inherentRating' | translate }}" width="140">
+                        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                            <span [class.greenText]="dataItem.inherentRating=='Low'"
+                                [class.yellowText]="dataItem.inherentRating=='Medium'"
+                                [class.amberText]="dataItem.inherentRating=='Medium High'"
+                                [class.redText]="dataItem.inherentRating=='High'">{{dataItem.inherentRating}}
+                            </span>
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="riskMitigation"
+                        title="{{ 'itrisk.management.risk.classification.risk.mitigation' | translate }}"
+                        width="120"></kendo-grid-column>
+                    <kendo-grid-column field="riskControlEffectiveness"
+                        title="{{ 'itrisk.management.risk.classification.risk.control.effective' | translate }}"
+                        width="140"></kendo-grid-column>
+                    <kendo-grid-column field="residualRating"
+                        title="{{ 'itrisk.management.register.residualRating' | translate }}" width="145">
+                        <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                            <span [class.greenText]="dataItem.residualRating=='Low'"
+                                [class.yellowText]="dataItem.residualRating=='Medium'"
+                                [class.amberText]="dataItem.residualRating=='Medium High'"
+                                [class.redText]="dataItem.residualRating=='High'"> {{dataItem.residualRating}}
+                            </span>
+                        </ng-template>
+                    </kendo-grid-column>
+                </kendo-grid-pdf>
+            </kendo-grid>
+        </div>
+    </div>
+
+    <!-- EWRA REport -->
+    <div style="margin-top: 5px;" *ngIf="isEWRAReport">
+        <ng-template #template let-anchor>
+            <span>{{ anchor.nativeElement.innerText }}</span>
+        </ng-template>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="250">
+            <kendo-grid [kendoGridBinding]="reportData" [resizable]="true" [pageable]="true" [pageSize]="pageSize"
+                [skip]="skip" filterable="menu" [filterable]="true"
+                [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true" [sort]="sort"
+                [reorderable]="true" [resizable]="true" [columnMenu]="{ filter: true }"
+                (excelExport)="onExcelExport($event)" (filterChange)="onFilterChange($event)"
+                (sortChange)="onSortChange($event)" #grid="kendoGrid">
+                <kendo-grid-column title="{{ 'itrisk.management.common.srno' | translate }}" width="90"
+                    [includeInChooser]="false">
+                    <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+                        {{rowIndex+1}}
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="itriskUniqueId" title="{{ 'it.risk.control.risk.id' | translate }}"
+                    width="170">
+                </kendo-grid-column>
+
+                <kendo-grid-column field="itriskId"
+                    title="{{ 'itrisk.management.itrisk.assessment.assessmentID' | translate }}"
+                    width="145"></kendo-grid-column>
+                <kendo-grid-column field="financialYear"
+                    title="{{ 'itrisk.management.risk.monitoring.financialyear' | translate }}"
+                    width="145"></kendo-grid-column>
+                <kendo-grid-column field="financialPeriod" title="{{ 'master.financialPeriod' | translate }}"
+                    width="150"></kendo-grid-column>
+                <kendo-grid-column field="organization"
+                    title="{{ 'itrisk.management.risk.register.assessment.organisation' | translate }}"
+                    width="210"></kendo-grid-column>
+                <kendo-grid-column field="riskCategory"
+                    title="{{ 'itrisk.management.risk.library.riskcategory' | translate }}"
+                    width="160"></kendo-grid-column>
+                <kendo-grid-column field="riskSubCategory" title="{{ 'master.risk.sub.category' | translate }}"
+                    width="170"></kendo-grid-column>
+                <kendo-grid-column field="riskItem" title="{{ 'itrisk.management.itrisk.riskItem' | translate }}"
+                    width="180"></kendo-grid-column>
+                <kendo-grid-column field="riskOpportunityDesc"
+                    title="{{ 'it.risk.control.assessment.risk.opp.description' | translate }}" width="230">
+                </kendo-grid-column>
+                <kendo-grid-column field="riskConsiquences"
+                    title="{{ 'itrisk.risk.ewra.report.riskchances' | translate }}" width="200">
+                </kendo-grid-column>
+                <kendo-grid-column field="department" title="{{ 'itrisk.management.register.department' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="riskOwner" title="{{ 'itrisk.management.register.riskowner' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="likelihood"
+                    title="{{ 'itrisk.management.risk.assessment.liklyhood' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="likelihoodScore"
+                    title="{{ 'itrisk.risk.ewra.report.liklyhood.score' | translate }}" width="200"></kendo-grid-column>
+                <kendo-grid-column field="impact" title="{{ 'itrisk.risk.ewra.report.consequence' | translate }}"
+                    width="200">
+                </kendo-grid-column>
+                <kendo-grid-column field="impactScore"
+                    title="{{ 'itrisk.risk.ewra.report.consequence.score' | translate }}" width="230">
+                </kendo-grid-column>
+                <kendo-grid-column field="riskScore"
+                    title="{{ 'itrisk.management.risk.assessment.inherantRiskScore' | translate }}" width="200">
+                </kendo-grid-column>
+                <kendo-grid-column field="inherentRating"
+                    title="{{ 'itrisk.management.register.inherentriskrating' | translate }}" width="200">
+                    <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                        <span [class.greenText]="dataItem.inherentRating=='Low'"
+                            [class.yellowText]="dataItem.inherentRating=='Medium'"
+                            [class.amberText]="dataItem.inherentRating=='Medium High'"
+                            [class.redText]="dataItem.inherentRating=='High'">{{dataItem.inherentRating}}
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="inherentRiskClass"
+                    title="{{ 'itrisk.risk.ewra.report.ir.risk.class' | translate }}" width="200">
+                </kendo-grid-column>
+                <kendo-grid-column field="riskAppetite"
+                    title="{{ 'itrisk.management.risk.assessment.RiskAppetite' | translate }}" width="200">
+                </kendo-grid-column>
+                <kendo-grid-column field="mitigationControl"
+                    title="{{ 'itrisk.risk.ewra.report.ir.risk.controls' | translate }}" width="250">
+                </kendo-grid-column>
+                <kendo-grid-column field="riskControlEffectiveness"
+                    title="{{ 'itrisk.management.register.controleffectiveness' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="residualRating"
+                    title="{{ 'itrisk.management.risk.register.tab.risk.analysis.existing.controls.residual' | translate }}"
+                    width="200">
+                    <ng-template kendoGridCellTemplate let-dataItem let-rowIndex="rowIndex">
+                        <span [class.greenText]="dataItem.residualRating=='Low'"
+                            [class.yellowText]="dataItem.residualRating=='Medium'"
+                            [class.amberText]="dataItem.residualRating=='Medium High'"
+                            [class.redText]="dataItem.residualRating=='High'">{{dataItem.residualRating}}
+                        </span>
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="residualRiskClass"
+                    title="{{ 'itrisk.management.itrisk.assessment.residual.risk.score' | translate }}"
+                    width="200"></kendo-grid-column>
+                <kendo-grid-column field="contingencyPlan"
+                    title="{{ 'itrisk.risk.ewra.report.ir.risk.Contingency.plan' | translate }}" width="200">
+                </kendo-grid-column>
+                title="{{'itrisk.management.risk.register.it.risk.analysis.classification' | translate}}">
+                <kendo-grid-column field="contingencyPlansDeadline"
+                    title="{{ 'itrisk.risk.ewra.report.ir.risk.migration.plan.deadline' | translate }}"
+                    width="335"></kendo-grid-column>
+                <kendo-grid-column field="contingencyPlanStatus"
+                    title="{{ 'itrisk.risk.ewra.report.ir.risk.migration.plan.status' | translate }}"
+                    width="230"></kendo-grid-column>
+            </kendo-grid>
+        </div>
+    </div>
+</kendo-card>
+
+<grc-loading *ngIf="isLoading"></grc-loading>

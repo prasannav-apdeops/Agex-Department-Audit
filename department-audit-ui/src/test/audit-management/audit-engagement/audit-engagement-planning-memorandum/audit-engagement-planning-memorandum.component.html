@@ -1,0 +1,379 @@
+<div class="audit-custom-panel">
+  <!--Title Bar with Action Buttons-->
+  <kendo-card class="m-b-10 full-width-card-admo my-4">
+    <kendo-card-header class="k-hbox px-20 py-13">
+      <div class="d-flex justify-content-between" style="width: 100%">
+        <h1 class="m-0 p-0">
+          {{ "iap.pm.PLANNING_MEMORANDUM.SECTION_TITLE" | translate }}
+        </h1>
+        <div class="d-flex gap-10">
+          <ng-container>
+            <strong [ngClass]="{
+                'text-warning': data.vStatus === 'In Review',
+                'text-success': data.vStatus !== 'In Review'
+              }" class="fs-18">
+              {{ data.vStatus }}
+            </strong>
+
+            <!-- Maker -->
+            <button kendoButton iconClass="k-icon k-i-check-outline" [primary]="true" [disabled]="isViewOnly"
+              *ngIf="userGroup === 'Maker'" (click)="onSubmission('In Review', null, null)">
+              Submit For Review
+            </button>
+
+            <!-- Checker -->
+            <button kendoButton iconClass="k-icon k-i-check-outline" [primary]="true" [disabled]="
+                !(
+                  data.vStatus === 'In Review' &&
+                  data.vCheckerStatus !== 'Proceed'
+                )
+              " *ngIf="userGroup === 'Checker'" (click)="onSubmission('In Progress', 'Reset', null)">
+              Decline
+            </button>
+
+            <button kendoButton iconClass="k-icon k-i-check-outline" [primary]="true" [disabled]="
+                !(
+                  data.vStatus === 'In Review' &&
+                  data.vCheckerStatus !== 'Proceed'
+                )
+              " *ngIf="userGroup === 'Checker'" (click)="onSubmission('In Review', 'Proceed', null)">
+              Accept
+            </button>
+
+            <!-- Approver -->
+            <button kendoButton iconClass="k-icon k-i-check-outline" [primary]="true" [disabled]="
+                !(
+                  data.vStatus === 'In Review' &&
+                  data.vCheckerStatus === 'Proceed' &&
+                  data.vApproverStatus !== 'Approved' &&
+                  data.vApproverStatus !== 'Reject'
+                )
+              " *ngIf="userGroup === 'Approver'" (click)="onSubmission('Rejected', 'Proceed', 'Rejected')">
+              Reject
+            </button>
+
+            <button kendoButton iconClass="k-icon k-i-check-outline" [primary]="true" [disabled]="
+                !(
+                  data.vStatus === 'In Review' &&
+                  data.vCheckerStatus === 'Proceed' &&
+                  data.vApproverStatus !== 'Approved' &&
+                  data.vApproverStatus !== 'Reject'
+                )
+              " *ngIf="userGroup === 'Approver'" (click)="onSubmission('Approved', 'Proceed', 'Approved')">
+              Approve
+            </button>
+          </ng-container>
+
+          <kendo-dropdownbutton class="export" [data]="[{ text: 'PDF', icon: 'pdf' }]"
+            [popupSettings]="{ align: 'right', popupClass: 'export-grid-menu' }" [buttonClass]="'export-grid-menu-btn'"
+            (itemClick)="onExportClick()" [disabled]="!enableExport">
+            <div class="d-flex gap-6">
+              <img src="\assets\images\download-file-icon.png" class="download-file-icon" />
+              <span class="fw-500 text-dark">Export As</span>
+              <span class="k-icon k-i-arrow-60-down k-i-arrow-chevron-down"></span>
+            </div>
+          </kendo-dropdownbutton>
+        </div>
+      </div>
+    </kendo-card-header>
+  </kendo-card>
+  <!--Audit Objectives-->
+  <kendo-card class="m-b-10 full-width-card-admo my-4">
+    <kendo-card-header class="k-hbox px-20 py-13">
+      <div class="d-flex justify-content-between" style="width: 100%">
+        <h1 class="p-0 m-0">Audit Objectives</h1>
+        <div class="k-icon k-i-arrow-chevron-up arrow-updown-darkprime" (click)="toggleCollapse($event)"></div>
+      </div>
+    </kendo-card-header>
+    <kendo-card-body>
+      <div class="content collapse show" *ngIf="coverageDetails">
+        {{coverageDetails['objective']}}
+      </div>
+    </kendo-card-body>
+  </kendo-card>
+  <!--Scope of Work-->
+  <kendo-card class="m-b-10 full-width-card-admo my-4">
+    <kendo-card-header class="k-hbox px-20 py-13">
+      <div class="d-flex justify-content-between" style="width: 100%">
+        <h1 class="p-0 m-0">Scope of Work</h1>
+        <div class="k-icon k-i-arrow-chevron-up arrow-updown-darkprime" (click)="toggleCollapse($event)"></div>
+      </div>
+    </kendo-card-header>
+    <kendo-card-body>
+      <div class="content collapse show"*ngIf="coverageDetails">
+        {{coverageDetails['scope']}}
+      </div>
+    </kendo-card-body>
+  </kendo-card>
+  <!--Audit Approach-->
+  <kendo-card class="m-b-10 full-width-card-admo my-4">
+    <kendo-card-header class="k-hbox px-20 py-13">
+      <div class="d-flex justify-content-between" style="width: 100%">
+        <h1 class="p-0 m-0">Audit Approach</h1>
+        <div class="d-flex gap-10">
+          <ng-container *ngIf="!isViewOnly">
+            <button kendoButton iconClass="k-icon k-i-close-outline" (click)="onCancel('Audit Approach')">
+              Cancel
+            </button>
+            <button kendoButton [primary]="true" icon="save"
+              (click)="onSaveDetails('Audit Approach', 'vAuditApproach')">
+              Save
+            </button>
+          </ng-container>
+          <div class="k-icon k-i-arrow-chevron-up arrow-updown-darkprime" (click)="toggleCollapse($event)"></div>
+        </div>
+      </div>
+    </kendo-card-header>
+    <kendo-card-body>
+      <div class="content collapse show">
+        <ng-container *ngIf="!isViewOnly">
+          <kendo-textarea [(ngModel)]="data.vAuditApproach" [rows]="6" [cols]="40"
+            [placeholder]="'Enter Audit Approach'" [style.height.px]="200"></kendo-textarea>
+        </ng-container>
+
+        <div *ngIf="isViewOnly" class="plain-text-display">
+          {{ data.vAuditApproach }}
+        </div>
+      </div>
+    </kendo-card-body>
+  </kendo-card>
+  <!--Key Deliverables and MileStones -->
+  <kendo-card class="m-b-10 full-width-card-admo my-4">
+    <kendo-card-header class="k-hbox px-20 py-13">
+      <div class="d-flex justify-content-between" style="width: 100%">
+        <h1 class="p-0 m-0">Key Milestones and Deliverables</h1>
+        <div class="d-flex gap-10">
+          <ng-container *ngIf="!isViewOnly">
+            <button kendoButton iconClass="k-icon k-i-close-outline"
+              (click)="onCancel('Key Milestones and Deliverables')">
+              Cancel
+            </button>
+            <button kendoButton [primary]="true" icon="save" (click)="
+                onSaveDetails(
+                  'Key Milestones and Deliverables',
+                  'deliverableData'
+                )
+              ">
+              Save
+            </button>
+          </ng-container>
+          <div class="k-icon k-i-arrow-chevron-up arrow-updown-darkprime" (click)="toggleCollapse($event)"></div>
+        </div>
+      </div>
+    </kendo-card-header>
+    <kendo-card-body>
+      <div class="content collapse show">
+        <kendo-grid [data]="deliverableData" [resizable]="true">
+          <kendo-grid-column [title]="'Milestone'" [width]="100">
+            <ng-template kendoGridCellTemplate let-dataItem>
+              <ng-container *ngIf="isViewOnly">
+                {{ dataItem["vMilestone"] }}
+              </ng-container>
+              <ng-container *ngIf="!isViewOnly">
+                <kendo-dropdownlist [(ngModel)]="dataItem['vMilestone']" [data]="['', 'One', 'Two']"
+                  [disabled]="!dataItem.isAdd" [placeholder]="'Select Milestone'">
+                </kendo-dropdownlist>
+              </ng-container>
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column [title]="'Audit activities'" [width]="100">
+            <ng-template kendoGridCellTemplate let-dataItem>
+              <ng-container *ngIf="isViewOnly">
+                {{ dataItem["vAuditActivities"] }}
+              </ng-container>
+              <ng-container *ngIf="!isViewOnly">
+                <input kendoTextBox [id]="vAuditActivities" style="width: 100%" [type]="'string'"
+                  [(ngModel)]="dataItem['vAuditActivities']" [disabled]="!dataItem.isAdd"
+                  [placeholder]="'Audit activities'" />
+              </ng-container>
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column [title]="'From Date'" [width]="100">
+            <ng-template kendoGridCellTemplate let-dataItem>
+              <ng-container *ngIf="isViewOnly">
+                {{ dataItem["vFromDate"] | date : "dd/MM/YYYY" }}
+              </ng-container>
+              <ng-container *ngIf="!isViewOnly">
+                <kendo-datepicker [(ngModel)]="dataItem['vFromDate']" placeholder="DD/MM/YYYY" [format]="'dd/MM/yyyy'"
+                  [disabled]="!dataItem.isAdd" [min]="iap_from" [max]="iap_to"></kendo-datepicker>
+              </ng-container>
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column [title]="'To Date'" [width]="100">
+            <ng-template kendoGridCellTemplate let-dataItem>
+              <ng-container *ngIf="isViewOnly">
+                {{ dataItem["vToDate"] | date : "dd/MM/YYYY" }}
+              </ng-container>
+              <ng-container *ngIf="!isViewOnly">
+                <kendo-datepicker [(ngModel)]="dataItem['vToDate']" placeholder="DD/MM/YYYY" [format]="'dd/MM/yyyy'"
+                  [disabled]="!dataItem.isAdd" [min]="iap_from" [max]="iap_to"></kendo-datepicker>
+              </ng-container>
+            </ng-template>
+          </kendo-grid-column>
+          <kendo-grid-column title="Take Actions" width="40" *ngIf="!isViewOnly">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex">
+              <div class="d-flex gap-10">
+                <span class="k-icon circle-17 d-flex {{
+                    rowIndex > 0
+                      ? 'k-i-pencil fs-9 bg-success'
+                      : deliverableIndex > 0
+                      ? 'k-i-check bg-success'
+                      : 'k-i-plus bg-warning'
+                  }}" (click)="onAddDeliverable(rowIndex)"></span>
+                <span class="k-icon k-i-close circle-17 d-flex bg-danger"
+                  (click)="onRemoveDeliverable(rowIndex)"></span>
+              </div>
+            </ng-template>
+          </kendo-grid-column>
+        </kendo-grid>
+      </div>
+    </kendo-card-body>
+  </kendo-card>
+  <!--Draft Report-->
+  <kendo-card class="m-b-10 full-width-card-admo my-4">
+    <kendo-card-header class="k-hbox px-20 py-13">
+      <div class="d-flex justify-content-between" style="width: 100%">
+        <h1 class="p-0 m-0">Draft Report</h1>
+        <div class="d-flex gap-10">
+          <ng-container *ngIf="!isViewOnly">
+            <button kendoButton iconClass="k-icon k-i-close-outline" (click)="onCancel('Draft Report')">
+              Cancel
+            </button>
+            <button kendoButton [primary]="true" icon="save" (click)="onSaveDetails('Draft Report', 'vDraftReport')">
+              Save
+            </button>
+          </ng-container>
+          <div class="k-icon k-i-arrow-chevron-up arrow-updown-darkprime" (click)="toggleCollapse($event)"></div>
+        </div>
+      </div>
+    </kendo-card-header>
+    <kendo-card-body>
+      <div class="content collapse show">
+        <kendo-textarea *ngIf="!isViewOnly" [(ngModel)]="data.vDraftReport" [rows]="6" [cols]="40"
+          [placeholder]="'Enter Draft Report'" [style.height.px]="200"></kendo-textarea>
+
+        <div *ngIf="isViewOnly" class="plain-text-display">
+          {{ data.vDraftReport }}
+        </div>
+      </div>
+    </kendo-card-body>
+  </kendo-card>
+  <!--Project Resource & Timing-->
+  <kendo-card class="m-b-10 full-width-card-admo my-4">
+    <kendo-card-header class="k-hbox px-20 py-13">
+      <div class="d-flex justify-content-between" style="width: 100%">
+        <h1 class="p-0 m-0">Project Resource & Timing</h1>
+        <div class="d-flex gap-10">
+          <ng-container *ngIf="!isViewOnly">
+            <button kendoButton iconClass="k-icon k-i-close-outline" (click)="onCancel('Project Resource & Timing')">
+              Cancel
+            </button>
+            <button kendoButton [primary]="true" icon="save" (click)="
+                onSaveDetails(
+                  'Project Resource & Timing',
+                  'vProjectResourceTiming'
+                )
+              ">
+              Save
+            </button>
+          </ng-container>
+          <div class="k-icon k-i-arrow-chevron-up arrow-updown-darkprime" (click)="toggleCollapse($event)"></div>
+        </div>
+      </div>
+    </kendo-card-header>
+    <kendo-card-body>
+      <div class="content collapse show">
+        <kendo-textarea *ngIf="!isViewOnly" [(ngModel)]="data.vProjectResourceTiming" [rows]="6" [cols]="40"
+          [placeholder]="'Enter Project Resource Timing'" [style.height.px]="200"></kendo-textarea>
+
+        <div *ngIf="isViewOnly" class="plain-text-display">
+          {{ data.vProjectResourceTiming }}
+        </div>
+      </div>
+    </kendo-card-body>
+  </kendo-card>
+  <!--Checker Remarks-->
+  <kendo-card class="m-b-10 full-width-card-admo my-4" *ngIf="userGroup == 'Checker' || userGroup == 'Approver'">
+    <kendo-card-header class="k-hbox px-20 py-13">
+      <div class="d-flex justify-content-between" style="width: 100%">
+        <h1 class="p-0 m-0">Checker Remarks</h1>
+        <div class="d-flex gap-10">
+          <ng-container *ngIf="
+              userGroup === 'Checker' &&
+              data.vStatus === 'In Review' &&
+              (data.vCheckerStatus == null || data.vCheckerStatus == '')
+            ">
+            <button kendoButton iconClass="k-icon k-i-close-outline">
+              Cancel
+            </button>
+            <button kendoButton [primary]="true" icon="save"
+              (click)="onSaveDetails('Checker Remarks', 'vCheckerRemarks')">
+              Save
+            </button>
+          </ng-container>
+          <div class="k-icon k-i-arrow-chevron-up arrow-updown-darkprime" (click)="toggleCollapse($event)"></div>
+        </div>
+      </div>
+    </kendo-card-header>
+    <kendo-card-body>
+      <div class="content collapse show">
+        <kendo-textarea *ngIf="
+            (data.vCheckerStatus == '' || data.vCheckerStatus == null) &&
+              data.vStatus == 'In Review' &&
+              userGroup === 'Checker';
+            else viewRemarks
+          " [(ngModel)]="data.vCheckerRemarks" [rows]="6" [cols]="40" [placeholder]="'Enter Checker Remarks'"
+          [style.height.px]="200"></kendo-textarea>
+
+        <ng-template #viewRemarks>
+          <div *ngIf="isViewOnly" class="plain-text-display">
+            {{ data.vCheckerRemarks }}
+          </div>
+        </ng-template>
+      </div>
+    </kendo-card-body>
+  </kendo-card>
+  <!--Approver Remarks-->
+  <kendo-card class="m-b-10 full-width-card-admo my-4" *ngIf="userGroup == 'Approver'">
+    <kendo-card-header class="k-hbox px-20 py-13">
+      <div class="d-flex justify-content-between" style="width: 100%">
+        <h1 class="p-0 m-0">Approver Remarks</h1>
+        <div class="d-flex gap-10">
+          <ng-container *ngIf="
+              userGroup === 'Approver' &&
+              data.vCheckerStatus === 'Proceed' &&
+              data.vStatus === 'In Review' &&
+              (data.vApproverStatus == null || data.vApproverStatus == '')
+            ">
+            <button kendoButton iconClass="k-icon k-i-close-outline">
+              Cancel
+            </button>
+            <button kendoButton [primary]="true" icon="save"
+              (click)="onSaveDetails('Maker Remarks', 'vReviewComments')">
+              Save
+            </button>
+          </ng-container>
+          <div class="k-icon k-i-arrow-chevron-up arrow-updown-darkprime" (click)="toggleCollapse($event)"></div>
+        </div>
+      </div>
+    </kendo-card-header>
+
+    <kendo-card-body>
+      <div class="content collapse show">
+        <kendo-textarea *ngIf="
+            (data.vApproverStatus == '' || data.vApproverStatus == null) &&
+              data.vStatus == 'In Review' &&
+              userGroup === 'Approver';
+            else viewRemarks
+          " [(ngModel)]="data.vReviewComments" [rows]="6" [cols]="40" [placeholder]="'Enter Approver Remarks'"
+          [style.height.px]="200"></kendo-textarea>
+
+        <ng-template #viewRemarks>
+          <div *ngIf="isViewOnly" class="plain-text-display">
+            {{ data.vReviewComments }}
+          </div>
+        </ng-template>
+      </div>
+    </kendo-card-body>
+  </kendo-card>
+</div>

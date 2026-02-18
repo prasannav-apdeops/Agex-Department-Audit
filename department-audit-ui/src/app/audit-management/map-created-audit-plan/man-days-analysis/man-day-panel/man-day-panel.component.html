@@ -1,0 +1,20 @@
+<kendo-card class="create-user-card">
+    <div style="margin-bottom: 15px">
+        <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+            <span class="page-header">{{ 'admo.master.audit.mandaybreakuptitle' | translate }}</span>
+        </kendo-splitter-pane>
+    </div>
+    <div class="divider">
+        <kendo-label text="{{ 'admo.details.select' | translate }}*" class="field-label"></kendo-label>
+        <kendo-dropdownlist class="dd-w" [(data)]="breakupTypes"  valueField="value"
+         textField="text"[valuePrimitive]="true" [(ngModel)]="selectedBreakup"
+                  [(itemDisabled)]="itemDisabled"
+
+            (valueChange)="onChange($event)">
+        </kendo-dropdownlist>
+    </div>
+    <br>
+    <grc-stage-wise-breakup *ngIf="showStgWise" (statusDropdown)="dropdownCheck($event)"></grc-stage-wise-breakup>
+    <grc-man-days-in-house *ngIf="showInHouse" (statusDropdown)="callRemainingDays()"></grc-man-days-in-house>
+    <grc-resource-wise-breakup *ngIf="showResourceWise" (statusDropdown)="callRemainingDays()"></grc-resource-wise-breakup>
+</kendo-card>

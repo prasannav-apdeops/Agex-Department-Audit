@@ -1,0 +1,110 @@
+<div class="main-divider" *ngIf="isAddViewInherentRisk" [formGroup]="inherentRiskForm">
+    <div class="main-divider-admo-group">
+        <div class="divider-admo-create-risk m-t-10px">
+            <kendo-label text="{{'admo.risk.assessment.inherent.risk.likelihood'|translate}} *"
+                class="admo-field-label"></kendo-label>
+            <kendo-dropdownlist (valueChange)="likelihoodValueChange($event)" [data]="likelihoodRatingList"
+                [textField]="'likelihood'" formControlName="likelihoodScore" [valueField]="'likelihood'"
+                [valuePrimitive]="true"></kendo-dropdownlist>
+            <kendo-formerror>
+                <div
+                    *ngIf="inherentRiskForm.controls.likelihoodScore.touched && inherentRiskForm.controls.likelihoodScore.errors?.required">
+                    {{ 'admo.risk.assessment.inherent.risk.likelihood.is.req' | translate }}
+                </div>
+            </kendo-formerror>
+        </div>
+        <div class="divider-admo-create-risk m-t-10px" *ngIf="isLikelihoodRating">
+            <kendo-label text="{{'admo.risk.assessment.inherent.risk.likelihood.rating'|translate}} *"
+                class="admo-field-label"></kendo-label>
+            <input kendoTextBox formControlName="likelihoodRating" readonly />
+        </div>
+
+        <div class="divider-admo-create-risk m-t-10px">
+            <kendo-label text="{{'admo.risk.assessment.inherent.risk.impact'|translate}} *"
+                class="admo-field-label"></kendo-label>
+            <kendo-dropdownlist [data]="likelihoodRatingList" (valueChange)="impactValueChange($event)"
+                [textField]="'likelihood'" formControlName="impactScore" [valueField]="'likelihood'"
+                [valuePrimitive]="true"></kendo-dropdownlist>
+            <kendo-formerror>
+                <div
+                    *ngIf="inherentRiskForm.controls.impactScore.touched && inherentRiskForm.controls.impactScore.errors?.required">
+                    {{'admo.risk.assessment.inherent.risk.impact.is.req'|translate}}
+                </div>
+            </kendo-formerror>
+        </div>
+
+        <div class="divider-admo-create-risk m-t-10px" *ngIf="isImpactRating">
+            <kendo-label text="{{'admo.risk.assessment.inherent.risk.impact.rating'|translate}} *"
+                class="admo-field-label"></kendo-label>
+            <input kendoTextBox formControlName="impactRating" readonly />
+        </div>
+
+        <div class="divider-admo-create-risk m-t-10px" *ngIf="isImpactRating">
+            <kendo-label text="{{'admo.risk.assessment.inherent.risk.value'|translate}} *"
+                class="admo-field-label"></kendo-label>
+            <input kendoTextBox formControlName="riskValue" readonly />
+        </div>
+
+        <div class="divider-admo-create-risk m-t-10px" *ngIf="isImpactRating">
+            <kendo-label text="{{'admo.risk.assessment.inherent.risk.rating'|translate}} *"
+                class="admo-field-label"></kendo-label>
+            <input kendoTextBox formControlName="inherentRiskRating" [ngClass]="getRiskColorClass(riskLevel)"
+                readonly />
+        </div>
+
+    </div>
+</div>
+<div class="main-divider" *ngIf="!isAddViewInherentRisk">
+    <div class="main-divider-admo-group">
+        <div class="divider-admo-create-risk m-t-10px">
+            <kendo-label text="{{'admo.risk.assessment.inherent.risk.likelihood'|translate}} *"
+                class="admo-field-label"></kendo-label>
+            <div> {{viewInherentList?.likelihoodScore}} </div>
+
+        </div>
+        <div class="divider-admo-create-risk m-t-10px">
+            <kendo-label text="{{'admo.risk.assessment.inherent.risk.likelihood.rating'|translate}} *"
+                class="admo-field-label"></kendo-label>
+            <div> {{viewInherentList?.likelihoodRating}} </div>
+        </div>
+
+        <div class="divider-admo-create-risk m-t-10px">
+            <kendo-label text="{{'admo.risk.assessment.inherent.risk.impact'|translate}} *"
+                class="admo-field-label"></kendo-label>
+            <div> {{viewInherentList?.impactScore}} </div>
+
+        </div>
+
+        <div class="divider-admo-create-risk m-t-10px">
+            <kendo-label text="{{'admo.risk.assessment.inherent.risk.impact.rating'|translate}} *"
+                class="admo-field-label"></kendo-label>
+            <div> {{viewInherentList?.impactRating}} </div>
+        </div>
+
+        <div class="divider-admo-create-risk m-t-10px">
+            <kendo-label text="{{'admo.risk.assessment.inherent.risk.value'|translate}} *"
+                class="admo-field-label"></kendo-label>
+            <div> {{viewInherentList?.riskValue}} </div>
+        </div>
+
+        <div class="divider-admo-create-risk m-t-10px">
+            <kendo-label text="{{'admo.risk.assessment.inherent.risk.rating'|translate}} *"
+                class="admo-field-label"></kendo-label>
+            <div [ngClass]="getRiskColorClass(viewInherentList?.inherentRiskRating)">
+                {{viewInherentList?.inherentRiskRating}} </div>
+        </div>
+    </div>
+</div>
+<div class="header-container-admo ">
+    <button class="btn-right admo-left-10 border-radius-4px" kendoButton [primary]="false"
+        (click)="cancelInherentRisk()">{{ 'master.common.cancel' | translate }}
+    </button>
+    <button class="btn-right border-radius-4px" *ngIf="isSaveUpdate" kendoButton [primary]="true"
+        [disabled]="isSaveUpdateDisable" (click)="saveInherentRisk()">
+        {{saveUpdateText | translate }}
+    </button>
+    <button *ngIf="!isEditInherentRisk" class="btn-right border-radius-4px" kendoButton [primary]="true"
+        (click)="editValue()">
+        {{'admo.master.management.edit' | translate }}
+    </button>
+</div>

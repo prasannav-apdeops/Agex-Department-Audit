@@ -1,0 +1,124 @@
+:host ::ng-deep .k-splitter-flex .k-splitbar {
+    visibility: hidden;
+}
+
+.ews-field-label{
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+
+.ews-field-value{
+    color: rgba(0, 0, 0, 0.87);
+}
+.basic-details-splitter {
+    border-style: none;
+    background-color: transparent;
+    margin-top:15px;
+}
+
+
+
+.user-creation-header{
+    background-color: #f6f6f6 !important;
+    border-style: none;
+    margin-bottom: 10px;
+}
+
+.page-header {
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.87);
+    font-weight: bold;
+}
+
+.create-user-card{
+    width: 100% !important;
+    padding: 20px 20px;
+    margin-right: 50px;
+}
+.ct-btn{
+    margin-right: 16px;
+    margin-bottom: 10px;
+}
+.divider{   
+    display: inline-grid;
+    width: 25%;
+    vertical-align: top;
+}
+.main-divider{
+    margin-bottom: 25px;
+}
+
+.show-buttons-small{
+    display: none;
+}
+.show-buttons-large{
+    display: block;
+    float: right;
+}
+@media screen and (max-width: 770px) {
+    .create-user-card{
+        width: 100% !important;
+        padding: 20px 20px;
+    }
+    .divider{
+        display: block;
+        margin-bottom: 15px;
+    }
+    .main-divider{
+        display: block;
+    }
+    .show-buttons-small{
+        display: block;
+        margin-top: 16px;
+    }
+    .show-buttons-large{
+        display: none;        
+    }
+  }
+
+  @media screen and (max-width: 420px) {
+    .create-user-card{
+        width: 90% !important;
+        padding: 20px 20px;
+    }
+    .divider{
+        display: block;
+        margin-bottom: 15px;
+    }
+    .main-divider{
+        display: block;
+    }
+    .show-buttons-small{
+        display: block;
+    }
+    .show-buttons-large{
+        display: none;
+    }
+  }
+
+::ng-deep .k-splitter{
+    border-style: none;
+}
+
+.grid-header{
+    margin-bottom: 10px;
+    margin-top: 10px;
+}
+
+.cnfirmButton{
+    width: 75px;
+    border-radius: 15px;
+  }
+
+  .field-label{
+    display: block;
+  }
+
+.field-content{
+    display: contents;
+}
+
+.title-header {
+    display: flex;
+    margin: 10px 0 10px 0;
+}

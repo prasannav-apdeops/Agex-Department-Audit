@@ -1,0 +1,95 @@
+.main-divider{
+//   display: flex;
+//   justify-content: flex-start; 
+//   align-items: center;
+}
+
+.divider{
+    display: inline-grid;
+    width: 20%;
+    margin-right: 20px;
+}
+
+.divider-2{
+    display: inline-grid;
+    width: 52%;
+    margin-right: 20px;
+}
+
+.text-width {
+    width: 500px;
+}
+
+.dropdownclass{
+    display: block;
+}
+
+.pt-10{
+    padding-top: 10px;
+}
+
+.divider-52{
+    flex-basis: 52%;
+}
+
+.text-area{
+    display: block;
+    width: 100%;
+}
+.text-box{
+    display: block;
+}
+
+.ct-btn{
+    margin-right: 10px;
+}
+
+
+.span-color{
+    color: #1976d2;
+    font-weight: bold;
+}
+.header-span{
+     font-weight: bold;
+}
+.main-footer{
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    padding-top: 16px;
+}
+
+.main-footer-grid{
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-end;     
+}
+
+.m-0{
+    margin: 0px;
+}
+
+.top {
+    margin-top: 10px;
+}
+
+::ng-deep .dropdownclass.hg-bg .k-dropdown-wrap {
+  color: #ff0000 !important;
+}
+
+::ng-deep .dropdownclass.lw-bg .k-dropdown-wrap {
+  color: #00ff00 !important;
+}
+
+::ng-deep .dropdownclass.md-bg .k-dropdown-wrap {
+  color: #ffff00 !important;
+}
+
+.custom-icon-btn .k-icon {
+  color: #656565 !important;
+}
+
+.ct-btn {
+  float: right;
+  margin-bottom: 10px;
+}

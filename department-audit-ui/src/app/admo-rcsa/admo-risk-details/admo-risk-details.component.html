@@ -1,0 +1,215 @@
+<div class="table-content">
+    <ng-template #template let-anchor>
+        <span>{{ anchor.nativeElement.innerText }}</span>
+    </ng-template>
+    <div>
+        <div kendoTooltip showOn="none" [tooltipTemplate]="template" filter=".k-grid td"
+            (mouseover)="showTooltip($event)" tooltipWidth="400">
+                 <kendo-grid [kendoGridBinding]="gridDataReduce" [pageSize]="pageSize" [loading]="loading" filterable="menu"
+               [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [sortable]="true"
+                [sort]="sort" [reorderable]="true" [resizable]="true" 
+                 (edit)="editHandler($event)" (cancel)="cancelHandler($event)" (save)="saveHandler($event)"
+                (remove)="removeHandler($event)" (add)="addHandler($event)" [loading]="loading"
+                 [columnMenu]="{ filter: true }"
+                (filterChange)="onFilterChange($event)" (sortChange)="onSortChange($event)" #grid="kendoGrid">
+
+
+                <ng-template kendoGridToolbarTemplate>
+                    <button kendoGridAddCommand *ngIf="isHideActions && hasWriteAccess" class="border-radius-4px" [primary]="true">
+                        {{ 'admo.risk.assessment.ae.add' | translate }}
+                    </button>
+                    <button kendoButton (click)="backPage()" class="border-radius-4px assign-privilege-admo"
+                        [primary]="false">
+                        {{ 'admo.master.management.cancel' | translate }}
+                    </button>
+                </ng-template>
+
+                <kendo-grid-column field="aeRiskId" title="{{ 'admo.master.management.RiskId' | translate }}"
+                    width="180">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input [ngClass]="{ 'placeholder-active': !formGroup.get(column.field)?.value }"
+                            class="k-textbox border-none" readonly name="aeActivityUniqueId"
+                            [formControl]="formGroup.get(column.field)" />
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="aeActivity" title="{{ 'admo.risk.assessment.activity' | translate }}"
+                    width="250">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <kendo-dropdownlist #activityElement [data]="activityList"
+                            (valueChange)="activityChange($event)" [textField]="'description'"
+                            [formControl]="formGroup.get(column.field)" [valueField]="'description'"
+                            [valuePrimitive]="true"></kendo-dropdownlist>
+
+                        <kendo-popup [anchor]="activityElement.wrapper"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            {{ 'admo.risk.assessment.activity.req' | translate }}
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="aeObjective" title="{{ 'admo.risk.assessment.objective' | translate }}"
+                    width="250">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <kendo-dropdownlist #objective [data]="objectiveList" [textField]="'description'"
+                            [formControl]="formGroup.get(column.field)" (valueChange)="objectiveChange($event)"
+                            [valueField]="'description'" [valuePrimitive]="true"></kendo-dropdownlist>
+                        <kendo-popup [anchor]="objective.wrapper"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            {{ 'admo.risk.assessment.objective.req' | translate }}
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="riskScenarioTitle"
+                    title="{{ 'admo.risk.assessment.riskScenarioTitle' | translate }}" width="250">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input name="riskScenarioTitle" #riskScenarioTitle class="k-textbox"
+                            [formControl]="formGroup.get(column.field)">
+                        <kendo-popup [anchor]="riskScenarioTitle"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            {{ 'admo.risk.assessment.riskScenarioTitle.req' | translate }}
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+
+
+                <kendo-grid-column field="riskDescription"
+                    title="{{ 'admo.risk.assessment.riskDescriptionStatement' | translate }}" width="250">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input name="riskDescription" #riskDescription class="k-textbox"
+                            [formControl]="formGroup.get(column.field)">
+                        <kendo-popup [anchor]="riskDescription"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            {{ 'admo.risk.assessment.riskDescriptionStatement.req' | translate }}
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="rootCause" title="{{ 'admo.risk.assessment.rootcause' | translate }}"
+                    width="250">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input name="rootCause" #rootCause class="k-textbox"
+                            [formControl]="formGroup.get(column.field)">
+                        <kendo-popup [anchor]="rootCause"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            {{ 'admo.risk.assessment.rootcause.req' | translate }}
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="consequences" title="{{ 'admo.risk.assessment.consequences' | translate }}"
+                    width="250">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input name="consequences" #consequences class="k-textbox"
+                            [formControl]="formGroup.get(column.field)">
+                        <kendo-popup [anchor]="consequences"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            {{ 'admo.risk.assessment.consequences.req' | translate }}
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="riskType" title="{{ 'admo.master.management.Risk.category' | translate }}"
+                    width="250">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <kendo-dropdownlist #riskType [data]="riskTypeList" [textField]="'riskCategoryName'"
+                            [formControl]="formGroup.get(column.field)" [valueField]="'riskCategoryName'"
+                            [valuePrimitive]="true"></kendo-dropdownlist>
+                        <kendo-popup [anchor]="riskType.wrapper"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            {{ 'admo.master.management.Risk.category.req' | translate }}
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="riskClassification" title="{{ 'admo.risk.classification' | translate }}"
+                    width="250">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <kendo-dropdownlist #riskClassification [data]="RiskClassificationList"
+                            [textField]="'riskClassificationName'" [formControl]="formGroup.get(column.field)"
+                            [valueField]="'riskClassificationName'" [valuePrimitive]="true"></kendo-dropdownlist>
+                        <kendo-popup [anchor]="riskClassification.wrapper"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            {{ 'admo.master.management.Risk.Classification.required' | translate }}
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+                <kendo-grid-column field="riskOwner" title="{{ 'admo.master.management.risk.owner' | translate }}"
+                    width="250">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input name="riskOwner" #riskOwner class="k-textbox"
+                            [formControl]="formGroup.get(column.field)">
+                        <kendo-popup [anchor]="riskOwner"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            {{ 'admo.master.management.risk.owner.req' | translate }}
+                        </kendo-popup>
+                    </ng-template>
+                </kendo-grid-column>
+
+
+                <kendo-grid-column field="aeRemarks" title="{{ 'admo.risk.details.risk.remarks' | translate }}"
+                    width="250">
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input name="aeRemarks" #aeRemarks class="k-textbox"
+                            [formControl]="formGroup.get(column.field)">
+                    </ng-template>
+                </kendo-grid-column>
+
+                <kendo-grid-column field="aeAttachmentLink"
+                    title="{{ 'admo.risk.details.risk.attachment.link' | translate }}" width="250">
+                    <ng-template kendoGridCellTemplate let-dataItem>
+                        <a *ngIf="dataItem.aeAttachmentLink" [href]="dataItem.aeAttachmentLink" class="under-link-attachment" target="_blank"
+                            rel="noopener noreferrer">
+                            {{ dataItem.aeAttachmentLink }}
+                        </a>
+                    </ng-template>
+                    <ng-template kendoGridEditTemplate let-column="column" let-formGroup="formGroup" let-isNew="isNew">
+                        <input name="aeAttachmentLink" #aeAttachmentLink class="k-textbox" [formControl]="formGroup.get(column.field)">
+                        <!-- <kendo-popup [anchor]="aeAttachmentLink"
+                            *ngIf="formGroup.get(column.field).invalid && !(isNew && formGroup.get(column.field).untouched)"
+                            popupClass="k-widget k-tooltip k-tooltip-validation k-invalid-msg">
+                            <span class="k-icon k-i-warning"></span>
+                            {{ 'admo.risk.details.attachment.error' | translate }}
+                        </kendo-popup> -->
+                    </ng-template>
+                    
+                </kendo-grid-column>
+                <kendo-grid-command-column title="{{ 'itrisk.management.risk.register.it.risk.actions' | translate }}"
+                    width="200">
+                    <ng-template kendoGridCellTemplate let-isNew="isNew" let-dataItem *ngIf="isHideActions && hasWriteAccess">
+                        <div>
+                            <button kendoGridEditCommand [primary]="true">
+                                {{'itrisk.management.common.edit' | translate }}</button>
+                            <button kendoGridRemoveCommand class="admo-left-10">
+                                {{ 'itrisk.management.common.remove' | translate }}
+                            </button>
+                            <button kendoGridSaveCommand [disabled]="formGroup?.invalid">{{isNew ? 'Add' : 'Update'}}
+                            </button>
+                            <button kendoGridCancelCommand class="admo-left-10">{{isNew ? 'Discard' :'Cancel'}}
+                            </button>
+                        </div>
+                    </ng-template>
+                </kendo-grid-command-column>
+            </kendo-grid>
+        </div>
+    </div>
+</div>

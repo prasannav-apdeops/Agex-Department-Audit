@@ -1,0 +1,39 @@
+<kendo-card class="create-bulk-user-card">
+    <div class="header-container">
+        <div>
+            <kendo-splitter-pane [collapsible]="false" [resizable]="false" size="89%">
+                <span class="page-header">{{ 'itrisk.management.risk.library.createrisk' | translate }}</span>
+            </kendo-splitter-pane>
+        </div>
+        <div class="show-buttons-large">
+            <button class="ct-btn" kendoButton [primary]="false" (click)="clearFiles(upload)">
+                {{ 'itrisk.management.common.cancel' | translate }}
+            </button>
+            <button class="ct-btn" kendoButton [primary]="true" (click)="createUsers(upload)">
+                {{ 'itrisk.management.common.create' | translate }}
+            </button>
+        </div>
+    </div>
+
+    <div class="items">
+        <a href="./assets/Sample_Risk_Library_bulkuploadfile.xlsx" download title="Risk Sample File">
+            {{ 'itrisk.management.risk.library.risk.sample.file' | translate }}
+        </a>
+    </div>
+
+    <P>{{ 'Upload Excel' | translate }}</P>
+    <kendo-upload #upload [saveUrl]="uploadSaveUrl" [removeUrl]="uploadRemoveUrl" [saveField]="'file'"
+        [withCredentials]="false" [autoUpload]="false" [multiple]="false" (select)="onSelectEvent($event)"
+        (upload)="onUploadEvent($event)" (remove)="onRemoveEvent($event, upload)"
+        (success)="successEventHandler($event)" (error)="errorEventHandler($event)">
+    </kendo-upload>
+
+    <div class="show-buttons-small">
+        <button class="ct-btn" kendoButton [primary]="false" (click)="clearFiles(upload)">
+            {{ 'itrisk.management.common.cancel' | translate }}
+        </button>
+        <button class="ct-btn" kendoButton [primary]="true" (click)="createUsers(upload)">
+            {{ 'itrisk.management.common.create' | translate }}
+        </button>
+    </div>
+</kendo-card>

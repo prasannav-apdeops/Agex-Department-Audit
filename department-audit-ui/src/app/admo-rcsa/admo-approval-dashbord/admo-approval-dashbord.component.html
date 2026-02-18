@@ -1,0 +1,200 @@
+<grc-admo-summary></grc-admo-summary>
+
+
+<!-- <div class="wrapper-triple-expander">
+    <div class="expander-column">
+        <kendo-expansionpanel title="{{ 'admo.approval.dashboar.inherent.risk.status' | translate }}"
+            [expanded]="true" class="admo-expander"
+            >
+            <hr class="expand-separator-line" />
+            <div class="admo-expander-content" >
+                <kendo-grid class="admo-expand-grid" [kendoGridBinding]="item1.assessmentSummaryDetails" #grid1="kendoGrid">
+                    <kendo-grid-column field="riskLevel" title="Inherent risk" width="200"></kendo-grid-column>
+                    <kendo-grid-column field="count" title="Count" width="100"></kendo-grid-column>
+                </kendo-grid>
+            </div>
+        </kendo-expansionpanel>
+    </div>
+</div> -->
+
+<div class="admo-export-excel">
+    <button class="border-radius-4px" kendoButton [primary]="true" [disabled]="isExporting" (click)="exportFullDataToExcel()">
+        {{ 'admo.summary.export.excel' | translate }}
+    </button>
+</div>
+
+
+<div class="wrapper-two-expander">
+    <div class="expander-column">
+        <div class="admo-expander-title">
+            <p class="expander-title">{{ 'admo.summary.activity.wise.dashboard' | translate }}</p>
+            <hr class="expand-separator-line" />
+            <div class="admo-expander-content">
+                <ng-template #activityTooltip let-anchor>
+                    <span>{{ anchor.nativeElement.innerText }}</span>
+                </ng-template>
+
+
+                <div kendoTooltip showOn="none" [tooltipTemplate]="activityTooltip" filter=".k-grid td"
+                    (mouseover)="showTooltip($event)" tooltipWidth="250">
+                    <kendo-grid [loading]="loading" class="admo-expand-grid"
+                        [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [reorderable]="true"
+                        [resizable]="true" 
+                        [kendoGridBinding]="activityWiseSummary?.details" #grid1="kendoGrid">
+                        <kendo-grid-column field="aeActivity" title="{{ 'admo.summary.activity.name' | translate }}"
+                            width="300">
+                            <ng-template kendoGridFooterTemplate>
+                                <div class="merged-footer">
+                                    <strong>{{ 'admo.summary.average.total.risk' | translate }}</strong>
+                                </div>
+                            </ng-template>
+
+                        </kendo-grid-column>
+                        <kendo-grid-column field="residualRiskMgmt"
+                            title="{{ 'admo.summary.residual.rating' | translate }}" width="100">
+                            <ng-template kendoGridCellTemplate let-dataItem>
+                                <span [ngClass]="getResidualRiskColorClass(dataItem?.residualRiskMgmt)">
+                                    {{ dataItem?.residualRiskMgmt | translate }}
+                                </span>
+                            </ng-template>
+                            <ng-template kendoGridFooterTemplate>
+                            </ng-template>
+                        </kendo-grid-column>
+                        <kendo-grid-column field="riskValue" title="{{ 'admo.summary.average.inherent' | translate }}"
+                            width="80">
+                            <ng-template kendoGridFooterTemplate>
+                                {{ activityWiseSummary?.totalAverageInherent }}
+                            </ng-template>
+                        </kendo-grid-column>
+                        <kendo-grid-column field="evaluationOfCurrentControls"
+                            title="{{ 'admo.summary.average.residual' | translate }}" width="80">
+                            <ng-template kendoGridFooterTemplate>
+                                {{ activityWiseSummary?.totalAverageResidual }}
+                            </ng-template>
+                        </kendo-grid-column>
+                    </kendo-grid>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="expander-column">
+        <div class="admo-expander-title">
+            <p class="expander-title">{{ 'admo.summary.objective.wise.dashboard' | translate }}</p>
+            <hr class="expand-separator-line" />
+            <div class="admo-expander-content">
+                <ng-template #objectiveTooltip let-anchor>
+                    <span>{{ anchor.nativeElement.innerText }}</span>
+                </ng-template>
+                <div kendoTooltip showOn="none" [tooltipTemplate]="activityTooltip" filter=".k-grid td"
+                    (mouseover)="showTooltip2($event)" tooltipWidth="250">
+                    <kendo-grid [loading]="loading" class="admo-expand-grid"
+                        [ngStyle]="{'min-height': minGridHeight,'max-width':maxGridWidth}" [reorderable]="true"
+                        [resizable]="true" 
+                        [kendoGridBinding]="objectiveWiseSummary?.details" #grid1="kendoGrid">
+                        <kendo-grid-column field="aeObjective" title="{{ 'admo.summary.objective.name' | translate }}"
+                            width="300">
+                            <ng-template kendoGridFooterTemplate>
+                                <div class="merged-footer">
+                                    <strong>{{ 'admo.summary.average.assessment' | translate }}</strong>
+                                </div>
+                            </ng-template>
+
+                        </kendo-grid-column>
+                        <kendo-grid-column field="residualRiskMgmt"
+                            title="{{ 'admo.summary.residual.rating' | translate }}" width="100">
+                            <ng-template kendoGridCellTemplate let-dataItem>
+                                <span [ngClass]="getResidualRiskColorClass(dataItem?.residualRiskMgmt)">
+                                    {{ dataItem?.residualRiskMgmt | translate }}
+                                </span>
+                            </ng-template>
+                            <ng-template kendoGridFooterTemplate>
+                            </ng-template>
+                        </kendo-grid-column>
+                        <kendo-grid-column field="riskValue" title="{{ 'admo.summary.average.inherent' | translate }}"
+                            width="80">
+                            <ng-template kendoGridFooterTemplate>
+                                {{ objectiveWiseSummary?.totalAverageInherent }}
+                            </ng-template>
+                        </kendo-grid-column>
+                        <kendo-grid-column field="evaluationOfCurrentControls"
+                            title="{{ 'admo.summary.average.residual' | translate }}" width="80">
+                            <ng-template kendoGridFooterTemplate>
+                                {{ objectiveWiseSummary?.totalAverageResidual }}
+                            </ng-template>
+                        </kendo-grid-column>
+                    </kendo-grid>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="wrapper-triple-expander">
+    <div class="expander-column">
+        <div class="admo-expander-title">
+            <p class="expander-title">{{ 'admo.approval.dashboar.inherent.risk.status' | translate }}</p>
+            <hr class="expand-separator-line" />
+            <div class="admo-expander-content">
+                <kendo-grid [loading]="loading" class="admo-expand-grid"
+                    [kendoGridBinding]="imapctScore?.impactScoreDetails" #grid1="kendoGrid">
+                    <kendo-grid-column field="riskLevel"
+                        title="{{ 'admo.risk.assessment.perform.risk.inherent' | translate }}" width="200">
+                        <ng-template kendoGridCellTemplate let-dataItem>
+                            <span [ngClass]="getRiskColorClass(dataItem?.riskLevel)">
+                                {{ dataItem?.riskLevel | translate }}
+                            </span>
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="count" title="{{ 'admo.count' | translate }}"
+                        width="100"></kendo-grid-column>
+                </kendo-grid>
+            </div>
+        </div>
+    </div>
+    <div class="expander-column">
+        <div class="admo-expander-title">
+            <p class="expander-title">{{ 'admo.approval.dashboar.residual.risk.management.status' | translate }}</p>
+            <hr class="expand-separator-line" />
+            <div class="admo-expander-content">
+                <kendo-grid class="admo-expand-grid" [loading]="loading"
+                    [kendoGridBinding]="residualScore?.residualScoreDetails" #grid1="kendoGrid">
+                    <kendo-grid-column field="riskLevel" title="{{ 'admo.residual.risk.rating.summary' | translate }}"
+                        width="200">
+                        <ng-template kendoGridCellTemplate let-dataItem>
+                            <span [ngClass]="getResidualRiskColorClass(dataItem?.riskLevel)">
+                                {{ dataItem?.riskLevel | translate }}
+                            </span>
+                        </ng-template>
+                    </kendo-grid-column>
+                    <kendo-grid-column field="count" title="{{ 'admo.count' | translate }}"
+                        width="100"></kendo-grid-column>
+                </kendo-grid>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+<div class="wrapper-two-expander">
+    <div class="expander-column">
+        <div class="admo-expander-title">
+            <p class="expander-title">{{ 'admo.approval.dashboar.risk.type.wise.status' | translate }}</p>
+            <hr class="expand-separator-line" />
+            <div class="admo-expander-content">
+                <kendo-grid class="admo-expand-grid" [loading]="loading" [kendoGridBinding]="riskTypeSummaryDetails"
+                    #grid1="kendoGrid">
+                    <kendo-grid-column field="riskLevel"
+                        title="{{ 'admo.master.management.Risk.category' | translate }}" width="200">
+                    </kendo-grid-column>
+                    <kendo-grid-column field="count" title="{{ 'admo.count' | translate }}"
+                        width="100"></kendo-grid-column>
+                </kendo-grid>
+            </div>
+        </div>
+    </div>
+</div>
+
+<grc-admo-risk-details-summary></grc-admo-risk-details-summary>

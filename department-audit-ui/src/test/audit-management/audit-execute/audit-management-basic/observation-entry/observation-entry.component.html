@@ -1,0 +1,236 @@
+
+
+<div *ngIf="!readonly && !audit_complete">
+    <kendo-grid #myGridCA class="kendo-grid-table grid-x fieldWork" [kendoGridBinding]="view"  [pageable]="true"
+    [pageSize]="5"(add)="addHandler($event)" [resizable]="true"
+        (save)="saveHandler($event)" (remove)="removeHandler($event)" (cancel)="cancelHandler($event)"
+        (edit)="editHandler($event)">
+        <kendo-grid-column title="{{ 'admo.rcm.inr.os.grid.Sno' | translate }}" width="40" [includeInChooser]="false"
+            width="30">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-issNew="isNew">
+                <span *ngIf="!issNew">{{rowIndex+1}}</span>
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column title="{{ 'admo.rcm.inr.os.grid.ctrlid' | translate }}" field="obsUniqueId" width="150"
+            [includeInChooser]="false">
+            <ng-template kendoGridEditTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+                {{dataItem.obsUniqueId}}
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="obsDesc" title="{{ 'admo.rcm.inr.os.grid.ctrldesc' | translate }}"
+            [includeInChooser]="false">
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+                <!-- <kendo-textbox [formControl]="formGroup.get('controlDesc')" class="text-box" [value]=""></kendo-textbox> -->
+                <textarea class="text-area" [formControl]="formGroup.get('obsDesc')" kendoTextArea>
+     </textarea>
+            </ng-template>
+
+
+        </kendo-grid-column>
+         <kendo-grid-column field="dueDate" title="{{ 'admo.rcm.inr.os.grid.duedate' | translate }} (Optional)"
+             [includeInChooser]="false">
+             <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+<!-- {{dataItem.dueDate | date:'dd-MM-yyyy'}} -->
+ <span *ngIf="dataItem.dueDate">{{dataItem.dueDate | date:'dd-MM-yyyy'}}</span>
+             </ng-template>
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+                <!-- <kendo-textbox [formControl]="formGroup.get('controlDesc')" class="text-box" [value]=""></kendo-textbox> -->
+           <kendo-datepicker
+                  [formControl]="formGroup.get('dueDate')"
+                ></kendo-datepicker>
+            </ng-template>
+
+
+        </kendo-grid-column>
+        <kendo-grid-column field="obsResponse" title="{{ 'admo.rcm.inr.os.grid.ctrldesc' | translate }}"
+            *ngIf="roleApprover" [includeInChooser]="false">
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+                <!-- <kendo-textbox [formControl]="formGroup.get('controlDesc')" class="text-box" [value]=""></kendo-textbox> -->
+                <textarea class="text-area" [formControl]="formGroup.get('obsResponse')" kendoTextArea>
+     </textarea>
+            </ng-template>
+
+
+        </kendo-grid-column>
+        <kendo-grid-column field="sharePointLink" title="{{ 'admo.rcm.inr.os.grid.ctrldesc' | translate }}"
+            *ngIf="roleApprover" [includeInChooser]="false">
+            <ng-template kendoGridEditTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+                <!-- <kendo-textbox [formControl]="formGroup.get('controlDesc')" class="text-box" [value]=""></kendo-textbox> -->
+                <textarea class="text-area" [formControl]="formGroup.get('sharePointLink')" kendoTextArea>
+     </textarea>
+            </ng-template>
+
+
+        </kendo-grid-column>
+       
+        <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.ctrlta' | translate }}"
+            [includeInChooser]="false" width="120">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem" let-issNew="isNew"
+                let-formGroup="formGroup">
+                <button kendoButton class="edit-icon add-cl" *ngIf="issNew && enable" (click)="createId()">
+                    <i class="k-icon k-font-icon k-i-plus plus-icon mr-5"></i>
+                </button>
+
+                <button kendoButton class="edit-icon edit-cl" kendoGridSaveCommand *ngIf="!issNew">
+                    <i class="k-icon k-font-icon k-i-save plus-icon mr-5"></i>
+                </button>
+                <button kendoButton class="edit-icon edit-cl" kendoGridEditCommand>
+                    <i class="k-icon k-font-icon k-i-edit plus-icon mr-5"></i>
+                </button>
+                <button kendoButton class="edit-icon close-cl mg-l-5" kendoGridRemoveCommand>
+                    <i class="k-icon k-font-icon k-i-close plus-icon mr-5"></i>
+                </button>
+                <button kendoButton class="edit-icon close-cl mg-l-5" kendoGridCancelCommand
+                    title="{{dataItem.reviewerComment}}">
+                    <i class="k-icon k-font-icon k-i-close plus-icon mr-5" title="{{dataItem.reviewerComment}}"></i>
+                </button>
+                <!-- <i class="k-icon k-font-icon k-i-close close-icon mr-5" *ngIf="!issNew"(click)="delete(dataItem)"></i> -->
+            </ng-template>
+        </kendo-grid-column>
+    </kendo-grid>
+</div>
+
+<div *ngIf="readonly && !audit_complete">
+    <kendo-grid class="kendo-grid-table grid-x fieldWork" [kendoGridBinding]="view" [pageable]="true"
+    [pageSize]="5" [resizable]="true">
+        <kendo-grid-column title="{{ 'admo.rcm.inr.os.grid.Sno' | translate }}" width="40" [includeInChooser]="false"
+            width="30">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-issNew="isNew">
+                <span *ngIf="!issNew">{{rowIndex+1}}</span>
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column title="{{ 'admo.rcm.inr.os.grid.ctrlid' | translate }}" field="obsUniqueId" width="150"
+            [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+                {{dataItem.obsUniqueId}}
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="obsDesc" title="{{ 'admo.rcm.inr.os.grid.ctrldesc' | translate }}"
+            [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+                <!-- <kendo-textbox [formControl]="formGroup.get('controlDesc')" class="text-box" [value]=""></kendo-textbox> -->
+                {{dataItem.obsDesc}}
+
+            </ng-template>
+
+
+        </kendo-grid-column>
+        <kendo-grid-column field="dueDate" title="{{ 'admo.rcm.inr.os.grid.duedate' | translate }}"
+             [includeInChooser]="false">
+             <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+<span *ngIf="dataItem.dueDate">{{dataItem.dueDate | date:'dd-MM-yyyy'}}</span>
+             </ng-template>
+             </kendo-grid-column>
+        <kendo-grid-column field="obsResponse" title="{{ 'admo.rcm.inr.os.grid.obsres' | translate }}"
+            *ngIf="roleAuditee" [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+                <!-- <kendo-textbox [formControl]="formGroup.get('controlDesc')" class="text-box" [value]=""></kendo-textbox> -->
+
+                <textarea class="text-area" [(ngModel)]="dataItem.obsResponse" kendoTextArea>
+     </textarea>
+            </ng-template>
+
+
+        </kendo-grid-column>
+        <kendo-grid-column field="sharePointLink" title="{{ 'admo.rcm.inr.os.grid.sharepoint' | translate }}"
+            *ngIf="roleAuditee" [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+                <!-- <kendo-textbox [formControl]="formGroup.get('controlDesc')" class="text-box" [value]=""></kendo-textbox> -->
+                <textarea class="text-area" [(ngModel)]="dataItem.sharePointLink" kendoTextArea>
+     </textarea>
+            </ng-template>
+
+
+        </kendo-grid-column>
+        <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.ctrlta' | translate }}"
+            [includeInChooser]="false" width="120" *ngIf="roleAuditee">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem" let-issNew="isNew"
+                let-formGroup="formGroup">
+
+
+                <button kendoButton class="edit-icon edit-cl" (click)="approveHandler(dataItem)" *ngIf="!issNew">
+                    <i class="k-icon k-font-icon k-i-save plus-icon mr-5"></i>
+                </button>
+
+                <!-- <i class="k-icon k-font-icon k-i-close close-icon mr-5" *ngIf="!issNew"(click)="delete(dataItem)"></i> -->
+            </ng-template>
+        </kendo-grid-column>
+    </kendo-grid>
+</div>
+
+<div *ngIf="audit_complete && readonly">
+     <kendo-grid class="kendo-grid-table grid-x fieldWork" [kendoGridBinding]="view" [pageable]="true"
+    [pageSize]="5" [resizable]="true">
+        <kendo-grid-column title="{{ 'admo.rcm.inr.os.grid.Sno' | translate }}" width="40" [includeInChooser]="false"
+            width="30">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-issNew="isNew">
+                <span *ngIf="!issNew">{{rowIndex+1}}</span>
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column title="{{ 'admo.rcm.inr.os.grid.ctrlid' | translate }}" field="obsUniqueId" width="150"
+            [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem">
+                {{dataItem.obsUniqueId}}
+            </ng-template>
+        </kendo-grid-column>
+        <kendo-grid-column field="obsDesc" title="{{ 'admo.rcm.inr.os.grid.ctrldesc' | translate }}"
+            [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+                <!-- <kendo-textbox [formControl]="formGroup.get('controlDesc')" class="text-box" [value]=""></kendo-textbox> -->
+                {{dataItem.obsDesc}}
+
+            </ng-template>
+
+
+        </kendo-grid-column>
+        <kendo-grid-column field="dueDate" title="{{ 'admo.rcm.inr.os.grid.duedate' | translate }}"
+             [includeInChooser]="false">
+             <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+<span *ngIf="dataItem.dueDate">{{dataItem.dueDate | date:'dd-MM-yyyy'}}</span>
+             </ng-template>
+             </kendo-grid-column>
+        <kendo-grid-column field="obsResponse" title="{{ 'admo.rcm.inr.os.grid.obsres' | translate }}"
+            [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+                <!-- <kendo-textbox [formControl]="formGroup.get('controlDesc')" class="text-box" [value]=""></kendo-textbox> -->
+
+                <textarea class="text-area" [(ngModel)]="dataItem.obsResponse" kendoTextArea [readonly]="readonly">
+     </textarea>
+            </ng-template>
+
+
+        </kendo-grid-column>
+        <kendo-grid-column field="sharePointLink" title="{{ 'admo.rcm.inr.os.grid.sharepoint' | translate }}"
+            [includeInChooser]="false">
+            <ng-template kendoGridCellTemplate let-dataItem="dataItem" let-formGroup="formGroup">
+                <!-- <kendo-textbox [formControl]="formGroup.get('controlDesc')" class="text-box" [value]=""></kendo-textbox> -->
+                <textarea class="text-area" [(ngModel)]="dataItem.sharePointLink" kendoTextArea [readonly]="readonly">
+     </textarea>
+            </ng-template>
+
+
+        </kendo-grid-column>
+        <kendo-grid-column title="{{ 'admo.rcm.inr.control.assessment.grid.ctrlta' | translate }}"
+            [includeInChooser]="false" width="120" *ngIf="!this.roleChecker">
+            <ng-template kendoGridCellTemplate let-rowIndex="rowIndex" let-dataItem="dataItem" let-issNew="isNew"
+                let-formGroup="formGroup">
+
+
+                <!-- <button kendoButton class="edit-icon edit-cl" (click)="deactivate(dataItem)" *ngIf="!issNew">
+                     <i class="k-icon k-font-icon k-i-close plus-icon mr-5"></i> 
+                </button> -->
+                <kendo-switch #switch  [(ngModel)]="dataItem.active"
+                (valueChange)="deactivate(dataItem)"
+                [readonly]="current_status=='APPROVED'?true:false"
+                            onLabel="Yes"
+      offLabel="No"></kendo-switch>
+
+                <!-- <i class="k-icon k-font-icon k-i-close close-icon mr-5" *ngIf="!issNew"(click)="delete(dataItem)"></i> -->
+            </ng-template>
+        </kendo-grid-column>
+    </kendo-grid>
+</div>
+        <div *ngIf="this.observation && this.observation['id']">
+    <kendo-label text="History:-"></kendo-label>
+<grc-audit-history [id]="this.observation['id']" [tab]="'obs'"></grc-audit-history>
+</div>

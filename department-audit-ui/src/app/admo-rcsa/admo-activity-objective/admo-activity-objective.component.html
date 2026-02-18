@@ -1,0 +1,25 @@
+<grc-admo-summary></grc-admo-summary>
+
+<kendo-card class="full-width-card-admo" style="margin-top: 10px;">
+    <div class="tabs-container">
+        <kendo-tabstrip>
+            <kendo-tabstrip-tab title="{{'admo.risk.assessment.ae.activity' | translate }}" [selected]="true">
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-admo-activity [riskJson]="riskJson" [tabTitle]="tabTitle"></grc-admo-activity>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+            <kendo-tabstrip-tab title="{{'admo.risk.assessment.ae.objective' | translate }}">
+                <ng-template kendoTabContent>
+                    <p>
+                        <grc-admo-objective [riskJson]="riskJson"
+                            [tabTitle]="tabTitle"></grc-admo-objective>
+                    </p>
+                </ng-template>
+            </kendo-tabstrip-tab>
+           
+        </kendo-tabstrip>
+
+    </div>
+</kendo-card>
